@@ -117,7 +117,8 @@ whose use gives a buff, under *Add a spell or an item*.
 
 ## The favour ledger
 
-Who buffed you, what you gave back, and who you buffed first.
+Who buffed you, what you gave back, and who you buffed first: the last
+10,000 buffs you gave, and every favour.
 
 <img src=".github/media/manners-ledger.png" alt="The favour ledger: today's count and all-time totals, then rows of favours still owed, returned and let go, and buffs given to the group and to strangers" width="640">
 
@@ -156,7 +157,8 @@ Cities and inns, dungeons, battlegrounds, the mana floor, snooze.
 
 ### What I say
 A quick choice that sets the rest, thanks, the line said when you buff, In
-character, whispers.
+character, whispers, and asking for a buff (with the order of the blessings
+to ask a paladin for).
 
 ### In a fight
 What the prompt does when a fight starts. *Hide the prompt in a fight* (off)

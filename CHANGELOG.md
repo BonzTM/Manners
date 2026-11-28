@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+*28 November 2026*
+
+### Highlights
+- **Hide the prompt in a fight** is back, off until you turn it on.
+- **A blessing order** for asking paladins, and a second blessing from another paladin.
+- The favour ledger keeps your last **10,000** buffs given.
+
 ### Changes
-- *Hide the prompt in a fight* is back, off by default (asked for on
+- **Hide the prompt in a fight is back**, off by default (asked for on
   CurseForge): on *The prompt in a fight*, it takes the prompt off the screen
   for the fight, and nothing casts from it until the fight ends.
 - **The favour ledger keeps 10,000 buffs you gave.** It kept the last 100;
