@@ -48,13 +48,13 @@ mutate("Prompt/Press.lua",
 
 # The bound, the gifts' share of it, and the owed rows it never trims.
 mutate("Ledger.lua",
-       "local MAX_ENTRIES = 200\n",
-       "local MAX_ENTRIES = 2000\n",
+       "local MAX_ENTRIES = 10100\n",
+       "local MAX_ENTRIES = 100000\n",
        "ledger: the list grows without bound",
        expect="the ledger keeps to its bound", script=S)
 mutate("Ledger.lua",
-       "local MAX_GIVEN = 100\n",
-       "local MAX_GIVEN = 1000\n",
+       "local MAX_GIVEN = 10000\n",
+       "local MAX_GIVEN = 100000\n",
        "ledger: gifts crowd the favours out",
        expect="the ledger keeps to its bound", script=S)
 mutate("Ledger.lua",
@@ -188,3 +188,8 @@ mutate("Ledger.lua",
        "\t\tif true then\n",
        "ledger: every favour redraws every tab",
        expect="a favour repaints the options only on the General tab", script=S)
+mutate("Ledger.lua",
+       "local MAX_GIVEN = 10000\n",
+       "local MAX_GIVEN = 100\n",
+       "ledger: only the last hundred buffs given are kept",
+       expect="the ledger keeps to its bound", script=S)

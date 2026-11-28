@@ -6,6 +6,8 @@
 - *Hide the prompt in a fight* is back, off by default (asked for on
   CurseForge): on *The prompt in a fight*, it takes the prompt off the screen
   for the fight, and nothing casts from it until the fight ends.
+- **The favour ledger keeps 10,000 buffs you gave.** It kept the last 100;
+  the oldest drop off from 10,000 on (asked for on Discord).
 
 ## 1.14.0
 

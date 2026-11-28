@@ -321,7 +321,13 @@ do
 		for i = 1, 150 do
 			L.Received({ name = ("Useless %d"):format(i), key = 1459 }, true)
 		end
-		for i = 1, 150 do
+		-- The flood itself put straight in (ten thousand gifts one by one is minutes
+		-- here), then one more given the usual way, which trims.
+		for i = 1, 10049 do
+			s.entries[#s.entries + 1] = { kind = "given", name = ("Stranger %d"):format(i), at = time(), spell = 1459, to = "stranger" }
+		end
+		s.totals.strangers = 10049
+		for i = 10050, 10050 do
 			L.Settled(("Stranger %d"):format(i), nil, { inGroup = false }, 1459)
 		end
 		local given, favours, owedEarly = 0, 0, false
@@ -329,11 +335,13 @@ do
 			if e.kind == "given" then given = given + 1 else favours = favours + 1 end
 			if e.name == "Owed Early" then owedEarly = true end
 		end
-		if #s.entries > 200 then
-			fail(scenario, ("%d rows kept, over the bound of 200"):format(#s.entries))
+		if #s.entries > 10100 then
+			fail(scenario, ("%d rows kept, over the bound of 10100"):format(#s.entries))
 		end
-		if given > 100 then
-			fail(scenario, ("%d buffs given unprompted kept, over their share of 100"):format(given))
+		if given > 10000 then
+			fail(scenario, ("%d buffs given unprompted kept, over their share of 10000"):format(given))
+		elseif given < 10000 then
+			fail(scenario, ("only %d buffs given kept: the last ten thousand are kept"):format(given))
 		end
 		if favours < 100 then
 			fail(scenario, ("only %d favours kept: the gifts after them crowded them out"):format(favours))
@@ -342,7 +350,7 @@ do
 			fail(scenario, "a favour still owed was trimmed off the end of the list")
 		end
 		local last = s.entries[#s.entries]
-		if not last or last.name ~= "Stranger 150" then
+		if not last or last.name ~= "Stranger 10050" then
 			fail(scenario, "the newest row is not the last one recorded: " .. tostring(last and last.name))
 		end
 		for _, e in ipairs(s.entries) do
@@ -351,7 +359,7 @@ do
 				break
 			end
 		end
-		if s.totals.received ~= 151 or s.totals.strangers ~= 150 then
+		if s.totals.received ~= 151 or s.totals.strangers ~= 10050 then
 			fail(scenario, ("the lifetime counts were trimmed with the list: received %d, strangers %d"):format(
 				s.totals.received, s.totals.strangers))
 		end

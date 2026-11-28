@@ -203,13 +203,14 @@ Ledger.TEXT = TEXT
 -- bounds
 ---------------------------------------------------------------------------
 
--- The list kept on disk. Two hundred rows is weeks of ordinary play and a few
--- kilobytes in the saved file; the lifetime counts are kept separately and are
--- never trimmed.
-local MAX_ENTRIES = 200
--- Of which buffs given unprompted may take at most half, so a mage buffing a
--- city's strangers cannot push every favour off the end of the list.
-local MAX_GIVEN = 100
+-- The list kept on disk: about a megabyte in the saved file at most; the
+-- lifetime counts are kept separately and are never trimmed. The window draws
+-- seven rows at a time, so its length costs nothing to show. Ten thousand buffs
+-- given (Discord: a player who gives hundreds a day saw only the last hundred).
+local MAX_ENTRIES = 10100
+-- Of which buffs given unprompted may take all but a hundred, so a mage buffing
+-- a city's strangers cannot push every favour off the end of the list.
+local MAX_GIVEN = 10000
 -- The spells one favour remembers. A priest lands three buffs at once, and that
 -- is one favour with three names on it rather than three rows.
 local MAX_SPELLS = 3
