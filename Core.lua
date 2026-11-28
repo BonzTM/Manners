@@ -558,9 +558,8 @@ local defaults = {
 			-- My own words (Ask.lua, line "own"): empty until written.
 			own = "",
 			inTowns = false,
-			-- Which blessing a paladin is asked for. Automatic keeps today's
-			-- role-based choice and may rotate to another missing blessing.
-			blessing = "auto",
+			-- The order a paladin's blessings are asked for (Ask.lua,
+			-- ask.blessingOrder): none here, which is Automatic.
 		},
 
 		-- A hunter's pet (HunterPet.lua): care, each with its own switch under

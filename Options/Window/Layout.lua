@@ -683,7 +683,12 @@ ns.WindowLayout = {
 					"who.ask",
 					{ "who.askChannel", indent = true },
 					{ "who.askLine", indent = true },
-					{ "who.askBlessing", indent = true },
+					-- The order a paladin's blessings are asked for, as the buff
+					-- order is drawn (the "order" composite), a paladin's icons.
+					{ composite = "order", class = "PALADIN", ids = {
+						"who.askOrderNote", "who.askOrderPick", "who.askOrderUp", "who.askOrderDown",
+						"who.askOrderReset",
+					} },
 					{ "who.askOwn", indent = true },
 					{ "who.askInTowns", indent = true },
 				} },
@@ -1216,7 +1221,11 @@ ns.WindowLayout = {
 		-- How an ask is said, shown only while asking is on.
 		["who.askChannel"] = "who.ask",
 		["who.askLine"] = "who.ask",
-		["who.askBlessing"] = "who.ask",
+		["who.askOrderNote"] = "who.ask",
+		["who.askOrderPick"] = "who.ask",
+		["who.askOrderUp"] = "who.ask",
+		["who.askOrderDown"] = "who.ask",
+		["who.askOrderReset"] = "who.ask",
 		["who.askOwn"] = "who.ask",
 		["who.askInTowns"] = "who.ask",
 		-- Share the group with other Manners users, the same.

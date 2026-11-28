@@ -385,7 +385,7 @@ mutate("Options/Window/WidgetsOrder.lua",
 
 # The same icon on every line.
 mutate("Options/Window/WidgetsOrder.lua",
-       "\tline.icon:SetTexture(IconOf(key))\n",
+       "\tline.icon:SetTexture(IconOf(key, class))\n",
        "\tline.icon:SetTexture(UNKNOWN_ICON)\n",
        "hunt29-order: window: the same icon on every line",
        expect="hunt29-order: vanilla: the window draws a line for each buff, in order",

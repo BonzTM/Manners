@@ -8,6 +8,10 @@
   for the fight, and nothing casts from it until the fight ends.
 - **The favour ledger keeps 10,000 buffs you gave.** It kept the last 100;
   the oldest drop off from 10,000 on (asked for on Discord).
+- **An order for the blessings you ask a paladin for** (asked for on
+  Discord). *Blessing to ask a paladin for* under *Asking for a buff* is now
+  a list with arrows; the first you lack is asked for. A blessing you wear
+  that another paladin gave lets this one be asked for the next.
 
 ## 1.14.0
 

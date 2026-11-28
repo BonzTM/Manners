@@ -156,6 +156,12 @@ when off, rewards good manners rather than grinding, never noisy.
   missing blessing for the next reachable paladin after the first request.
   Off-by-default rules do not apply:
   Automatic must keep today's behaviour for everyone who does not choose.
+  Since replaced by an order (eggz5844, Discord: "like we can set a
+  preference order?"): `ask.blessingOrder`, a list with arrows under
+  *Asking for a buff* (the "order" composite with `class = "PALADIN"`); the
+  old `ask.blessing` becomes its first at the clamp. A worn blessing frees a
+  paladin to be asked for the next only when Favours.lua named another player
+  as its giver (`ns.AskNoteGiver`, Ask.lua `GiverOf`).
 - **The cure in a fight never shows on Forever** (user_8qf1t3rx4pgp80ez:
   "it shows cure poison out of a fight, but when I enter, nothing pops up";
   earlier user_fer3yhwuvuz52jwg, LuckyDan, the owner). This is the cure

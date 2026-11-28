@@ -959,6 +959,9 @@ do
 	local SHARE_ASK = {
 		["ask.channel"] = true,
 		["ask.line"] = true,
+		["ask.blessingOrder"] = true,
+		-- The one blessing chosen before the order (1.12.2 to 1.14), read from
+		-- an older string and carried into the order by the clamp.
 		["ask.blessing"] = true,
 		-- My own words: free text, so kept as the player has it too.
 		["ask.own"] = true,
@@ -1053,6 +1056,13 @@ do
 		-- on (Looks/Looks.lua). No default: with the switch off there is none.
 		fields[#fields + 1] = { name = "prompt.profileStyle", kind = "string",
 			path = { "prompt" }, key = "profileStyle" }
+		-- The order a paladin's blessings are asked for (Ask.lua): no default,
+		-- which is Automatic. And the one blessing an older string chose
+		-- instead, which the clamp makes the first of the order.
+		fields[#fields + 1] = { name = "ask.blessingOrder", kind = "list",
+			path = { "ask" }, key = "blessingOrder" }
+		fields[#fields + 1] = { name = "ask.blessing", kind = "string",
+			path = { "ask" }, key = "blessing" }
 		table.sort(fields, function(a, b) return a.name < b.name end)
 		shareFields = fields
 		return fields
@@ -1187,6 +1197,15 @@ do
 			if #classes == 0 then return nil end
 			table.sort(classes)
 			return table.concat(classes, ",")
+		elseif kind == "list" then
+			-- Keys in their order, joined by colons: kings:might:wisdom.
+			if type(value) ~= "table" then return nil end
+			local list = {}
+			for _, key in ipairs(value) do
+				if type(key) == "string" and key:match("^[%w_]+$") then list[#list + 1] = key end
+			end
+			if #list == 0 then return nil end
+			return table.concat(list, ":")
 		elseif kind == "groups" then
 			if type(value) ~= "table" then return nil end
 			local groups = {}
@@ -1257,6 +1276,14 @@ do
 			end
 			for class, keys in pairs(out) do
 				if not keys then out[class] = nil end
+			end
+			return out
+		elseif kind == "list" then
+			-- Keys of the plain kind, at most 16; the clamp makes them sound.
+			local out = {}
+			for key in (raw .. ":"):gmatch("([^:]*):") do
+				if not key:match("^[%w_]+$") or #out >= 16 then return nil end
+				out[#out + 1] = key
 			end
 			return out
 		elseif kind == "groups" then

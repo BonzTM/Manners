@@ -504,27 +504,88 @@ function Page.AddAskControls(args)
 			ns.Prompt:InvalidateMacro()
 		end,
 	}
-	-- Which blessing a paladin is asked for (Ask.lua, Ask.Blessings), shown
-	-- while asking is on on a client whose paladins have blessings.
-	args.askBlessing = {
+	-- The order a paladin's blessings are asked for (Ask.lua, Ask.BlessingOrder),
+	-- shown while asking is on on a client whose paladins have two blessings or
+	-- more: a list with an arrow up and one down for each (the window draws
+	-- these five as one piece, Window/WidgetsOrder.lua), as the buff order is.
+	local function askOrderHidden()
+		if off() then return true end
+		local _, keys = ns.Ask.Blessings()
+		return #keys < 2
+	end
+	local askPicked
+	local function askRank(key)
+		for rank, k in ipairs(ns.Ask.BlessingOrder()) do
+			if k == key then return rank end
+		end
+		return 0
+	end
+	local function askPick()
+		if askPicked and askRank(askPicked) > 0 then return askPicked end
+		return ns.Ask.BlessingOrder()[1]
+	end
+	local function askChanged()
+		ns.Prompt:InvalidateMacro()
+		ns.Ask.ForgetWorn()
+		ns.Prompt:Refresh()
+		ns.RefreshOptionsDisplay()
+	end
+	local function askMove(step)
+		local key = askPick()
+		if key and ns.Ask.MoveBlessing(key, step) then
+			askPicked = key
+			askChanged()
+		end
+	end
+	args.askOrderNote = {
+		type = "description",
+		order = 14.71,
+		hidden = askOrderHidden,
+		name = function()
+			local state = ns.Ask.HasBlessingOrder() and L["Your own order is in use."]
+				or L["Following Automatic's order."]
+			return L["Manners asks a paladin for the first of these blessings you do not wear. One you wear that another paladin gave you leaves this one free to give you the next."]
+				.. "\n|cffe6c45e" .. state .. "|r"
+		end,
+	}
+	args.askOrderPick = {
 		type = "select",
 		name = L["Blessing to ask a paladin for"],
-		desc = L["Automatic keeps the blessing chosen for your class and role. Pick one blessing to ask for that one instead. With Automatic, Manners may ask another reachable paladin for a different missing blessing after the first request."],
 		order = 14.72,
 		width = "full",
-		hidden = function()
-			if off() then return true end
-			local _, order = ns.Ask.Blessings()
-			return #order < 2
-		end,
+		hidden = askOrderHidden,
 		values = function() return (ns.Ask.Blessings()) end,
-		sorting = function() local _, order = ns.Ask.Blessings() return order end,
-		get = function() return ns.db.profile.ask.blessing or "auto" end,
-		set = function(_, v)
-			ns.db.profile.ask.blessing = v
-			ns.Prompt:InvalidateMacro()
-			ns.Ask.ForgetWorn()
-			ns.Prompt:Refresh()
+		sorting = function() return ns.Ask.BlessingOrder() end,
+		get = askPick,
+		set = function(_, v) askPicked = v end,
+	}
+	args.askOrderUp = {
+		type = "execute",
+		name = L["Move up"],
+		order = 14.73,
+		hidden = askOrderHidden,
+		disabled = function() return askRank(askPick()) <= 1 end,
+		func = function() askMove(-1) end,
+	}
+	args.askOrderDown = {
+		type = "execute",
+		name = L["Move down"],
+		order = 14.735,
+		hidden = askOrderHidden,
+		disabled = function()
+			local rank = askRank(askPick())
+			return rank == 0 or rank >= #ns.Ask.BlessingOrder()
+		end,
+		func = function() askMove(1) end,
+	}
+	-- Only once something has been moved: Automatic needs no way back.
+	args.askOrderReset = {
+		type = "execute",
+		name = L["Back to Automatic"],
+		order = 14.74,
+		hidden = function() return askOrderHidden() or not ns.Ask.HasBlessingOrder() end,
+		func = function()
+			if ns.Ask.ClearBlessingOrder() then askChanged() end
 		end,
 	}
 	args.askInTowns = {

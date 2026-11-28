@@ -682,6 +682,8 @@ do
 	-- can't see who it was thanks, and the line says so.
 	local function Unnamed(key, unseen)
 		ns.Trail("favour", ("buffed you (spell %s), the caster unnamed"):format(tostring(key)))
+		-- Nobody known gave it now (Ask.lua, GiverOf).
+		if ns.AskNoteGiver then ns.AskNoteGiver(nil, key) end
 		if ns.UnnamedBuffHint then ns.UnnamedBuffHint(unseen == true) end
 	end
 
@@ -1231,6 +1233,8 @@ do
 		-- Their buff landed on you: it ends what a death let Manners infer (GoneWithDeath).
 		local landed = type(seen.key) == "number" and ns.BUFF_BY_ID[seen.key] or nil
 		if landed then ns.NoteCastSinceDeath(landed.key) end
+		-- Who gave it, for an ask for a second blessing (Ask.lua, GiverOf).
+		if landed and ns.AskNoteGiver then ns.AskNoteGiver(seen.name, seen.key) end
 
 		-- With this source off, no debt: it could never reach a prompt.
 		if owe and db.sources.owed then OweFavour(db, seen) end

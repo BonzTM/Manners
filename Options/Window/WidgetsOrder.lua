@@ -35,9 +35,11 @@ local WASH = { 1, 0.82, 0, 0.05 }
 local FLASH_SECONDS = 0.6
 local UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
--- The icon the client has for the buff, or a question mark.
-local function IconOf(key)
-	local buff = ns.FindBuff(ns.caps.class, key)
+-- The icon the client has for the buff, or a question mark. `class` is whose
+-- buffs the list holds (the layout's `class`, a paladin's for asking), yours
+-- by default.
+local function IconOf(key, class)
+	local buff = ns.FindBuff(class or ns.caps.class, key)
 	local info = buff and ns.BuffInfo(buff)
 	local icon = info and ns.plain(info.icon)
 	if type(icon) == "number" or type(icon) == "string" then return icon end
@@ -158,11 +160,11 @@ local function Line(row, i)
 end
 
 -- The line for `key`, in the place it holds now, `last` being how many there are.
-local function Paint(line, rank, last, key, label, usable, first, moved)
+local function Paint(line, rank, last, key, label, usable, first, moved, class)
 	line.key = key
 	line.num:SetText(tostring(rank))
 	line.text:SetText(label)
-	line.icon:SetTexture(IconOf(key))
+	line.icon:SetTexture(IconOf(key, class))
 	line.icon:SetDesaturated(not usable)
 	line.icon:SetAlpha(usable and 1 or 0.5)
 	W.TextColour(line.text, usable and T.white or T.dim)
@@ -231,9 +233,15 @@ KIND.order = {
 		local names = row.pick and Bind().Values(row.pick) or {}
 		-- What the walk can use now: learned, switched on, and not a spell
 		-- Automatic never reaches for. The first of those, in the list's order, is
-		-- what somebody with none of them is offered.
+		-- what somebody with none of them is offered. Another class's list (what
+		-- you ask a paladin for) is somebody else's to cast: every line of it.
+		local class = (row.item.layout or {}).class
 		local usable, first = {}, nil
-		for _, buff in ipairs(ns.CastableBuffs()) do usable[buff.key] = true end
+		if class then
+			for _, v in ipairs(names) do usable[v[1]] = true end
+		else
+			for _, buff in ipairs(ns.CastableBuffs()) do usable[buff.key] = true end
+		end
 		for _, v in ipairs(names) do
 			if usable[v[1]] then
 				first = v[1]
@@ -244,7 +252,8 @@ KIND.order = {
 		row.moved = nil
 		for i, v in ipairs(names) do
 			local line = row.lines[i] or Line(row, i)
-			Paint(line, i, #names, v[1], v[2], usable[v[1]] == true, v[1] == first, moved ~= nil and v[1] == moved)
+			Paint(line, i, #names, v[1], v[2], usable[v[1]] == true, v[1] == first, moved ~= nil and v[1] == moved,
+				class)
 			line:Show()
 		end
 		for i = #names + 1, #row.lines do row.lines[i]:Hide() end

@@ -21,7 +21,8 @@
 -- its queue through ns.AskInto), Core.lua (ns.CanCastAnything, ns.BuffInfo,
 -- ns.ClampSettings), Prompt/Macro.lua (Arm, ClickSummary, FightMacro),
 -- Prompt/Press.lua (OnPostClick), Prompt/Paint.lua (ReasonText) and
--- Prompt/Button.lua (the tooltip).
+-- Prompt/Button.lua (the tooltip), and Favours.lua (NoteFavour and Unnamed
+-- hand who gave a blessing to ns.AskNoteGiver).
 
 local _, ns = ...
 local L = ns.L
@@ -153,20 +154,16 @@ function ns.AskClamp(profile)
 	if type(ask) ~= "table" then return end
 	if ask.channel ~= "WHISPER" and ask.channel ~= "SAY" then ask.channel = "WHISPER" end
 	if Ask.LINES[ask.line] == nil and ask.line ~= "own" then ask.line = Ask.LINE_ORDER[1] end
-	-- The development branch called this `paladin`; 1.12.2 shipped
-	-- `blessing`, so retain only the released key and copy that one if present.
-	if ask.blessing == nil and Ask.Blessings()[ask.paladin] ~= nil then ask.blessing = ask.paladin end
-	ask.paladin = nil
 	ask.own = Ask.CleanOwn(ask.own)
-	if ask.blessing ~= "auto" and not Ask.Blessings()[ask.blessing] then ask.blessing = "auto" end
+	Ask.ClampBlessings(ask)
 end
 
 -- The blessings a paladin can be asked for on this client (GitHub issue 57,
--- broodwave on CurseForge: a feral druid wanted Might, not Wisdom), by key,
--- with Automatic: the ones Want could ask for at all, named by the spell.
--- Empty but for Automatic on a client whose paladins have none.
+-- broodwave on CurseForge: a feral druid wanted Might, not Wisdom), by key:
+-- the ones Want could ask for at all, named by the spell. Empty on a client
+-- whose paladins have none.
 function Ask.Blessings()
-	local values, order = { auto = L["Automatic"] }, { "auto" }
+	local values, order = {}, {}
 	for _, key in ipairs({ "kings", "wisdom", "might", "salvation" }) do
 		local buff = ns.FindBuff("PALADIN", key)
 		if buff and not (buff.optIn or buff.returnOnly or buff.neverAuto or buff.oneTarget
@@ -181,8 +178,139 @@ function Ask.Blessings()
 	return values, order
 end
 
+-- The order a paladin's blessings are asked for (Discord: "if you have one
+-- paladin buff can it just ask for a different buff, like we can set a
+-- preference order?"), ask.blessingOrder: nil is Automatic, the blessing chosen
+-- for your role first (ns.CLASS_AUTO, with mana or without), then the rest.
+local PALADIN_ORDER = { "kings", "wisdom", "might", "salvation" }
+
+local function AutoBlessings(hasMana, values)
+	local out, seen = {}, {}
+	local auto = ns.CLASS_AUTO.PALADIN
+	local preferred = auto and (hasMana and auto.mana or auto.other)
+	if preferred and values[preferred] then
+		out[1], seen[preferred] = preferred, true
+	end
+	for _, key in ipairs(PALADIN_ORDER) do
+		if values[key] and not seen[key] then
+			out[#out + 1], seen[key] = key, true
+		end
+	end
+	return out
+end
+
+-- A saved order made sound against this client's blessings: keys it does not
+-- have dropped, each once, and the ones missing appended in Automatic's order.
+-- nil when nothing of it is left.
+local function Repaired(saved, hasMana, values)
+	if type(saved) ~= "table" then return nil end
+	local out, seen = {}, {}
+	for _, key in ipairs(saved) do
+		if type(key) == "string" and values[key] and not seen[key] then
+			out[#out + 1], seen[key] = key, true
+		end
+	end
+	if out[1] == nil then return nil end
+	for _, key in ipairs(AutoBlessings(hasMana, values)) do
+		if not seen[key] then
+			out[#out + 1], seen[key] = key, true
+		end
+	end
+	return out
+end
+
+local function HasMana()
+	return ns.UnitHasMana ~= nil and ns.UnitHasMana("player") == true
+end
+
+-- The clamp's part (AskClamp). Released as one choice (ask.blessing, 1.12.2;
+-- `paladin` on the development branch): a blessing chosen there is the first of
+-- the order, and the choice is read no more. Left alone while the client has
+-- named no blessing yet: nothing could be told from a key it cannot read.
+function Ask.ClampBlessings(ask)
+	local values, keys = Ask.Blessings()
+	if keys[1] == nil then return end
+	local legacy = ask.blessing
+	if legacy == nil then legacy = ask.paladin end
+	ask.paladin, ask.blessing = nil, nil
+	if type(legacy) == "string" and values[legacy] then
+		ask.blessingOrder = Repaired({ legacy }, HasMana(), values)
+	else
+		ask.blessingOrder = Repaired(ask.blessingOrder, HasMana(), values)
+	end
+end
+
+-- The blessings in the order they are asked for, as keys. `hasMana` is whether
+-- you have mana (the scan's reading; the player's own when left out).
+function Ask.BlessingOrder(hasMana)
+	if hasMana == nil then hasMana = HasMana() end
+	local values = Ask.Blessings()
+	local db = Profile()
+	local saved = db and type(db.ask) == "table" and db.ask.blessingOrder
+	return Repaired(saved, hasMana, values) or AutoBlessings(hasMana, values)
+end
+
+function Ask.HasBlessingOrder()
+	local db = Profile()
+	return db ~= nil and type(db.ask) == "table" and type(db.ask.blessingOrder) == "table"
+end
+
+-- One blessing a place up (step -1) or down (1); true when it moved.
+function Ask.MoveBlessing(key, step)
+	local db = Profile()
+	if not (db and type(db.ask) == "table") then return false end
+	local order = Ask.BlessingOrder()
+	for i, k in ipairs(order) do
+		if k == key then
+			local j = i + step
+			if j < 1 or j > #order then return false end
+			order[i], order[j] = order[j], order[i]
+			db.ask.blessingOrder = order
+			return true
+		end
+	end
+	return false
+end
+
+-- Back to Automatic; true when there was an order of the player's own.
+function Ask.ClearBlessingOrder()
+	if not Ask.HasBlessingOrder() then return false end
+	Profile().ask.blessingOrder = nil
+	return true
+end
+
 ---------------------------------------------------------------------------
--- who was asked, and when
+-- who gave you a blessing
+---------------------------------------------------------------------------
+
+-- A class whose buffs replace one another from the same caster (a paladin's
+-- blessings) can be asked for a second one only by somebody who did not give
+-- you the first. The caster of an aura is hidden on WoW Forever, so this
+-- keeps who Favours.lua named for the last landing of each such buff
+-- (NoteFavour: the aura scan, the cast watch, the combat log, a caster's own
+-- Manners), and forgets it when a landing names nobody (Unnamed). Session only.
+-- [class .. "\0" .. key] = { name, at, seconds }
+local givers = {}
+Ask.givers = givers
+-- A buff whose length the client data does not give is taken to last this long.
+local GIVER_SECONDS = 1800
+
+function ns.AskNoteGiver(name, spellId)
+	local buff = type(spellId) == "number" and ns.BUFF_BY_ID[spellId] or nil
+	if not (buff and buff.class and ns.EXCLUSIVE_BUFFS[buff.class]) then return end
+	local seconds = ns.SPELL_SECONDS[spellId]
+	if type(seconds) ~= "number" or seconds <= 0 then seconds = GIVER_SECONDS end
+	givers[buff.class .. "\0" .. buff.key] = {
+		name = type(name) == "string" and name or nil, at = GetTime(), seconds = seconds,
+	}
+end
+
+-- Who gave you `buff` while it can still be on you, or nil for nobody known.
+local function GiverOf(buff, now)
+	local rec = givers[buff.class .. "\0" .. buff.key]
+	if rec and rec.name and now - rec.at < rec.seconds then return rec.name end
+	return nil
+end
 ---------------------------------------------------------------------------
 
 -- [name .. "\0" .. buff key] = when, and when the last ask of all went out.
@@ -386,44 +514,44 @@ local function Suits(buff, me, unit, grouped, level, explicitlyChosen)
 	return true
 end
 
-local PALADIN_ORDER = { "kings", "wisdom", "might", "salvation" }
-
 -- Which buff of their class to ask this person for, or nil.
 local function Want(name, class, unit, grouped, level, me, now)
 	local buffs = ns.BUFFS[class]
 	if type(buffs) ~= "table" then return nil end
 	if ns.EXCLUSIVE_BUFFS[class] then
-		-- A Paladin's explicit choice may name a talent buff. Automatic keeps
-		-- the existing role-based choice and, once that choice is accounted
-		-- for by another Paladin, can ask this one for a different blessing.
-		local choice = class == "PALADIN" and Profile() and Profile().ask
-			and Profile().ask.blessing or "auto"
+		-- Their buffs replace one another from the same caster: one you wear
+		-- stops this person being asked unless somebody else plainly gave it
+		-- (GiverOf), or another of the class was asked for it. Never a risk of
+		-- asking them to cast over their own.
 		local unknown = false
-		-- An explicit request is a statement of intent: a different blessing
-		-- already on the player does not cancel it. The chosen one itself must
-		-- still be plainly missing and not recently asked of this Paladin.
-		if class == "PALADIN" and choice ~= "auto" then
-			local first = ns.FindBuff(class, choice)
-			if first and Suits(first, me, unit, grouped, level, true)
-				and Wearing(first, now) == false and not AskedByOtherPaladin(name, choice, now)
-				and not AskedLately(name, class, first, now) then
-				return first
-			end
-			return nil
-		end
 		for _, buff in ipairs(buffs) do
 			if not buff.oneTarget then
 				local worn = Wearing(buff, now, true)
-				if worn ~= false then
-					if worn == nil then
-						unknown = true
-					elseif not AskedByOtherPaladin(name, buff.key, now) then
-						return nil
-					end
+				if worn == nil then
+					unknown = true
+				elseif worn == true then
+					local giver = GiverOf(buff, now)
+					if giver == name then return nil end
+					if giver == nil and not AskedByOtherPaladin(name, buff.key, now) then return nil end
 				end
 			end
 		end
 		if unknown then return nil end
+		-- A paladin: the first blessing of the order (Ask.BlessingOrder) you
+		-- lack. The first of an order of the player's own may be a talent, as
+		-- the one blessing chosen before it could.
+		if class == "PALADIN" then
+			local own = Ask.HasBlessingOrder()
+			for i, key in ipairs(Ask.BlessingOrder(me.hasMana == true)) do
+				local buff = ns.FindBuff(class, key)
+				if buff and Suits(buff, me, unit, grouped, level, own and i == 1)
+					and Wearing(buff, now) == false and not AskedByOtherPaladin(name, key, now)
+					and not AskedLately(name, class, buff, now) then
+					return buff
+				end
+			end
+			return nil
+		end
 		local auto = ns.CLASS_AUTO[class]
 		local preferred = auto and (me.hasMana and auto.mana or auto.other)
 		local first = preferred and ns.FindBuff(class, preferred)
@@ -432,17 +560,6 @@ local function Want(name, class, unit, grouped, level, me, now)
 			and not AskedLately(name, class, first, now) then
 			return first
 		end
-		if class == "PALADIN" then
-			for _, key in ipairs(PALADIN_ORDER) do
-				local other = ns.FindBuff(class, key)
-				if other and key ~= preferred and Suits(other, me, unit, grouped, level)
-					and Wearing(other, now) == false and not AskedByOtherPaladin(name, key, now)
-					and not AskedLately(name, class, other, now) then
-					return other
-				end
-			end
-		end
-		if class == "PALADIN" then return nil end
 	end
 	for _, buff in ipairs(buffs) do
 		if Suits(buff, me, unit, grouped, level) and Wearing(buff, now) == false

@@ -56,9 +56,15 @@ do
 		if not kings then
 			fail(scenario, "SKIPPED -- this client has no Kings")
 		else
+			-- Kings first of an order of the player's own, as the one choice
+			-- before it made it; Might worn, from another paladin. Kings is a
+			-- talent on Classic Era, and the player's first is asked for even so.
+			kings.talent = true
 			db.ask.blessing = "kings"
+			ns.ClampSettings()
 			local might = ns.FindBuff("PALADIN", "might")
 			Mock.playerHeld = { [might.ranks[1]] = true }
+			ns.AskNoteGiver("Cora", might.ranks[1])
 			ns.Ask.ForgetWorn()
 			local entry = asking(ns)
 			if not entry or entry.buff.wanted.key ~= "kings" then
@@ -66,12 +72,10 @@ do
 					.. tostring(entry and entry.buff and entry.buff.wanted and entry.buff.wanted.key))
 			end
 			local values, sorting = ns.Ask.Blessings()
-			if values.auto ~= ns.L["Automatic"] or values.kings == nil or sorting[1] ~= "auto" then
-				fail(scenario, "the blessing control does not list Automatic and this client's blessings")
-			end
-			local control = findOption(ns.optionsTable, "askBlessing")
-			if not control or control.name ~= ns.L["Blessing to ask a paladin for"] then
-				fail(scenario, "the blessing control does not list Automatic and this client's blessings")
+			local control = findOption(ns.optionsTable, "askOrderPick")
+			if values.kings == nil or sorting[1] == nil or values.auto ~= nil
+				or not control or control.name ~= ns.L["Blessing to ask a paladin for"] then
+				fail(scenario, "the blessing control does not list this client's blessings")
 			end
 		end
 		done()
@@ -111,12 +115,57 @@ do
 	if ns then
 		ns.db.profile.ask.blessing = "missing"
 		ns.AskClamp(ns.db.profile)
-		if ns.db.profile.ask.blessing ~= "auto" then
+		if ns.db.profile.ask.blessingOrder ~= nil or ns.db.profile.ask.blessing ~= nil then
 			fail(scenario, "the invalid Paladin choice was kept as " .. tostring(ns.db.profile.ask.blessing))
 		end
-		if ns.defaults.profile.ask.blessing ~= "auto" then
+		if ns.defaults.profile.ask.blessingOrder ~= nil or ns.defaults.profile.ask.blessing ~= nil then
 			fail(scenario, "a new profile's Paladin choice is not Automatic")
 		end
 		done()
 	end
+end
+
+-- Who gave a blessing, as the favour that named them filed it: read off the
+-- combat log on Classic Era, where the log names the caster.
+do
+	local scenario = "ask-blessings: a blessing the combat log names from another paladin frees this one"
+	Mock.reset()
+	Mock.setFlavour("vanilla")
+	Mock.class = "DRUID"
+	Mock.unitClass = "PALADIN"
+	Mock.playerHeld = {}
+	-- Everybody else wears Mark of the Wild, so the queue holds only the ask.
+	Mock.held = { [1126] = true, [5232] = true, [6756] = true, [5234] = true, [8907] = true, [9884] = true,
+		[9885] = true, [21849] = true, [21850] = true }
+	rawset(_G, "IsResting", function() return false end)
+	rawset(_G, "UnitAffectingCombat", function() return false end)
+	rawset(_G, "IsInInstance", function() return false, "none" end)
+	local restoreUnits = strangers({ nameplate1 = { "Anna", "Aim" } })
+	local ns = load(scenario)
+	if ns then
+		freshPrompt(ns, scenario)
+		ns.db.profile.sources.ask = true
+		ns.Ask.ARRIVE_SECONDS = 0
+		local first = asking(ns)
+		if not ns.combatLogArmed then
+			fail(scenario, "SKIPPED -- the combat log was not armed")
+		elseif not first then
+			fail(scenario, "SKIPPED -- the paladin was not asked for the first blessing")
+		else
+			local id = first.buff.wanted.ranks[1]
+			Mock.guids = { ["Player-1-CORA"] = { class = "PALADIN", name = "Cora", realm = "" } }
+			Mock.cleu = { sourceGUID = "Player-1-CORA", sourceName = "Cora", spellId = id }
+			ns.addon:COMBAT_LOG_EVENT_UNFILTERED()
+			Mock.playerHeld = { [id] = true }
+			ns.Ask.ForgetWorn()
+			local second = asking(ns)
+			if not second or second.buff.wanted.key == first.buff.wanted.key then
+				fail(scenario, "wearing a blessing the log named Cora for, this paladin was asked for "
+					.. tostring(second and second.buff.wanted.key))
+			end
+		end
+	end
+	restoreUnits()
+	restore()
+	Mock.reset()
 end

@@ -200,12 +200,8 @@ mutate("Ask.lua",
        expect=TALENT, script=S)
 
 mutate("Ask.lua",
-       "\t\t\t\t\telseif not AskedByOtherPaladin(name, buff.key, now) then\n"
-       "\t\t\t\t\t\treturn nil\n"
-       "\t\t\t\t\tend\n",
-       "\t\t\t\t\telseif false then\n"
-       "\t\t\t\t\t\treturn nil\n"
-       "\t\t\t\t\tend\n",
+       "\t\t\t\t\tif giver == nil and not AskedByOtherPaladin(name, buff.key, now) then return nil end\n",
+       "",
        "ask: a second blessing asked for over the one worn",
        expect=PALADIN, script=S)
 
@@ -337,7 +333,7 @@ mutate("Options/Who.lua",
        expect=RESET, script=S)
 
 mutate("Options/Advanced.lua",
-       "\t\t\"sources.ask\", \"ask.channel\", \"ask.line\", \"ask.blessing\", \"ask.inTowns\", \"ask.own\",\n",
+       "\t\t\"sources.ask\", \"ask.channel\", \"ask.line\", \"ask.blessingOrder\", \"ask.inTowns\", \"ask.own\",\n",
        "",
        "ask: the page's reset leaves asking as it is",
        expect=RESET, script=S)
