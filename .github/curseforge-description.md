@@ -24,11 +24,12 @@ Yours to arrange: thirty looks, a blessing for each class for paladins, profiles
 
 ![The favour ledger: today's count and all-time totals, then rows of favours still owed, returned and let go, and buffs given to the group and to strangers](https://raw.githubusercontent.com/fpsacha/Manners/master/.github/media/manners-ledger.png)
 
-### New in 1.13
+### New in 1.15
 
-- **Combat prompt** (Manners: Combat): interrupts, defensives, dispels, heals and *Blessing of Freedom* on a slowed friend, each lit only when needed, one click to cast. Cards in a row or on one spot, wherever you put them.
-- **Spells and items of my own**: any buff spell, or an item or trinket whose use gives a buff (an attractor, say), and Manners reminds you of it.
-- **Achievements** that say what to do, with a goal count; **companion moments** with your pet; right-click skips of 15 to 60 minutes; Battle Shout kept to melee and tanks if you like.
+- **Combat prompt** (Manners: Combat): interrupts, defensives, dispels, heals and *Blessing of Freedom* on a slowed friend, each lit only when needed, one click to cast. Cards in a row, on one spot, or each where you drag it.
+- **Hide the prompt in a fight**, off until you tick it: nothing casts from it until the fight ends.
+- **A blessing order** for asking paladins, and a second blessing from a paladin who did not give the one you wear.
+- The favour ledger keeps your last **10,000** buffs given; **companion moments** on the prompt or by themselves; spells and items of your own; achievements with a goal count.
 
 > **I read every comment here and on GitHub**, and a new version comes out most days. Questions, help and every new version: **[join the Manners Discord](https://discord.gg/JHc8YSDvur)**.
 

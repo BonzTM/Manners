@@ -8,34 +8,33 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*27 November 2026. Last release: 1.12.6. 1.13.0 is ready on master, not yet
-released (the owner runs `python tools/release.py 1.13.0`).*
+*28 November 2026. Last release: 1.15.0 (1.14.0 the same day). Next release:
+1.15.1 (patch numbers only, `.claude/docs/release.md`).*
 
-- **In 1.13.0:** the combat prompt (each action its own place above the buff
-  prompt: the client refuses SetFrameLevel on protected frames in a fight since
-  11.1.7), My companion moments, the Achievements board, the consumables mover,
-  longer own-buff skips (#69), Ask's 30 s arrival wait, own buffs not held into
-  a fight, Outline repainted through Gemini, sidebar/tabs/spell icons, #68 and
-  #70 (Classic Era) fixes. Changelog written.
-- **Nightly 28 November** (`feedback-20261128`, in 1.13.0): *Sleeping bag
-  before food and elixirs* (`ownBuffs.restedFirst`, off; Lucitha on CurseForge;
-  `tests/scenarios/restedfirst.lua`). #71 opened (Blessing of Freedom).
-- **Validated:** focused scenarios and mutations for every change, combat
-  actions on all five clients, the 104 pull-touching files, quick check green.
-  The full suite runs inside release.py.
-- **Waiting on the owner:** the release; posting the drafted CurseForge and
-  Discord replies (psardoin, ZachrielCl, xh43k, Dr Kief; #67/#68).
-- **Waiting on players:** #70 (which client, for Forever's placement circle),
-  #21 (client and log).
-- **Next:** release 1.13.0; close #67, #68, #69 with "Fixed in v1.13.0"; ask
-  before deleting the ~30 stale worktrees.
-- **Watch out:** an invisible combat card (a hidden-health need on Forever) is
-  clickable in its own place; same-named companions can catch the emote; the
-  new translations are not reviewed by native speakers.
+- **In 1.14.0:** your own target is asked at once (eggz5844); a held Battle
+  Shout no longer hides your other own buffs; wand shots no longer blink the
+  combat cards; spell icons in the options window; combat actions two to a row;
+  the combat prompt's placement in one section (*How the cards are placed*: a
+  row, one spot, or each where you drag it; *Move the cards*; *Reset position*);
+  companion moments *By itself* (/emote, no press); Manners links in the
+  footer; What I say's quick choice explained.
+- **In 1.15.0:** *Hide the prompt in a fight* back, off (ambreikas); the
+  ledger keeps 10,000 buffs given (gameusurper); a blessing order for asks and
+  a second blessing from another paladin (eggz5844).
+- **Waiting on the owner:** posting the drafted CurseForge/Discord replies
+  (luthietin2, Meta1337, unsolved0785, ambreikas, Twisted, eggz5844,
+  gameusurper); pasting `.github/curseforge-description.md` and
+  `wago-description.md` into the store pages.
+- **Waiting on players:** eggz5844's `/manners debug` after an ask that did
+  not come up. No open GitHub issues (#21 and #70 closed for no reply).
+- **Next:** ask before deleting the ~45 stale worktrees (`git worktree list`).
+- **Watch out:** the blessing order trusts the recorded giver: a recast the
+  client reports as a refresh keeps the old giver. The new translations are not
+  reviewed by native speakers.
 
 ## State
 
-- **Released:** 1.12.5 (27 November 2026), on all five clients through
+- **Released:** 1.15.0 (28 November 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with

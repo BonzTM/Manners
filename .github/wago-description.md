@@ -16,7 +16,7 @@ A priest buffs you in passing. By the time you find them among a dozen nameplate
 - **Good manners, kept:** a favour ledger of who buffed you, what you gave back and who you buffed first.
 - **Something to say,** if you like: **In character**, over three thousand lines picked for your race, class and the moment (about a hundred of them the Forsaken's own), or a quiet `/thank`.
 - **Yours to arrange:** thirty looks and one for your class, **profiles that switch by themselves** as you enter a dungeon, a raid or a battleground, a profile manager with *Undo*, and options that start short, each page under a painted icon.
-- **New in 1.13:** a combat prompt (Manners: Combat) that lights interrupts, defensives, dispels, heals and *Blessing of Freedom* only when needed, achievements with goal counts, and moments with your companion.
+- **New in 1.15:** a combat prompt (Manners: Combat) that lights interrupts, defensives, dispels, heals and *Blessing of Freedom* only when needed, with cards placed where you like; *Hide the prompt in a fight* (off); a blessing order for asking paladins; a favour ledger that keeps 10,000 buffs given; achievements with goal counts, and moments with your companion.
 - **Kept out of the way:** a *Never offer* list, *Skip players in a fight*, *Offer nothing in cities and inns* and `/manners snooze`.
 
 **WoW Forever**, **Classic Era**, **Burning Crusade Classic**, **Mists of Pandaria Classic** and **retail** (Midnight), in English, German, Spanish, French, Italian, Korean, Brazilian Portuguese and Simplified and Traditional Chinese.
