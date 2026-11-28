@@ -64,7 +64,9 @@ function, switch and test named. Change both together.
   the pull (`PLAYER_REGEN_DISABLED`, before the lockdown), never under it:
   the fight's rota (`Prompt/Fight.lua`: the header steps the button once round
   the queue the fight began with, then casts nothing; never armed from a
-  passer-by offered from memory alone).     The break-free, Mend Pet, cure, reactive ward and detected combat-action buttons have
+  passer-by offered from memory alone), and *Hide the prompt in a fight*
+  (off; the same header disarms the prompt and its rows, then hides it, only
+  when the pull left the bar macro holding no cast).     The break-free, Mend Pet, cure, reactive ward and detected combat-action buttons have
   their own state drivers and sit at alpha 0; in a fight Lua paints only their
   regions and alpha. Reactive wards use only a plain `UNIT_COMBAT` player
   `DAMAGE` read with a single fire or frost school mask, then reveal a ward

@@ -583,6 +583,21 @@ with("breakfree: after the fight it is hidden and its key casts the spell alone"
 end)
 
 -- ------------------------------------------------------------------ 14
+-- Nothing Manners chooses keeps it from a fight: not Hide the prompt in a
+-- fight, not a snooze.
+with("breakfree: Hide the prompt in a fight on, it shows and casts", function(ns, scenario)
+	pull(ns)
+	if ns.Prompt:GetButton():IsShown() then fail(scenario, "SKIPPED -- the prompt stayed up") return end
+	local button = ns.BreakFree:Button()
+	if not button:IsShown() then fail(scenario, "hidden with the prompt") end
+	lose("FEAR")
+	if not (shows(ns)) then fail(scenario, "not lit with the prompt hidden for the fight") end
+	local before = #Mock.castLog
+	Mock.pressBinding(COMMAND)
+	if #castsSince(before) ~= 1 then fail(scenario, "its key cast nothing with the prompt hidden for the fight") end
+	release(ns)
+end, { edit = function(p) p.hideInFight = true end })
+
 with("breakfree: a snooze of the prompt leaves it", function(ns, scenario)
 	ns.StartSnooze(10)
 	ns.addon:Tick()

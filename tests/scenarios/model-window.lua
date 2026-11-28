@@ -463,7 +463,7 @@ local EXPECTED = {
 	},
 	-- In a fight: what the prompt does when a fight starts, and the buttons made for one.
 	fight = {
-		"prompt.fightRota",
+		"prompt.hideInFight", "prompt.fightRota",
 		"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
 	},

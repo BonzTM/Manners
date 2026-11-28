@@ -241,14 +241,14 @@ do
 		freshPrompt(ns, scenario)
 		local p = ns.db.profile.prompt
 		p.fightKeySpell, p.fightKeySpells, p.fightKeyOn = "shield", { PRIEST = "flash" }, "me"
-		p.hideInFight, p.hideInCombat, p.dimInCombat = true, true, true
+		p.hideInCombat, p.dimInCombat = true, true
 		ns.ClampSettings()
-		for _, key in ipairs({ "fightKeySpell", "fightKeySpells", "fightKeyOn", "hideInFight", "hideInCombat", "dimInCombat" }) do
+		for _, key in ipairs({ "fightKeySpell", "fightKeySpells", "fightKeyOn", "hideInCombat", "dimInCombat" }) do
 			if rawget(p, key) ~= nil then fail(scenario, "prompt." .. key .. " is kept: " .. tostring(rawget(p, key))) end
 			if ns.defaults.profile.prompt[key] ~= nil then fail(scenario, "prompt." .. key .. " still has a default") end
 		end
 		local text = ns.ExportSettings() or ""
-		for _, key in ipairs({ "fightKey", "hideInFight", "hideInCombat", "dimInCombat" }) do
+		for _, key in ipairs({ "fightKey", "hideInCombat", "dimInCombat" }) do
 			if text:find(key, 1, true) then fail(scenario, "the settings string still carries " .. key .. ": " .. text) end
 		end
 		noErrors(scenario, ns)

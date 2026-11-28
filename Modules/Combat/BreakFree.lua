@@ -23,8 +23,9 @@
 -- state driver's, "[combat] fight; peace", as the consumables button's is
 -- (Prompt/Supplies.lua): the snippet shows it at the pull and hides it after,
 -- in the restricted environment. Lua never shows, hides, moves or arms it
--- under the lockdown, so nothing Manners itself chooses (a snooze, the prompt
--- off the screen at the pull) keeps it from being seen and pressed.
+-- under the lockdown, so nothing Manners itself chooses (Hide the prompt in a
+-- fight, a snooze, the prompt off the screen at the pull) keeps it from being
+-- seen and pressed.
 -- In a fight Lua paints only its own regions and its alpha, which the client
 -- allows. The driver shows the button at the pull, but it is out of sight
 -- there: alpha 0, no tooltip, the highlight a region that takes the alpha. It
@@ -664,7 +665,7 @@ end
 function BreakFree.PaintPrompt(prompt, p)
 	local info = Known()
 	local want = afflicted and info ~= nil and button ~= nil and BreakFree.Applies()
-		and R.button:IsShown() and Ready(GetTime())
+		and R.button:IsShown() and not prompt:HiddenForFight() and Ready(GetTime())
 	if not want then
 		if promptPainted then
 			promptPainted = false

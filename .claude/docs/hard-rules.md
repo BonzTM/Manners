@@ -24,8 +24,15 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   (Forever: idle 10, city 13, raid 18 pcalls). No file keeps its own copy of
   `pcall`.
 - **Combat.** The secure button's attributes cannot change in combat: what is
-  on the prompt when a fight starts stays until it ends. The one exception is
-  secure code, the fight's rota (`Prompt/Fight.lua`, `prompt.fightRota`, on):
+  on the prompt when a fight starts stays until it ends. The exceptions are
+  secure code. With *Hide the prompt in a fight* on (`prompt.hideInFight`,
+  off by default; gone in 1.12, back after 1.14.0), `Prompt/Fight.lua`'s
+  snippet takes the macro off the prompt and its rows and only then hides the
+  prompt, and only when the pull (`PLAYER_REGEN_DISABLED`, before the
+  lockdown) has left the bar macro holding no cast (`ns.BarMacroDisarmed`;
+  the header's `manners-hide` verdict); the repaint after the fight arms it
+  afresh. The other is the fight's rota (`Prompt/Fight.lua`,
+  `prompt.fightRota`, on, on the same header; none while the prompt is hidden):
   at the pull the header is handed the macro of everybody in the queue, and a
   `SecureHandlerWrapScript` round the prompt's OnClick writes the next one on
   the button at every left press, so a fight's presses go once round the
@@ -40,7 +47,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   The break-free button (`Prompt/BreakFree.lua`, MannersBreakFree) casts
   only Will of the Forsaken, from its own key or a left click: armed out of
   combat whenever it applies, shown and hidden by its own state driver for
-  every fight, whatever a snooze or the prompt's place at the pull say, but at alpha 0 (no tooltip, its highlight a region so
+  every fight, whatever Hide the prompt in a fight, a snooze or the prompt's place at the pull say, but at alpha 0 (no tooltip, its highlight a region so
   it takes the alpha) and faded in by Lua (a plain OnUpdate, as the cure's)
   only while you are afflicted; in a fight Lua paints only its regions and
   alpha. Afflicted is a plain read of the loss of control (FEAR, FEAR_MECHANIC,
@@ -112,9 +119,9 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   cast is still dark. Other withheld reads are never treated as a need without
   a safe positive signal.
   Gone in 1.12, when Manners went back to its essentials: the fight key (*In a
-  fight, my key casts*, `Prompt/FightKey.lua`), *Hide the prompt in a fight*
-  (the hide snippet in `Prompt/Fight.lua`), *No flashes in a fight* and *Dim
-  the prompt in combat*; ClampSettings lets their saved fields go. Never hide
+  fight, my key casts*, `Prompt/FightKey.lua`), *No flashes in a fight* and
+  *Dim the prompt in combat*; ClampSettings lets their saved fields go (it
+  keeps `hideInFight`, back after 1.14.0). Never hide
   the prompt by any route that leaves it, a row or the bar macro able to
   cast: a hidden secure button still fires from its binding and `/click`. The
   repaint after the fight arms the prompt afresh.

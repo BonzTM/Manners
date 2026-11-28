@@ -159,7 +159,9 @@ A quick choice that sets the rest, thanks, the line said when you buff, In
 character, whispers.
 
 ### In a fight
-What the prompt does when a fight starts.
+What the prompt does when a fight starts. *Hide the prompt in a fight* (off)
+takes it and its list off the screen until the fight ends; nothing casts from
+it meanwhile.
 
 ### Look
 The look, size, colours, sounds and the exact position.

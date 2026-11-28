@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- *Hide the prompt in a fight* is back, off by default (asked for on
+  CurseForge): on *The prompt in a fight*, it takes the prompt off the screen
+  for the fight, and nothing casts from it until the fight ends.
+
 ## 1.14.0
 
 *28 November 2026*

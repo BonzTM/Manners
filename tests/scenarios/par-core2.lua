@@ -499,4 +499,11 @@ owedThree("par-core2: the bar macro casts at the one person the fight began with
 	if type(desc) == "string" and desc:find("move on", 1, true) then
 		fail(scenario, "with the rota off the line still says the prompt moves on: " .. desc)
 	end
+	-- With the prompt hidden for the fight the macro casts nothing then.
+	ns.db.profile.prompt.hideInFight = true
+	desc = control and control.desc
+	if type(desc) == "function" then desc = desc() end
+	if not (type(desc) == "string" and desc:find("In a fight it casts nothing", 1, true)) then
+		fail(scenario, "with the prompt hidden for the fight the line does not say the macro casts nothing: " .. tostring(desc))
+	end
 end)

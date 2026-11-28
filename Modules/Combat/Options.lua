@@ -578,8 +578,9 @@ do
 		local list = {
 			"moments.health", "moments.mana", "moments.cardSize", "moments.look",
 			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow",
-			-- What came here from In a fight: the rota and the fight's buttons.
-			"prompt.fightRota", "prompt.breakFree", "beast.fightMend", "prompt.cureFight",
+			-- What came here from In a fight: hiding the prompt, the rota and
+			-- the fight's buttons.
+			"prompt.hideInFight", "prompt.fightRota", "prompt.breakFree", "beast.fightMend", "prompt.cureFight",
 			"prompt.cureFightEach", "prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
 		}
 		for _, key in ipairs(ns.MOMENT_KEYS or {}) do list[#list + 1] = "moments." .. key end

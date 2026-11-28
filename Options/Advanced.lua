@@ -271,7 +271,7 @@ Page.RESET.services = {
 -- The cure in a fight is also on Who to buff's list (the same field, drawn
 -- twice on purpose), so that page's reset puts it back too.
 Page.RESET.fight = {
-	"prompt.fightRota",
+	"prompt.hideInFight", "prompt.fightRota",
 	"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 	"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
 	keep = ModuleKeeps,

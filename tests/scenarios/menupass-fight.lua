@@ -14,9 +14,9 @@ local fail, load, drive = H.fail, H.load, H.drive
 local HAWK, MONKEY = 13165, 13163
 local WOTF = 7744
 
--- The nine controls, by path.
+-- The ten controls, by path.
 local FIGHT = {
-	"appearance.fightRota",
+	"appearance.hideInFight", "appearance.fightRota",
 	"appearance.breakFree", "appearance.breakFreeKey", "appearance.mendInFight", "appearance.mendInFightKey",
 	"appearance.fightButtons", "appearance.cureFight", "appearance.cureFightKey",
 }
@@ -122,7 +122,7 @@ do
 	local scenario = "menupass-fight: In a fight's reset puts every fight switch back, Look's leaves them"
 	with(scenario, nil, function(ns, UI)
 		local p, d = ns.db.profile.prompt, ns.defaults.profile.prompt
-		local fields = { "fightRota", "breakFree", "cureFight", "cureFightEach" }
+		local fields = { "hideInFight", "fightRota", "breakFree", "cureFight", "cureFightEach" }
 		local function unsettle()
 			for _, name in ipairs(fields) do p[name] = not d[name] end
 		end
@@ -138,7 +138,7 @@ do
 		local list = ns.OptionsPage.RESET.fight
 		local listed = {}
 		for _, path in ipairs(list or {}) do listed[path] = true end
-		for _, path in ipairs({ "prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.fightButtons" }) do
+		for _, path in ipairs({ "prompt.hideInFight", "prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.fightButtons" }) do
 			if not listed[path] then fail(scenario, "the list leaves out " .. path) end
 		end
 		for _, path in ipairs(ns.OptionsPage.RESET.appearance) do
@@ -202,7 +202,7 @@ do
 		if not (UI.visiblePages or {}).combat then fail(scenario, "Combat is not in the sidebar") end
 		if (UI.visiblePages or {}).appearance then fail(scenario, "Look is in the sidebar for a character with no prompt") end
 		if not UI.RowShown("appearance.breakFree") then fail(scenario, "the Will of the Forsaken switch is not shown") end
-		for _, path in ipairs({ "appearance.fightButtons" }) do
+		for _, path in ipairs({ "appearance.hideInFight", "appearance.fightButtons" }) do
 			if UI.RowShown(path) then fail(scenario, path .. " is shown with no prompt") end
 		end
 		local lines = {}
@@ -221,7 +221,8 @@ do
 		ns.OpenOptions("fight")
 		-- Call, Revive and Mend Pet are on the prompt (Options/Shared.lua's HasPrompt
 		-- counts pet care since the retail hunter's window was found cut down), so
-		-- the fight's rota is a real choice for this hunter.
+		-- hiding the prompt in a fight and the rota are real choices for this hunter.
+		if not UI.RowShown("appearance.hideInFight") then fail(scenario, "Hide the prompt is not shown for a hunter whose prompt is pet care") end
 		if not UI.RowShown("appearance.fightRota") then fail(scenario, "the rota's switch is not shown for a hunter whose prompt is pet care") end
 		local lines = {}
 		local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }

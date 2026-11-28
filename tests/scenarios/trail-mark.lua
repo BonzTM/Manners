@@ -284,6 +284,7 @@ do
 		local line = summaries[1]
 		if not line:find("fight summary: 7s;", 1, true) then fail(scenario, "no length of 7 seconds: " .. line) end
 		if not line:find("rota ", 1, true) then fail(scenario, "no rota in it: " .. line) end
+		if not line:find("prompt hidden;", 1, true) then fail(scenario, "the hidden prompt is not in it: " .. line) end
 		if not line:find("cure shown 2 times, 5 reads, 3 withheld", 1, true) then fail(scenario, "the cure's counts are not in it: " .. line) end
 		if not line:find("break free lit 0 times", 1, true) then fail(scenario, "break free is not in it: " .. line) end
 		if #fights <= before then fail(scenario, "the fight's lines are missing") end
@@ -292,7 +293,7 @@ do
 		local again = 0
 		for _, t in ipairs(lines(ns, "fight")) do if t.text:find("^fight summary:") then again = again + 1 end end
 		if again ~= 1 then fail(scenario, "a second release wrote another summary") end
-	end, { bar = true, edit = function(p) p.cureFight = true end })
+	end, { bar = true, edit = function(p) p.cureFight = true; p.hideInFight = true end })
 end
 
 do

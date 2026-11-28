@@ -208,13 +208,14 @@ function ns.FightSummary()
 	local took = math.max(0, math.floor(GetTime() - tally.started))
 	tally.started = nil
 	local prompt = ns.Prompt
+	local hidden = prompt and prompt.FightHideArmed and prompt:FightHideArmed()
 	local steps, of
 	if prompt and prompt.FightRotaSteps then steps, of = prompt:FightRotaSteps() end
 	local rota = steps and ("%d steps of %d"):format(steps, of or 0) or "none"
 	local cure = ns.CureFight and ns.CureFight.LastFight and ns.CureFight.LastFight() or {}
 	local lit = ns.BreakFree and ns.BreakFree.FightLit and ns.BreakFree.FightLit() or 0
-	ns.Trail("fight", ("fight summary: %ds; rota %s; cure shown %d times, %d reads, %d withheld; break free lit %d times")
-		:format(took, rota, cure.shows or 0, cure.reads or 0, cure.secret or 0, lit))
+	ns.Trail("fight", ("fight summary: %ds; prompt %s; rota %s; cure shown %d times, %d reads, %d withheld; break free lit %d times")
+		:format(took, hidden and "hidden" or "up", rota, cure.shows or 0, cure.reads or 0, cure.secret or 0, lit))
 end
 function ns.Trail(kind, text, who)
 	local db = ns.addon and ns.addon.db
@@ -835,6 +836,10 @@ local defaults = {
 			height = 44,
 			scale = 1,
 			alpha = 1,
+			-- The whole prompt off the screen for a fight, its key, its list and
+			-- the bar macro casting nothing meanwhile (Prompt/Fight.lua). Off by
+			-- default; gone in 1.12 and back at players' asking.
+			hideInFight = false,
 			-- In a fight, with the prompt left up, each press moves the button
 			-- on to the next person the queue held as the fight began
 			-- (Prompt/Fight.lua, the fight's rota). Off, a fight holds the
@@ -6547,12 +6552,15 @@ function ns.ClampSettings()
 		end
 	end
 	-- Gone in 1.12, when Manners went back to its essentials: In a fight, my
-	-- key casts (and Cast it on), Hide the prompt in a fight, No flashes in a
-	-- fight and Dim the prompt in combat. Whatever a profile saved of them is
-	-- let go, so nothing of them is read or travels in a settings string.
-	for _, gone in ipairs({ "fightKeySpell", "fightKeySpells", "fightKeyOn", "hideInFight", "hideInCombat", "dimInCombat" }) do
+	-- key casts (and Cast it on), No flashes in a fight (whose field kept the
+	-- old name hideInCombat) and Dim the prompt in combat. Whatever a profile
+	-- saved of them is let go, so nothing of them is read or travels in a
+	-- settings string. Hide the prompt in a fight (hideInFight) is back, off
+	-- by default.
+	for _, gone in ipairs({ "fightKeySpell", "fightKeySpells", "fightKeyOn", "hideInCombat", "dimInCombat" }) do
 		p[gone] = nil
 	end
+	if p.hideInFight ~= true then p.hideInFight = false end
 	oneOf(p, "thankEmoteToken", ns.THANK_EMOTE_SET, "THANK")
 	-- The others to pick from: a table of known tokens, each true; anything
 	-- else in it is dropped.
@@ -7239,8 +7247,11 @@ function addon:PLAYER_REGEN_DISABLED()
 	if ns.Prompt then ns.Prompt.armedForFight = true end
 	if ns.Prompt then ns.Guard("combat hold", ns.Prompt.Refresh, ns.Prompt) end
 	-- After that repaint wrote the bar macro, and still before the lockdown:
-	-- the rota the prompt's presses step through in the fight
-	-- (Prompt/Fight.lua), the queue as that repaint built it.
+	-- whether the fight takes the prompt off the screen (Prompt/Fight.lua,
+	-- Hide the prompt in a fight).
+	if ns.Prompt then ns.Guard("hide for the fight", ns.Prompt.ArmFightHide, ns.Prompt) end
+	-- And, with the prompt left up, the rota its presses step through in the
+	-- fight (Prompt/Fight.lua): the queue as that repaint built it.
 	if ns.Prompt then ns.Guard("rota for the fight", ns.Prompt.ArmFightRota, ns.Prompt) end
 	if ns.CombatActions then ns.Guard("combat actions at fight start", ns.CombatActions.Take, ns.CombatActions) end
 	-- Nothing of yours is used in a fight: the consumables button goes now,
@@ -7288,6 +7299,9 @@ function addon:PLAYER_REGEN_ENABLED()
 	-- Requests held through the fight get their minute from now, before the
 	-- Refresh below so it can offer them.
 	ns.Guard("requests after the fight", ns.RequestsAfterFight)
+	-- A prompt the fight took off the screen is armed afresh and shown by the
+	-- repaint below, as any repaint arms and shows it (Prompt/Fight.lua).
+	if ns.Prompt then ns.Guard("fight hide release", ns.Prompt.ReleaseFightHide, ns.Prompt) end
 	-- The rota let go; the repaint below arms the prompt afresh (Prompt/Fight.lua).
 	if ns.Prompt then ns.Guard("fight rota release", ns.Prompt.ReleaseFightRota, ns.Prompt) end
 	-- The prompt's break-free line off before the repaint below, and the

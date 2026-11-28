@@ -77,6 +77,14 @@ mutate("Core.lua",
        expect=SUMMARY,
        script=S)
 
+# The summary says the prompt is up when it was hidden.
+mutate("Core.lua",
+       "hidden and \"hidden\" or \"up\"",
+       "\"up\"",
+       "trail-mark: the summary never says hidden",
+       expect=SUMMARY,
+       script=S)
+
 # A pull does not start the count.
 mutate("Core.lua",
        "\tns.fightTally.started = GetTime()\n",

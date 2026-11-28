@@ -85,8 +85,10 @@ do
 		end
 		-- The rota stays, on.
 		if d.prompt.fightRota ~= true then fail(scenario, "the fight's rota is not on by default") end
+		-- Hide the prompt in a fight, back after 1.14.0, is off.
+		if d.prompt.hideInFight ~= false then fail(scenario, "Hide the prompt in a fight is not off by default") end
 		-- What 1.12 removed has no default left.
-		for _, key in ipairs({ "fightKeySpells", "fightKeyOn", "hideInFight", "hideInCombat", "dimInCombat" }) do
+		for _, key in ipairs({ "fightKeySpells", "fightKeyOn", "hideInCombat", "dimInCombat" }) do
 			if d.prompt[key] ~= nil then fail(scenario, "prompt." .. key .. " still has a default") end
 		end
 		-- And a new profile reads them off.

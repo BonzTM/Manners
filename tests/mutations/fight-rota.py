@@ -60,6 +60,12 @@ mutate(FIGHT,
        expect="switched off, the pull still made a rota", script=S)
 
 mutate(FIGHT,
+       "\tif header:GetAttribute(\"manners-hide\") or S.testMode then return end\n",
+       "\tif S.testMode then return end\n",
+       "fight-rota: a rota armed on a prompt hidden for the fight",
+       expect="a rota was armed on a prompt hidden for the fight", script=S)
+
+mutate(FIGHT,
        "\t\tif #entries >= ROTA_MAX then break end\n",
        "",
        "fight-rota: a rota of everybody in sight",

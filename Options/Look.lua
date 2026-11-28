@@ -504,14 +504,31 @@ function Page.BuildLookTab()
 				get = pGet,
 				set = pSet,
 			},
+			-- The prompt off the screen for a fight, the player's ask. Not a
+			-- visibility driver alone: a hidden secure button still fires from
+			-- its key binding and /click, and the bar macro casts by its own
+			-- lines. Prompt/Fight.lua hides it from a secure snippet that first
+			-- takes the macro off the prompt and its list, and only once the
+			-- pull has left the bar macro holding no cast. Off by default.
+			hideInFight = {
+				type = "toggle",
+				name = L["Hide the prompt in a fight"],
+				desc = L["Off the screen for the whole fight, and nothing casts from it meanwhile: not its key, not a name in its list, not the Manners macro on your bar. It comes back when the fight ends. A change made in a fight counts from the next one."],
+				order = 32.4,
+				width = "full",
+				get = pGet,
+				set = pSet,
+			},
 			-- The fight's rota (Prompt/Fight.lua): the prompt left up steps
-			-- through the people the fight began with, a press each.
+			-- through the people the fight began with, a press each. Nothing to
+			-- step with the prompt hidden for the fight.
 			fightRota = {
 				type = "toggle",
 				name = L["In a fight, each press buffs the next person in line"],
 				desc = L["A fight locks the prompt, so Manners hands it everybody who still needed a buff as the fight began, and each press of the prompt or its key casts at the next of them in turn. Off, every press in a fight casts at the one person the prompt was on. The Manners macro on an action bar keeps to that one person either way."],
 				order = 32.45,
 				width = "full",
+				disabled = function() return P().hideInFight == true end,
 				get = pGet,
 				set = pSet,
 			},

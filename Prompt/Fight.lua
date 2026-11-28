@@ -1,9 +1,7 @@
--- Manners -- the prompt in a fight: the fight's rota (Look, In a fight, each
--- press buffs the next person in line) and the secure header it runs on.
---
--- (Hide the prompt in a fight, which this file held until 1.12, is gone: the
--- notes below on why a hidden secure button still casts stay, for whoever
--- thinks of hiding the prompt again.)
+-- Manners -- the prompt in a fight: Hide the prompt in a fight (off by
+-- default; gone in 1.12, back after 1.14.0 at players' asking), the fight's rota
+-- (In a fight, each press buffs the next person in line), and the one secure
+-- header both run on.
 --
 -- WHY NOT A VISIBILITY DRIVER ALONE
 --
@@ -19,6 +17,46 @@
 -- (Clicks.lua, click macro), which no driver can reach: MannersBar is a plain
 -- button and holds nothing, and the lines are in the macro, which no addon may
 -- edit in a fight.
+--
+-- WHAT DOES IT, ON ALL FIVE CLIENTS
+--
+-- The header, of SecureHandlerStateTemplate, with a state driver, "[combat]
+-- fight; peace". Blizzard's SecureStateDriver.lua (the same file on forever,
+-- live, classic, classic_anniversary and classic_era) evaluates it with
+-- SecureCmdOptionParse every 0.2 s and at once after PLAYER_REGEN_DISABLED and
+-- PLAYER_REGEN_ENABLED (lines 63, 119, 142, 193), and writes state-mannersfight
+-- only when it changes (resolveDriver, line 113); the template's
+-- OnAttributeChanged (SecureHandlerTemplates.xml line 13,
+-- SecureHandler_StateOnAttributeChanged in SecureHandlers.lua line 107) runs
+-- _onstate-mannersfight in the restricted environment, in combat too. There a
+-- frame handle to a protected frame may SetAttribute and Hide
+-- (RestrictedFrames.lua, GetPossiblyForbiddenHandleFrame line 79, HANDLE:Hide
+-- line 402, HANDLE:SetAttribute line 522), so the snippet, as the fight
+-- begins, takes type1, macrotext1, type and macrotext off the prompt and off
+-- every list row (the "type" a press looks up is then nil, and PerformAction
+-- does nothing), and only then hides the prompt, whose children the rows are.
+-- Disarmed first: a snippet stopped half way leaves a prompt on screen that
+-- casts nothing, never one off screen that casts.
+--
+-- The bar macro is emptied by Lua just before the lockdown, at
+-- PLAYER_REGEN_DISABLED, as every pull already writes it (Clicks.lua, Wanted:
+-- the bar line alone for a fight the prompt sits out). The prompt is hidden
+-- only when the macro is then read back holding its first line alone, or there
+-- is no such macro (ns.BarMacroDisarmed): a write deferred by a bar press in
+-- that same frame, or refused, or a macro changed by hand, leaves the prompt
+-- up for the fight, armed, as it would be with the setting off, and says so.
+-- `manners-hide` on the header carries that verdict to the snippet.
+--
+-- AFTER THE FIGHT
+--
+-- The snippet writes nothing back, so nothing frozen at the pull can come back
+-- with it. At PLAYER_REGEN_ENABLED, out of lockdown, the repaint arms the
+-- prompt afresh for whoever it should name now (the key it was armed with at
+-- the pull carried armedForFight, which is off again: Macro.lua, Arm), writes
+-- the bar macro, and shows the panel where it should be shown, as any repaint
+-- does. The header is put back to "peace" and its verdict to no, so the next
+-- pull is seen whatever the driver last read, and a driver that reads
+-- [combat] a moment late hides nothing outside a fight.
 --
 -- THE FIGHT'S ROTA (1.11.19)
 --
@@ -47,18 +85,54 @@
 -- Lua follows: PostClick (Press.lua) files the press on the person it was
 -- armed at, as ever, and then SyncFightRota reads where the snippet has got to
 -- and points `current` there, so the panel names who the next press is for.
--- Only a left press steps, as only a left press casts. Not from the Manners
--- macro on a bar, which casts by its own lines and holds the one the pull wrote: no
+-- Only a left press steps, as only a left press casts. Not with the prompt
+-- hidden for the fight (its macro is off), nor from the Manners macro on a
+-- bar, which casts by its own lines and holds the one the pull wrote: no
 -- macro may /click a button that runs a macro (CLAUDE.md, Macro), and an
 -- addon may not rewrite one in a fight, so the bar macro cannot step at all.
 -- Start here says so on the button that makes it (Options/Start.lua).
 
 local _, ns = ...
+local L = ns.L
 local Prompt = ns.Prompt
 local R = Prompt.regions
 local S = Prompt.state
 local lib = Prompt.lib
 local InCombatLockdown = _G.InCombatLockdown
+local GetTime = _G.GetTime
+
+local STATE = "mannersfight"
+local DRIVER = "[combat] fight; peace"
+
+-- When a pull last said the prompt stays up, and how long before it says so
+-- again.
+local stayedSaidAt
+local STAYED_REST = 300
+
+-- Runs in the restricted environment: `self` is the header's handle, and
+-- frame refs are handles. No upvalues, no globals but the environment's own.
+local SNIPPET = [=[
+	if newstate ~= "fight" then
+		self:SetAttribute("manners-hidden", nil)
+		return
+	end
+	if not self:GetAttribute("manners-hide") then return end
+	local count = self:GetAttribute("manners-buttons") or 0
+	for i = 1, count do
+		local button = self:GetFrameRef("button" .. i)
+		if button then
+			button:SetAttribute("type1", nil)
+			button:SetAttribute("macrotext1", nil)
+			button:SetAttribute("type", nil)
+			button:SetAttribute("macrotext", nil)
+		end
+	end
+	local prompt = self:GetFrameRef("button1")
+	if prompt then
+		prompt:Hide(true)
+		self:SetAttribute("manners-hidden", true)
+	end
+]=]
 
 -- The rota's two halves, run round each click of the prompt in the restricted
 -- environment: `self` is the prompt's handle, `control` the header's. The
@@ -119,15 +193,28 @@ local function ForFight(queue)
 end
 lib.ForFight = ForFight
 
--- The secure header the rota runs on. Made once, out of combat, after the
--- prompt and its rows (Panel.lua, Create); asked again at a pull and at each
--- end of a fight when a login or a /reload in one left it unmade. A client
--- without the secure handlers leaves the prompt as it was, with no rota.
+-- The secure header the hide and the rota run on. Made once, out of combat,
+-- after the prompt and its rows (Panel.lua, Create); asked again at a pull and
+-- at each end of a fight when a login or a /reload in one left it unmade. A
+-- client without the secure handlers leaves the prompt as it was, never
+-- hidden, with no rota.
 function Prompt:CreateFightHeader()
 	if R.fight or not R.button or InCombatLockdown() then return end
 	local ok, header = pcall(CreateFrame, "Frame", nil, UIParent, "SecureHandlerStateTemplate")
 	if not ok or type(header) ~= "table" or type(header.SetFrameRef) ~= "function" then return end
 	R.fight = header
+	-- What takes the prompt and its rows off the screen for a fight, where the
+	-- client has state drivers.
+	header:SetAttribute("manners-hide", false)
+	if type(_G.RegisterStateDriver) == "function" then
+		local buttons = { R.button }
+		for _, button in ipairs(R.rowButtons or {}) do buttons[#buttons + 1] = button end
+		for i, button in ipairs(buttons) do header:SetFrameRef("button" .. i, button) end
+		header:SetAttribute("manners-buttons", #buttons)
+		header:SetAttribute("_onstate-" .. STATE, SNIPPET)
+		_G.RegisterStateDriver(header, STATE, DRIVER)
+		header.hideDriven = true
+	end
 	-- The rota's wrap round the prompt's click, where the client has one.
 	header:SetAttribute("manners-rota-n", 0)
 	header:SetAttribute("manners-rota-i", 1)
@@ -136,12 +223,57 @@ function Prompt:CreateFightHeader()
 	end
 end
 
+-- Whether the fight about to start hides the prompt as far as Lua can tell
+-- before it starts: the setting, and a header driven to do it. Clicks.lua's
+-- Wanted asks it, so the pull writes the bar macro empty.
+function Prompt:HidesForFight()
+	local db = ns.db and ns.db.profile
+	return R.fight ~= nil and R.fight.hideDriven == true and db ~= nil and db.prompt.hideInFight == true
+end
+
+-- Whether the snippet has the prompt off the screen for the fight on now.
+function Prompt:HiddenForFight()
+	local header = R.fight
+	return header ~= nil and InCombatLockdown() and header:GetAttribute("manners-hidden") == true
+end
+
+-- Whether this fight's pull armed the hide verdict. Read at the end of the
+-- fight, before the release.
+function Prompt:FightHideArmed()
+	return R.fight ~= nil and R.fight:GetAttribute("manners-hide") == true
+end
+
 -- For tests and /manners selftest.
 function Prompt:FightHeader() return R.fight end
 
--- PLAYER_REGEN_DISABLED, after the pull's repaint has armed the prompt, still
--- out of lockdown (Core.lua): the rota for this fight, or none. The queue is
--- what that repaint built (Refresh.lua keeps it for this, S.fightQueue).
+-- PLAYER_REGEN_DISABLED, after the pull's repaint has written the bar macro,
+-- and still out of lockdown (Core.lua). The verdict the snippet reads.
+function Prompt:ArmFightHide()
+	if not R.fight then self:CreateFightHeader() end
+	local header = R.fight
+	if not header or InCombatLockdown() then return end
+	header:SetAttribute("manners-hide", false)
+	if not self:HidesForFight() then return end
+	if not ns.BarMacroDisarmed() then
+		-- Not at every pull: a macro changed by hand stays that way.
+		local now = GetTime()
+		if ns.db.profile.verbose and not (stayedSaidAt and now - stayedSaidAt < STAYED_REST) then
+			stayedSaidAt = now
+			ns.addon:Print(L["the prompt stays up for this fight: your |cffffd100%s|r macro still held a cast as it began, and a hidden prompt must cast nothing unseen."]
+				:format(tostring(ns.CLICK_MACRO_NAME)))
+		end
+		return
+	end
+	-- The bar slot draws no spell over a macro that casts nothing this fight;
+	-- the arming after it gives the slot back (Macro.lua, Arm).
+	ns.SyncMacroSlot(nil)
+	header:SetAttribute("manners-hide", true)
+end
+
+-- PLAYER_REGEN_DISABLED, after the pull's repaint has armed the prompt and
+-- ArmFightHide has given its verdict, still out of lockdown (Core.lua): the
+-- rota for this fight, or none. The queue is what that repaint built
+-- (Refresh.lua keeps it for this, S.fightQueue).
 function Prompt:ArmFightRota()
 	if not R.fight then self:CreateFightHeader() end
 	local header = R.fight
@@ -151,8 +283,9 @@ function Prompt:ArmFightRota()
 	S.rota = nil
 	local db = ns.db and ns.db.profile
 	if not (db and db.prompt.fightRota ~= false and header.rotaWrapped) then return end
-	-- Nothing to step in a preview, or with nobody on the prompt.
-	if S.testMode then return end
+	-- Nothing to step with the prompt off for the fight, in a preview, or with
+	-- nobody on the prompt.
+	if header:GetAttribute("manners-hide") or S.testMode then return end
 	local top, queue = S.current, S.fightQueue
 	local armed = R.button:GetAttribute("macrotext1")
 	if not (top and top.buff and type(armed) == "string" and armed ~= "" and type(queue) == "table") then return end
@@ -269,4 +402,25 @@ function Prompt:ReleaseFightRota()
 	if InCombatLockdown() then return end
 	header:SetAttribute("manners-rota-n", 0)
 	header:SetAttribute("manners-rota-i", 1)
+end
+
+-- PLAYER_REGEN_ENABLED, out of lockdown, before its repaint (Core.lua).
+function Prompt:ReleaseFightHide()
+	local header = R.fight
+	if not header then
+		self:CreateFightHeader()
+		return
+	end
+	if InCombatLockdown() then return end
+	-- First: a driver that still reads [combat] once the lockdown is over
+	-- (the client's combat flag and its lockdown are two things) hides
+	-- nothing outside a fight.
+	header:SetAttribute("manners-hide", false)
+	-- The next pull is a change whatever the driver last read: two fights a
+	-- frame apart leave it on "fight" otherwise, and the second goes unseen.
+	if header.hideDriven then header:SetAttribute("state-" .. STATE, "peace") end
+	-- Nothing to put back on the button: the repaint after this arms it for
+	-- whoever it names now, since the key it was armed with at the pull
+	-- carried armedForFight, which is off again (Macro.lua, Arm). A list row
+	-- holds nothing at rest (Rows.lua).
 end

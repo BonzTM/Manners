@@ -212,6 +212,12 @@ mutate(BF,
 
 mutate(BF,
        "\treturn caps.breakFree ~= nil and db ~= nil and db.enabled == true and db.prompt.breakFree ~= false\n",
+       "\treturn caps.breakFree ~= nil and db ~= nil and db.enabled == true and db.prompt.breakFree ~= false\n\t\tand db.prompt.hideInFight ~= true\n",
+       "breakfree: Hide the prompt in a fight takes it too",
+       expect="breakfree: Hide the prompt in a fight on, it shows and casts", script=S)
+
+mutate(BF,
+       "\treturn caps.breakFree ~= nil and db ~= nil and db.enabled == true and db.prompt.breakFree ~= false\n",
        "\treturn caps.breakFree ~= nil and db ~= nil and db.enabled == true and db.prompt.breakFree ~= false\n\t\tand not ns.SnoozeLeft()\n",
        "breakfree: a snooze takes it",
        expect="breakfree: a snooze of the prompt leaves it", script=S)

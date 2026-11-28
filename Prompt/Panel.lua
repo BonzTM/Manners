@@ -473,7 +473,8 @@ function Prompt:Create()
 	end
 
 	R.button:Hide()
-	-- The secure header the fight's rota runs on (Fight.lua).
+	-- The secure header for a fight: Hide the prompt in a fight and the
+	-- fight's rota (Fight.lua).
 	self:CreateFightHeader()
 end
 

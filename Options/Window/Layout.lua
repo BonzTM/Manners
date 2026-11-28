@@ -703,6 +703,7 @@ ns.WindowLayout = {
 			icon = ICONS.fight,
 			sections = {
 				{ key = "fight.prompt", title = L["The prompt in a fight"], items = {
+					"appearance.hideInFight",
 					"appearance.fightRota",
 				} },
 				{ key = "fight.buttons", title = L["Buttons for when you need them"], items = {
@@ -1147,6 +1148,7 @@ ns.WindowLayout = {
 		["who.ownFoodOutside"] = L["food well fed outside world leveling levelling experience"],
 		["who.ownHoldMoving"] = L["moving move running run walking jump still hold"],
 		-- Asked for as hiding "the window" in a fight.
+		["appearance.hideInFight"] = L["window frame invisible fight"],
 		-- Asked for as moving "the bar".
 		["appearance.moveInEditMode"] = L["bar position drag place"],
 		-- The gallery answers a search for look as the switch over it does.

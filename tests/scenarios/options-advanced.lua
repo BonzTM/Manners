@@ -153,7 +153,7 @@ local LOOK_RESET = {
 -- In a fight's reset: what the prompt does when a fight starts and the
 -- buttons made for one. They moved off Look with the page.
 local FIGHT_RESET = {
-	{ "prompt", "fightRota" }, { "prompt", "breakFree" }, { "prompt", "cureFight" },
+	{ "prompt", "hideInFight" }, { "prompt", "fightRota" }, { "prompt", "breakFree" }, { "prompt", "cureFight" },
 	{ "prompt", "cureFightEach" }, { "prompt", "reactiveWards" }, { "prompt", "fightButtons" }, { "beast", "fightMend" },
 }
 local LOOK_KEPT = {
