@@ -5,6 +5,9 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
 
 ## Release
 
+**Version number: bump the patch only** (1.15.0 -> 1.15.1), even for a
+release with new features; the owner wants small numbers (28 November 2026).
+
 1. Documentation first, in the same change as the code: notes under
    `## Unreleased` at the top of `CHANGELOG.md`, for players, with the date in
    italics on a line of its own under the heading, `### Highlights` first
