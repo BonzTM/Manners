@@ -5,6 +5,18 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.0", date = "28 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Hide the prompt in a fight|r is back, off until you turn it on.",
+			"|cffffd100A blessing order|r for asking paladins, and a second blessing from another paladin.",
+			"The favour ledger keeps your last |cffffffff10,000|r buffs given.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffHide the prompt in a fight is back|r , off by default (asked for on CurseForge): on |cffffffffThe prompt in a fight|r, it takes the prompt off the screen for the fight, and nothing casts from it until the fight ends.",
+			"|cff7cc4ffThe favour ledger keeps 10,000 buffs you gave.|r It kept the last 100; the oldest drop off from 10,000 on (asked for on Discord).",
+			"|cff7cc4ffAn order for the blessings you ask a paladin for|r (asked for on Discord).",
+		} },
+	} },
 	{ version = "1.14.0", date = "28 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Place each combat card where you want it|r , with a simpler way to move them.",
@@ -71,20 +83,6 @@ ns.WhatsNew = {
 			"|cffff9a52Cozy Sleeping Bag|r on Classic Era goes down at your feet in one press; a second press never placed it (#70).",
 			"|cffff9a52Combat actions on yourself|r (Shield Block, Ice Block, Evasion and the like) on WoW Forever get their macro.",
 			"|cffff9a52Combat prompt clicks.|r The game does not let an addon change which button is on top in a fight, so the cards are never stacked: the needed one always takes the click.",
-		} },
-	} },
-	{ version = "1.12.6", date = "27 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Battle Shout recipients.|r Off by default, warriors can limit Battle Shout reminders to tanks and reliably identified melee players, with a separate choice to show them only in combat inside dungeons and raids.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Combat and module toggles on Forever.|r Shared Combat buttons now pass both dimensions to the client, and Manners uses the player's GUID for the addon's per-character enable state, so switches and module pages agree after Reload UI.",
-			"|cffff9a52Own food remains authoritative.|r A secret or refused meal-aura read no longer lets a second food prompt interrupt an active meal.",
-			"|cffff9a52Failed service delivery stays pending.|r A blocked healthstone or Soulstone trade no longer consumes the request, and outside-instance service rules do not fail open when the client's instance answer is unreadable.",
-			"|cffff9a52New requests replace stale ones.|r A recognised request filtered during combat clears the sender's older pending intent instead of leaving it to be served later.",
-			"|cffff9a52Reactive wards must be castable.|r A ward button appears only when the matching spell is known, usable, funded and off cooldown.",
-			"|cffff9a52Module chooser and migration state are safer.|r The one-time chooser belongs to the profile that scheduled it, retries if it was not shown, and shared profiles reconcile modules per character without overriding an explicit off.",
-			"|cffff9a52A press settles only its own cast.|r A secret spell ID from an unrelated cast can no longer clear a favour or consume a request.",
 		} },
 	} },
 }
