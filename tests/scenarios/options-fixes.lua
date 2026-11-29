@@ -605,6 +605,14 @@ do
 				end
 			end
 			ns.db.profile.ownBuffs.apart = true
+			for _, name in ipairs({ "ownApartName", "ownApartMove" }) do
+				local s = shown(name)
+				if s == nil then
+					fail(scenario, class .. ": no control " .. name)
+				elseif not s then
+					fail(scenario, class .. ": " .. name .. " is hidden with the consumables button on")
+				end
+			end
 			if ns.Setup and ns.Setup.CanBind and ns.Setup.CanBind() and not shown("ownApartKey") then
 				fail(scenario, class .. ": ownApartKey is hidden with the consumables button on")
 			end

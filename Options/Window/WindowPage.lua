@@ -324,6 +324,7 @@ local FIELDS = {
 	["who.leaveBlessed"] = { { "buff", "leaveBlessed" } },
 	["who.ownHoldMoving"] = { { "ownBuffs", "holdMoving" } },
 	["who.ownFoodOutside"] = { { "ownBuffs", "foodOutside" } },
+	["who.ownApartName"] = { { "ownBuffs", "apartName" } },
 	["who.spareFishBowl"] = { { "buff", "spareFishBowl" } },
 	["who.neverFishBowl"] = { { "buff", "neverFishBowl" } },
 	["who.spareCamp"] = { { "buff", "spareCamp" } },

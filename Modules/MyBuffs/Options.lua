@@ -671,6 +671,21 @@ local function AddSelfControls(args)
 					if ns.Supplies then ns.Guard("consumables button", ns.Supplies.Refresh, ns.Supplies) end
 				end,
 			},
+			-- The item's name under the button, or the icon alone.
+			ownApartName = {
+				type = "toggle",
+				name = L["Show the item's name under the consumables button"],
+				desc = L["Off: the button shows only the item's icon. While you move it, its name still shows so you can find it."],
+				order = 15.9552,
+				width = "full",
+				hidden = function() return NothingForSelf() or ns.db.profile.ownBuffs.apart ~= true end,
+				disabled = function() return not S().self end,
+				get = function() return ns.db.profile.ownBuffs.apartName ~= false end,
+				set = function(_, value)
+					ns.db.profile.ownBuffs.apartName = value == true
+					if ns.Supplies then ns.Guard("consumables button", ns.Supplies.Refresh, ns.Supplies) end
+				end,
+			},
 			-- Its key, the game's binding as the prompt's is (Options/Start.lua,
 			-- Setup), saved with the binding set; under the switch. Shown only
 			-- while the button is on.

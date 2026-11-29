@@ -7,6 +7,11 @@
 ### Highlights
 - **My own words** read [buff], (buff) or {Buff} as {buff}.
 
+### Changes
+- **Show the item's name under the consumables button** (asked for on CurseForge):
+  turn it off for the icon alone. The name still shows while you move the
+  button.
+
 ### Fixes
 - My own words: [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.
 

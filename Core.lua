@@ -636,6 +636,9 @@ local defaults = {
 			-- own (Prompt/Supplies.lua, ns.SupplyEntry), asked for on CurseForge,
 			-- so the prompt can stay in plain sight and they out of the way.
 			apart = false,
+			-- On: the item's name under the consumables button (Supplies.lua, caption).
+			-- Off: the icon alone; the name still shows while it is unlocked or moved.
+			apartName = true,
 			-- Off: no scroll of any kind is offered (Buffs.lua, isScroll: the stat
 			-- scrolls, a mage's familiar and imbue on Forever) and their switches
 			-- leave the page; each keeps its pick below for when this is on again.

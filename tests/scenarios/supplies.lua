@@ -350,3 +350,49 @@ do
 		if not (b:GetAttribute("macrotext1") or ""):find("/use", 1, true) then fail(scenario, "not armed again after the move") end
 	end)
 end
+
+do
+	-- Asked for on CurseForge: the icon alone, without the name under it.
+	local scenario = "supplies: the item's name can be hidden under the button"
+	fed(scenario, true, function(ns)
+		local b = button(ns)
+		if not b then fail(scenario, "SKIPPED -- no button") return end
+		if ns.defaults.profile.ownBuffs.apartName ~= true then fail(scenario, "the name is not on by default") end
+		if not b.caption:IsShown() or (b.caption:GetText() or "") == "" then fail(scenario, "the name is not under the button by default") end
+		local opt = findOption(ns.optionsTable, "ownApartName")
+		if not opt then fail(scenario, "no switch for the name") return end
+		if opt.hidden() then fail(scenario, "the name switch is hidden with the button on") end
+		opt.set(nil, false)
+		if ns.db.profile.ownBuffs.apartName ~= false then fail(scenario, "turning the name off was not stored") end
+		tick(ns)
+		if b.caption:IsShown() then fail(scenario, "the name stays under the button with the switch off") end
+		if not b:IsShown() or not (b:GetAttribute("macrotext1") or ""):find("/use", 1, true) then
+			fail(scenario, "hiding the name took the button's use away")
+		end
+		ns.db.profile.prompt.locked = false
+		tick(ns)
+		if not b.caption:IsShown() or b.caption:GetText() ~= "Manners: consumables" then
+			fail(scenario, "the unlocked placeholder lost its name")
+		end
+		ns.db.profile.prompt.locked = true
+		ns.Supplies:Move(true)
+		if not b.caption:IsShown() then fail(scenario, "the button being moved lost its name") end
+		ns.Supplies:Move(false)
+		tick(ns)
+		if b.caption:IsShown() then fail(scenario, "the name came back after the move") end
+		opt.set(nil, true)
+		tick(ns)
+		if not b.caption:IsShown() then fail(scenario, "the name did not come back with the switch on") end
+		ns.db.profile.ownBuffs.apart = false
+		if not opt.hidden() then fail(scenario, "the name switch shows with the button off") end
+	end)
+end
+
+do
+	local scenario = "supplies: the name switch goes back with My own buffs' reset"
+	fed(scenario, true, function(ns)
+		ns.db.profile.ownBuffs.apartName = false
+		ns.OptionsPage.ResetPage("self")
+		if ns.db.profile.ownBuffs.apartName ~= true then fail(scenario, "the reset left the name switch off") end
+	end)
+end

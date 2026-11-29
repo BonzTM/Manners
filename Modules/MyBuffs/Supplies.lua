@@ -21,6 +21,8 @@
 -- A press writes what a press on the prompt writes for one of your own: the
 -- retry block, the hand an oil goes on busy, the scroll last used (Core.lua,
 -- NoteScrollPress). A right-click skips the item for the skip time.
+-- Show the item's name under the consumables button (ownBuffs.apartName) hides
+-- the caption; the placeholder keeps it.
 
 local api = assert(MannersAPI, "Manners is required")
 local ns = assert(api:ModuleContext("mybuffs"), "Manners module API is missing")
@@ -335,6 +337,7 @@ function Supplies:Refresh(now)
 		Disarm()
 		icon:SetTexture(PLACEHOLDER)
 		caption:SetText(L["Manners: consumables"])
+		caption:Show()
 		button:Show()
 		return
 	end
@@ -348,6 +351,7 @@ function Supplies:Refresh(now)
 	Arm(entry)
 	icon:SetTexture(lib.EntryIcon(entry))
 	caption:SetText(ns.BuffName(entry.buff) or "")
+	caption:SetShown(db.ownBuffs.apartName ~= false)
 	button:Show()
 end
 

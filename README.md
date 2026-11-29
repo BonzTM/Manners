@@ -58,7 +58,7 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
   whose use gives a buff, and Manners reminds you of it.
 - **Achievements** that say what to do, with a goal count.
 - **Companion moments**, longer right-click skips (15 to 60 minutes), a bigger
-  consumables button, the Well-Rested bag before food, and Battle Shout kept to
+  consumables button (its name under it, or the icon alone), the Well-Rested bag before food, and Battle Shout kept to
   melee and tanks if you like.
 
 ## Installing

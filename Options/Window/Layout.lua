@@ -1176,6 +1176,7 @@ ns.WindowLayout = {
 		["who.ownSpellAdd"] = L["custom spell add new buff own"],
 		-- The consumables button: asked for as the food and flask key.
 		["who.ownApart"] = L["consumables button food flask scroll key"],
+		["who.ownApartName"] = L["consumables button name text label caption hide icon"],
 
 		-- The words players typed for a control: wotf, rez, reply, queue, color.
 		["appearance.breakFree"] = L["wotf forsaken break free fear charm sleep fight button turn off hide"],

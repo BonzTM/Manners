@@ -11,6 +11,9 @@ stands now. Keep it short: what ships goes to the history file or away.
 *28 November 2026. Last release: 1.15.0 (1.14.0 the same day). Next release:
 1.15.1 (patch numbers only, `.claude/docs/release.md`).*
 
+- **Unreleased:** *Show the item's name under the consumables button*
+  (`ownBuffs.apartName`, on by default): off hides the caption, the mover keeps
+  it.
 - **In 1.14.0:** your own target is asked at once (eggz5844); a held Battle
   Shout no longer hides your other own buffs; wand shots no longer blink the
   combat cards; spell icons in the options window; combat actions two to a row;

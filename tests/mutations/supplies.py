@@ -118,3 +118,32 @@ mutate("Core.lua",
        "x = -170, y = 300, size = 40 },",
        "supplies: the button stays small by default",
        expect="supplies: the button is named and moved from My own buffs", script=S)
+
+# The item's name under the button can be hidden (ownBuffs.apartName).
+N = "supplies: the item's name can be hidden under the button"
+
+mutate("Core.lua",
+       "\t\t\tapartName = true,\n",
+       "\t\t\tapartName = false,\n",
+       "supplies: the name hidden by default", expect=N, script=S)
+
+mutate("Modules/MyBuffs/Supplies.lua",
+       "\tcaption:SetShown(db.ownBuffs.apartName ~= false)\n",
+       "",
+       "supplies: the name switch does nothing", expect=N, script=S)
+
+mutate("Modules/MyBuffs/Supplies.lua",
+       "\t\tcaption:Show()\n",
+       "",
+       "supplies: the placeholder loses its name", expect=N, script=S)
+
+mutate("Modules/MyBuffs/Options.lua",
+       "\t\t\t\t\tns.db.profile.ownBuffs.apartName = value == true\n",
+       "",
+       "supplies: the name switch is not stored", expect=N, script=S)
+
+mutate("Options/Advanced.lua",
+       " \"ownBuffs.apartName\",",
+       "",
+       "supplies: the reset keeps the name switch",
+       expect="supplies: the name switch goes back with My own buffs' reset", script=S)
