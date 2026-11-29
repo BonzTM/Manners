@@ -259,11 +259,15 @@ local function ReadLoss(row, eventIndex)
 	for i = 1, math.min(count, 8) do
 		if i ~= index then
 			local hit, kind, readHow = inspect(info(i))
-			if hit then return hit, kind, readHow end
+			if hit then return hit, kind, readHow, count end
 		end
 	end
-	return false, first, how or "empty"
+	return false, first, how or "empty", count
 end
+-- The combat prompt's Blink (Modules/Combat/MomentsSense.lua, Sense.stuck) asks the
+-- same question of a row of its own, and the plain count for a kind withheld.
+-- Without this a stun was never read for Blink at all.
+BreakFree.ReadLoss = ReadLoss
 
 -- Afflicted by something the row breaks: a loss of control of its types, or
 -- charmed by UnitIsCharmed alone (a charm the client reports nowhere else).

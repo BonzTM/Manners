@@ -598,6 +598,12 @@ local function Judge(slot, now)
 	-- The preview shows every card lit with nothing armed: a verdict would take it down.
 	if previewing then return end
 	local state, why, note = Sense.Evaluate(slot, now)
+	-- A button the pull left with no macro (no gem to use or conjure, a macro over
+	-- the limit, no name to target you by) is shown for the fight but casts
+	-- nothing: its card never lights, or a click on it would do nothing.
+	if state ~= "dark" and slot.armedMacro == nil then
+		state, why, note = "dark", "no macro on it", nil
+	end
 	local was = slot.state
 	slot.why, slot.note = why, note
 	if state == "game" or state ~= was then
@@ -1010,7 +1016,7 @@ local function SetMouse(slot)
 	slot.mouseOn = on
 end
 
-local Place
+local Place, JustClear
 local ROW_GAP = 6
 
 -- A slot's button and the frames on it, at `level`: out of a fight only.
@@ -1138,7 +1144,16 @@ local function SaveCard(slot)
 	local px, py = at:GetCenter()
 	if type(hx) ~= "number" or type(hy) ~= "number" or type(px) ~= "number" or type(py) ~= "number" then return end
 	db.moments.places = type(db.moments.places) == "table" and db.moments.places or {}
-	db.moments.places[slot.row.key] = { x = hx - px, y = hy - py }
+	-- Dropped on another card or on the buff prompt: put just clear of it, and that
+	-- is the place kept, said once. A level cannot change in a fight, so a card under
+	-- another could never be clicked there; the pull never moves a dragged card.
+	local x, y, onto = JustClear(slot, hx - px, hy - py)
+	db.moments.places[slot.row.key] = { x = x, y = y }
+	if onto then
+		local text = L["Moved just clear of %s: a card under another can't be clicked in a fight."]:format(onto)
+		ns.Trail("fight", "moment " .. slot.row.key .. ": " .. text)
+		if ns.addon and ns.addon.Print then ns.addon:Print(text) end
+	end
 	Place(db.prompt)
 end
 
@@ -1188,6 +1203,180 @@ local function CombatStyle(p)
 	return p.style or "glass"
 end
 
+-- Where the cards go, worked out before any is placed, in the cards' own units
+-- with the buff prompt's centre at 0, 0. A level cannot change in a fight, so a
+-- card that shares any of the screen with another card or with the buff prompt
+-- leaves a click dead for the whole fight (a lit card under a dark one's cover,
+-- a lit card under a buff prompt that shows). So no card overlaps another or the
+-- buff prompt: a card dragged ("each where I drag it") onto one, or a row that
+-- would grow over the buff prompt, takes the row's next free place instead; and
+-- a row too long for the screen goes on in another line, away from the buff
+-- prompt, rather than off the edge where nobody can click it. Out of a fight
+-- only, like every move (Place).
+
+-- The buff prompt's half width and height, and the screen round it (left, right,
+-- bottom, top), in the cards' units; the screen nil where the client cannot say.
+local function Around()
+	local b = R.button
+	if not b then return nil end
+	local k = 1
+	local s, us = b:GetEffectiveScale(), UIParent:GetEffectiveScale()
+	if type(s) == "number" and type(us) == "number" and s > 0 and us > 0 then k = s / us end
+	local w, h = b:GetWidth(), b:GetHeight()
+	if type(w) ~= "number" or type(h) ~= "number" or w <= 0 or h <= 0 then return nil end
+	local cx, cy = b:GetCenter()
+	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(cx) ~= "number" or type(cy) ~= "number" or type(sw) ~= "number" or type(sh) ~= "number"
+		or sw <= 0 or sh <= 0 then
+		return w * k / 2, h * k / 2, nil
+	end
+	return w * k / 2, h * k / 2, { -cx * k, sw - cx * k, -cy * k, sh - cy * k }
+end
+
+local function OffScreen(x, y, W, H, screen)
+	return screen ~= nil and (x - W / 2 < screen[1] or x + W / 2 > screen[2] or y - H / 2 < screen[3]
+		or y + H / 2 > screen[4])
+end
+
+-- Whether a card centred at x, y is clear of the buff prompt, of the cards
+-- already placed and of the screen's edge; else what it would sit on.
+local function Clear(x, y, W, H, hw, hh, screen, taken)
+	if hw and math.abs(x) < hw + W / 2 and math.abs(y) < hh + H / 2 then return false, "the buff prompt" end
+	for _, t in ipairs(taken) do
+		if math.abs(x - t[1]) < W and math.abs(y - t[2]) < H then return false, "another card" end
+	end
+	if OffScreen(x, y, W, H, screen) then return false, "the edge of the screen" end
+	return true
+end
+
+-- Every card's place: { own = true, x, y } for a dragged card kept where it was
+-- dropped, else { ox, oy } from the anchor at ax, ay; `moved` names what its
+-- own place, or its row spot, would have sat on. Also how many go on a line.
+local function Fit(order, free, places, ax, ay, dx, dy, W, H, cap)
+	local hw, hh, screen = Around()
+	local n = #order
+	local perLine = n
+	if screen and (dx ~= 0 or dy ~= 0) then
+		perLine = 0
+		for k = 0, n - 1 do
+			if OffScreen(ax + k * dx, ay + k * dy, W, H, screen) then break end
+			perLine = k + 1
+		end
+		perLine = math.max(1, perLine)
+	end
+	-- Cards per line, the player's grid: never more than the screen holds.
+	if (dx ~= 0 or dy ~= 0) and type(cap) == "number" and cap >= 1 then perLine = math.min(perLine, math.floor(cap)) end
+	-- The next line, away from the buff prompt; the other side once those run out.
+	local lx, ly = 0, (ay >= 0 and 1 or -1) * (H + ROW_GAP)
+	if dy ~= 0 then lx, ly = (ax >= 0 and 1 or -1) * (W + ROW_GAP), 0 end
+	local function spot(k)
+		local line, col = math.floor(k / perLine), k % perLine
+		local m = line <= n and line or (n - line)
+		local ox, oy = col * dx + m * lx, col * dy + m * ly
+		return ax + ox, ay + oy, ox, oy
+	end
+	local fits, taken, nextK, limit = {}, {}, 0, math.max(1, perLine) * (2 * n + 1)
+	-- A card the player dragged keeps the place they chose, always (the owner: "I
+	-- should be able to place each card where I decide"): a drop onto another card
+	-- or the buff prompt is put just clear of it when it lands (SaveCard), never
+	-- moved later. Placed first, so the cards never dragged go round them.
+	if free then
+		for _, slot in ipairs(order) do
+			local own = places[slot.row.key]
+			local x, y = own and tonumber(own.x), own and tonumber(own.y)
+			if x and y then
+				fits[slot] = { own = true, x = x, y = y }
+				taken[#taken + 1] = { x, y }
+			end
+		end
+	end
+	for _, slot in ipairs(order) do
+		local fit = fits[slot] or {}
+		if not fit.own then
+			local x, y, ox, oy = spot(nextK)
+			local ok, what = Clear(x, y, W, H, hw, hh, screen, taken)
+			local k = nextK
+			if not ok then
+				fit.moved = fit.moved or what
+				for j = nextK + 1, limit - 1 do
+					local jx, jy, jox, joy = spot(j)
+					if Clear(jx, jy, W, H, hw, hh, screen, taken) then
+						x, y, ox, oy, k, ok = jx, jy, jox, joy, j, true
+						break
+					end
+				end
+			end
+			-- Nowhere clear at all: the row's own spot, as before.
+			if not ok then x, y, ox, oy, k = spot(nextK) end
+			fit.ox, fit.oy = ox, oy
+			fits[slot] = fit
+			taken[#taken + 1] = { x, y }
+			nextK = k + 1
+		end
+	end
+	return fits, math.min(perLine, math.max(1, n)), math.ceil(n / math.max(1, perLine))
+end
+
+-- Where a card dropped at x, y (from the buff prompt's centre) goes: there, when
+-- it shares nothing; else the nearest place just clear of what it landed on, a
+-- few pixels off, on the screen and clear of everything else. Also the name of
+-- what it was dropped on. Out of a fight, on the drop (SaveCard).
+local DROP_GAP = 4
+JustClear = function(slot, x, y)
+	local size = slot.placedSize
+	local W, H = size and size[1], size and size[2]
+	if not (W and H) then W, H = Moments.CardSize(Profile().prompt) end
+	local hw, hh, screen = Around()
+	local others = {}
+	for n = 1, MAX do
+		local other = slots[n]
+		if other and other ~= slot and other.armed and other.placedAt then
+			others[#others + 1] = { other.placedAt[1], other.placedAt[2], tostring(other.name or other.row.key) }
+		end
+	end
+	local function Hit(cx, cy)
+		if hw and math.abs(cx) < hw + W / 2 and math.abs(cy) < hh + H / 2 then return L["the buff prompt"] end
+		for _, o in ipairs(others) do
+			if math.abs(cx - o[1]) < W and math.abs(cy - o[2]) < H then return o[3] end
+		end
+		if OffScreen(cx, cy, W, H, screen) then return false end
+		return nil
+	end
+	local onto = Hit(x, y)
+	if onto == nil then return x, y, nil end
+	local best, bestD
+	local function Try(cx, cy)
+		if Hit(cx, cy) == nil then
+			local d = (cx - x) * (cx - x) + (cy - y) * (cy - y)
+			if not bestD or d < bestD then best, bestD = { cx, cy }, d end
+		end
+	end
+	-- Pushed out past each side of everything it could sit beside, nearest first.
+	local boxes = {}
+	if hw then boxes[1] = { 0, 0, hw, hh } end
+	for _, o in ipairs(others) do boxes[#boxes + 1] = { o[1], o[2], W / 2, H / 2 } end
+	for _, box in ipairs(boxes) do
+		local gx, gy = box[3] + W / 2 + DROP_GAP, box[4] + H / 2 + DROP_GAP
+		Try(box[1] - gx, y)
+		Try(box[1] + gx, y)
+		Try(x, box[2] - gy)
+		Try(x, box[2] + gy)
+	end
+	-- Hemmed in on every side: the nearest clear spot, ring by ring.
+	for r = 1, 60 do
+		if best then break end
+		local s = r * 8
+		for i = -r, r do
+			Try(x + i * 8, y + s)
+			Try(x + i * 8, y - s)
+			Try(x + s, y + i * 8)
+			Try(x - s, y + i * 8)
+		end
+	end
+	if not best then return x, y, nil end
+	return best[1], best[2], onto or nil
+end
+
 Place = function(p)
 	local W, H = Moments.CardSize(p)
 	local at = Anchor()
@@ -1232,17 +1421,33 @@ Place = function(p)
 	elseif grow == "up" then dx, dy = 0, H + ROW_GAP
 	elseif grow == "down" then dx, dy = 0, -(H + ROW_GAP) end
 	if stack then dx, dy = 0, 0 end
+	local ax, ay = tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H)
+	local fits, perLine, lines = Fit(order, free, places, ax, ay, dx, dy, W, H,
+		not free and tonumber(moments.perLine) or nil)
 	local placedN = 0
 	for i, slot in ipairs(order) do
 		do
 			local b = slot.button
 			b:ClearAllPoints()
 			local own = free and places[slot.row.key]
-			if own and tonumber(own.x) and tonumber(own.y) then
-				b:SetPoint("CENTER", R.button, "CENTER", tonumber(own.x), tonumber(own.y))
+			local spot = fits[slot]
+			if own and spot.own then
+				b:SetPoint("CENTER", R.button, "CENTER", spot.x, spot.y)
+				slot.placedAt = { spot.x, spot.y }
 			else
-				-- Not dragged yet: where the row would put it.
-				b:SetPoint("CENTER", at, "CENTER", (i - 1) * dx, (i - 1) * dy)
+				-- Not dragged yet: the row's next free place.
+				b:SetPoint("CENTER", at, "CENTER", spot.ox, spot.oy)
+				slot.placedAt = { ax + spot.ox, ay + spot.oy }
+			end
+			slot.placedSize = { W, H }
+			-- Said once each time a card's place is taken from it, so a check-up
+			-- shows why a card is not where it was dragged.
+			if spot.moved ~= slot.movedOff then
+				slot.movedOff = spot.moved
+				if spot.moved then
+					ns.Trail("fight", ("moment %s: placed in the row's next free place, off %s"):format(slot.row.key,
+						spot.moved))
+				end
 			end
 			b:SetSize(W, H)
 			if free and dragging then
@@ -1270,7 +1475,7 @@ Place = function(p)
 		end
 	end
 	Moments.placed = { side = free and "free" or stack and "stack" or (grow or "right"), w = W, h = H,
-		cols = stack and 1 or placedN, perCol = 1, n = placedN, rightwards = grow ~= "left" }
+		cols = stack and 1 or perLine, perCol = stack and 1 or lines, n = placedN, rightwards = grow ~= "left" }
 	return "prompt"
 end
 Moments.Place = Place

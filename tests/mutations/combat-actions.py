@@ -268,7 +268,7 @@ mutate("Modules/Combat/Moments.lua",
        "combat actions: the needed button is raised in a fight, which the client refuses",
        expect="combat-actions: simultaneous needs each show in their own place, with no secure frame raised in a fight", script=S)
 mutate("Modules/Combat/Moments.lua",
-       "b:SetPoint(\"CENTER\", at, \"CENTER\", (i - 1) * dx, (i - 1) * dy)",
+       "b:SetPoint(\"CENTER\", at, \"CENTER\", spot.ox, spot.oy)",
        "b:SetPoint(\"CENTER\", at, \"CENTER\", 0, 0)",
        "combat actions: every action shares one place",
        expect="combat-actions: simultaneous needs each show in their own place, with no secure frame raised in a fight", script=S)
@@ -304,7 +304,7 @@ mutate("Prompt/Macro.lua",
        expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
 
 mutate("Modules/Combat/Options.lua",
-       "One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight.",
+       "One spot holds a single action: Blizzard does not let an addon change which card is on top during a fight, so with two or more on, the cards sit in a row.",
        "One spot shows every card in the same place; the most urgent one sits on top and takes the click, and each action's own key casts any of them.",
        "combat actions: the one-spot text promises a key the cards never had",
        expect=N + "one spot promises no key", script=S)
@@ -332,3 +332,100 @@ mutate("Modules/Combat/Moments.lua",
        "local stack = moments.layout == \"stack\"",
        "combat actions: one spot piles two cards, and the one under can never be clicked",
        expect=N + "the combat prompt sits above the buff prompt, a place each", script=S)
+
+# Blink: lit only on a stun it breaks, never on a loss of control nobody read
+# (the owner's Blink lit at the pull with nothing on him, 29 November).
+BLINK = N + "Blink lights only on a stun it breaks, never on a loss of control nobody read"
+mutate("Modules/Combat/BreakFree.lua",
+       "BreakFree.ReadLoss = ReadLoss\n",
+       "",
+       "combat actions: Blink is never handed the loss-of-control reader",
+       expect=BLINK, script=S)
+mutate("Modules/Combat/MomentsData.lua",
+       "needs = { \"fight\", \"ready\", \"usable\", \"lowhealth\" } },\n\t\tRow { key = \"blink\", slot = 3, fast = true, ranks = { 1953 }, stop = true, cooldown = 15,",
+       "needs = { \"fight\", \"ready\", \"usable\", \"lowhealth\" } },\n\t\tRow { key = \"blink\", slot = 3, fast = true, ranks = { 1953 }, stop = true, blind = \"weak\", cooldown = 15,",
+       "combat actions: Blink passes over a loss of control nobody read and lights",
+       expect=BLINK, script=S)
+mutate("Modules/Combat/MomentsSense.lua",
+       "\tif flag == false and full == false then return \"yes\" end\n",
+       "\tif flag == false then return \"yes\" end\n",
+       "combat actions: Blink lights for a withheld loss of control that leaves you in control",
+       expect=BLINK, script=S)
+mutate("Modules/Combat/MomentsSense.lua",
+       "\tif flag == true then return \"no\", \"the game locks it under this loss of control\" end\n",
+       "",
+       "combat actions: Blink lights while the game locks it (a fear)",
+       expect=BLINK, script=S)
+mutate("Modules/Combat/MomentsSense.lua",
+       "\t\tif slot.lockFlag == true then return \"no\", \"the game locks it under this loss of control\" end\n",
+       "",
+       "combat actions: Blink lights for a plain stun the game locks it under",
+       expect=BLINK, script=S)
+
+mutate("Modules/Combat/Moments.lua",
+       "\tif state ~= \"dark\" and slot.armedMacro == nil then\n",
+       "\tif false then\n",
+       "combat actions: a card with no macro lights and its click does nothing",
+       expect=N + "a card with no macro on it never lights", script=S)
+
+PLACED = N + "no card sits on another card or on the buff prompt, or off the screen"
+mutate("Modules/Combat/Moments.lua",
+       "\tlocal onto = Hit(x, y)\n",
+       "\tlocal onto = nil\n",
+       "combat actions: a card dropped onto another or the buff prompt stays there",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\tlocal x, y, onto = JustClear(slot, hx - px, hy - py)\n",
+       "\tlocal x, y, onto = hx - px, hy - py, nil\n",
+       "combat actions: a drop is saved on top of another card",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\tif not bestD or d < bestD then best, bestD = { cx, cy }, d end\n",
+       "\t\tif not bestD or d > bestD then best, bestD = { cx, cy }, d end\n",
+       "combat actions: a dropped card goes far off instead of just clear",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\t\tfits[slot] = { own = true, x = x, y = y }\n",
+       "\t\t\t\tfits[slot] = { own = false, x = x, y = y }\n",
+       "combat actions: the pull moves a card the player placed",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\tif (dx ~= 0 or dy ~= 0) and type(cap) == \"number\" and cap >= 1 then perLine = math.min(perLine, math.floor(cap)) end\n",
+       "",
+       "combat actions: Cards per line is not heeded",
+       expect=N + "nine cards wrap into lines that stay on the screen, and Cards per line makes the grid", script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\tif OffScreen(ax + k * dx, ay + k * dy, W, H, screen) then break end\n",
+       "",
+       "combat actions: a line runs on past the screen's edge",
+       expect=N + "nine cards wrap into lines that stay on the screen, and Cards per line makes the grid", script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\tcols = stack and 1 or perLine, perCol = stack and 1 or lines,",
+       "\t\tcols = stack and 1 or placedN, perCol = 1,",
+       "combat actions: the grid reported is not the one placed",
+       expect=N + "nine cards wrap into lines that stay on the screen, and Cards per line makes the grid", script=S)
+mutate("Modules/Combat/Options.lua",
+       "\t\t\t{ \"appearance.combatActionPerLine\", indent = true },\n",
+       "",
+       "combat actions: Cards per line has no place on the Combat page",
+       expect=N + "nine cards wrap into lines that stay on the screen, and Cards per line makes the grid", script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\tlocal ok, what = Clear(x, y, W, H, hw, hh, screen, taken)\n\t\t\tlocal k = nextK\n",
+       "\t\t\tlocal ok, what = true, nil\n\t\t\tlocal k = nextK\n",
+       "combat actions: a row grows over the buff prompt or off the screen",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "if hw and math.abs(x) < hw + W / 2 and math.abs(y) < hh + H / 2 then return false, \"the buff prompt\" end",
+       "if false then return false, \"the buff prompt\" end",
+       "combat actions: a card may sit on the buff prompt, which takes its click",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\tif math.abs(x - t[1]) < W and math.abs(y - t[2]) < H then return false, \"another card\" end\n",
+       "",
+       "combat actions: a card may sit on another card",
+       expect=PLACED, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\t\tns.Trail(\"fight\", (\"moment %s: placed in the row's next free place, off %s\"):format(slot.row.key,\n",
+       "\t\t\t\tlocal _ = ((\"%s%s\"):format(slot.row.key,\n",
+       "combat actions: a card moved off its place says nothing on the trail",
+       expect=PLACED, script=S)

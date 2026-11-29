@@ -7,9 +7,20 @@
 ### Fixes
 - **Combat cards in one spot:** with two or more actions on, *All in one spot*
   now lays the cards in a row, so the lit one always takes your click (a card
-  under another one could never be clicked in a fight).
+  under another one could never be clicked in a fight); the options now say
+  it is Blizzard that blocks a card on top in a fight.
+- **Blink no longer lights for nothing:** it lights on a stun or root, or where
+  the game hides the kind, only when you lost control and Blink can be cast.
+- **Combat cards stay clickable:** a row too long for the screen wraps into a
+  second line instead of running off the edge; a card is never put on the buff
+  prompt or on another card, and one dropped there (*Each where I drag it*)
+  lands just clear of it. A card with nothing to cast never lights.
 - **Companion moments By itself:** no more "Interface action blocked" error;
   the gesture now goes out with your next key press or click.
+
+### New
+- **Cards per line** (Combat page, beside *How the cards are placed*): lay the
+  combat cards out as a grid, e.g. three a line; 0 fits as many as the screen holds.
 
 ## 1.15.3
 

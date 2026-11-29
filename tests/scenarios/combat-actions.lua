@@ -1020,6 +1020,16 @@ do
 			if not desc:find("with two or more on, the cards sit in a row", 1, true) then
 				fail(scenario, "the layout text does not say two or more cards sit in a row")
 			end
+			-- The owner: say plainly that it is Blizzard who blocks it, here and under the choice.
+			local hint = H.findOption(ns.optionsTable, "combatActionPlaceHint")
+			ns.db.profile.moments.layout = "stack"
+			local hintLine = hint and hint.name and hint.name() or ""
+			ns.db.profile.moments.layout = "row"
+			for _, text in ipairs({ desc, hintLine }) do
+				if not text:find("Blizzard does not let an addon change which card is on top during a fight", 1, true) then
+					fail(scenario, "the one-spot text does not say Blizzard blocks a card on top in a fight: " .. text)
+				end
+			end
 		end
 	end
 	Mock.reset()
@@ -1068,4 +1078,449 @@ do
 		end
 		Mock.reset()
 	end
+end
+
+do
+	-- The owner's Blink lit at the pull with nothing on him, "you are stunned or
+	-- rooted; passed over: a loss of control" (29 November): the loss-of-control
+	-- reader was never handed to Blink, and a need nobody read was passed over.
+	-- Blink lights on a plain stun or root; where the game withholds the kind,
+	-- only on what the game itself says: control lost, and Blink left free under it.
+	local scenario = "combat-actions: Blink lights only on a stun it breaks, never on a loss of control nobody read"
+	Mock.reset()
+	Mock.setFlavour("camelot")
+	Mock.class = "MAGE"
+	Mock.knownSpells = { [1953] = true }
+	Mock.secureActions = true
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local savedFull, savedSpell = rawget(_G, "HasFullControl"), rawget(_G, "C_Spell")
+		local realSpell = _G.C_Spell
+		local full, lock = true, nil
+		local ok, err = pcall(function()
+			rawset(_G, "HasFullControl", function() return full end)
+			rawset(_G, "C_Spell", setmetatable({ GetSpellLossOfControlCooldownInfo = function()
+				if lock == nil then return nil end
+				return { isActive = lock, startTime = 0, duration = 0, modRate = 1, shouldReplaceNormalCooldown = false }
+			end }, { __index = realSpell }))
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			local entry = ns.caps.moments and ns.caps.moments.byKey.blink
+			if not entry then fail(scenario, "Blink was not learned") return end
+			ns.db.profile.moments.blink = true
+			ns.Moments:Refresh()
+			local slot = ns.Moments:Slot(entry.row.slot)
+			Mock.eventSink = ns.addon
+			Mock.inCombat = false
+			ns.addon:PLAYER_REGEN_DISABLED()
+			Mock.inCombat = true
+			Mock.frameEvent("PLAYER_REGEN_DISABLED")
+			Mock.advance(0.2)
+			Mock.runTimers(0)
+			if slot.state ~= "dark" then
+				fail(scenario, "Blink lit at the pull with nothing on you (" .. tostring(slot.state) .. ", passed over: "
+					.. tostring(slot.note) .. ")")
+			end
+			local S = Mock.SECRET
+			local cases = {
+				{ { { locType = S } }, true, false, "dark", "a loss of control of a kind withheld that leaves you in control (a root, a disarm, a school lockout)" },
+				{ { { locType = S } }, nil, nil, "dark", "a loss of control of a kind withheld, with nothing else readable" },
+				{ { { locType = S } }, false, true, "dark", "a loss of control the game locks Blink under (a fear, a sheep)",
+					"the game locks it under this loss of control" },
+				{ { { locType = S } }, false, nil, "dark", "control lost, with no word from the game on Blink" },
+				{ { { locType = S } }, false, false, "lit", "control lost, and the game leaves Blink free (a stun)" },
+				{ { { locType = "STUN" } }, false, nil, "lit", "a plain stun" },
+				{ { { locType = "ROOT" } }, true, nil, "lit", "a plain root" },
+				{ { { locType = "STUN" } }, false, true, "dark", "a plain stun the game locks Blink under" },
+				{ { { locType = "FEAR" } }, false, nil, "dark", "a plain fear" },
+			}
+			for _, case in ipairs(cases) do
+				Mock.lossOfControl, full, lock = case[1], case[2], case[3]
+				local got, why, passed = ns.Sense.Evaluate(slot, GetTime())
+				if got ~= case[4] then
+					fail(scenario, ("Blink was %s for %s, not %s (%s; passed over: %s)"):format(tostring(got), case[5], case[4],
+						tostring(why), tostring(passed)))
+				elseif case[6] and why ~= case[6] then
+					-- The check-up must say the game locks it, not that nothing could be read.
+					fail(scenario, ("Blink's reason for %s is %s, not %s"):format(case[5], tostring(why), case[6]))
+				end
+			end
+			-- Lit on the game's own word, the card takes the click and casts Blink.
+			Mock.lossOfControl, full, lock = { { locType = S } }, false, false
+			Mock.deliver(ns.Moments:Frame(), "LOSS_OF_CONTROL_ADDED", "player")
+			Mock.advance(0.2)
+			Mock.runTimers(0)
+			local macro = ns.Moments:Button(entry.row.slot):GetAttribute("macrotext1") or ""
+			if slot.state ~= "lit" or slot.cover:IsShown() or not macro:find("/cast " .. tostring(slot.name), 1, true) then
+				fail(scenario, ("a stun Blink breaks left a card that does not cast: %s, cover %s, macro |%s|"):format(
+					tostring(slot.state), tostring(slot.cover:IsShown()), macro))
+			end
+			Mock.lossOfControl = nil
+			Mock.inCombat = false
+			ns.addon:PLAYER_REGEN_ENABLED()
+		end)
+		Mock.inCombat = false
+		rawset(_G, "HasFullControl", savedFull)
+		rawset(_G, "C_Spell", savedSpell)
+		Mock.reset()
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
+end
+
+do
+	-- A button the pull leaves with no macro (no gem to use or conjure, a macro
+	-- over the limit) is shown for the fight but casts nothing: its card must
+	-- never light, or the player clicks a card that does nothing.
+	local scenario = "combat-actions: a card with no macro on it never lights"
+	Mock.reset()
+	Mock.setFlavour("camelot")
+	Mock.class = "WARRIOR"
+	Mock.knownSpells = { [6552] = true }
+	Mock.secureActions = true
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local savedAttack, savedCast, savedChannel =
+			rawget(_G, "UnitCanAttack"), rawget(_G, "UnitCastingInfo"), rawget(_G, "UnitChannelInfo")
+		local ok, err = pcall(function()
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			local key = "combat-interrupt-pummel"
+			local entry = ns.caps.moments and ns.caps.moments.byKey[key]
+			if not entry then fail(scenario, "Pummel was not learned") return end
+			ns.db.profile.moments[key] = true
+			ns.Moments:Refresh()
+			local slot = ns.Moments:Slot(entry.row.slot)
+			-- What Arm leaves when it has nothing to put on the button.
+			slot.button:SetAttribute("macrotext1", nil)
+			slot.button:SetAttribute("type1", nil)
+			slot.armedMacro = nil
+			Mock.eventSink = ns.addon
+			rawset(_G, "UnitCanAttack", function() return true end)
+			rawset(_G, "UnitCastingInfo", function() return "Dangerous Cast", "", 0, 0, 2000, false, nil, false end)
+			rawset(_G, "UnitChannelInfo", function() return nil end)
+			Mock.inCombat = false
+			ns.addon:PLAYER_REGEN_DISABLED()
+			Mock.inCombat = true
+			Mock.frameEvent("PLAYER_REGEN_DISABLED")
+			Mock.advance(0.2)
+			Mock.runTimers(0)
+			Mock.deliver(ns.Moments:Frame(), "UNIT_SPELLCAST_START", "target")
+			Mock.advance(0.2)
+			Mock.runTimers(0)
+			if slot.state ~= "dark" or ns.Moments.selected == slot then
+				fail(scenario, "a card with no macro lit for a cast, so its click would do nothing: " .. tostring(slot.state))
+			end
+			if not slot.cover:IsShown() then fail(scenario, "a card with no macro has no cover over it") end
+			Mock.inCombat = false
+			ns.addon:PLAYER_REGEN_ENABLED()
+		end)
+		Mock.inCombat = false
+		rawset(_G, "UnitCanAttack", savedAttack)
+		rawset(_G, "UnitCastingInfo", savedCast)
+		rawset(_G, "UnitChannelInfo", savedChannel)
+		Mock.reset()
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
+end
+
+do
+	-- A level cannot change in a fight, so a card on another card or on the buff
+	-- prompt leaves a click dead for the whole fight. Out of a fight every card is
+	-- put where it shares nothing: a card dropped onto another or onto the buff
+	-- prompt lands just clear of it and is kept there (the pull never moves a
+	-- card the player placed); a row growing over the buff prompt takes the row's
+	-- next free place (the trail says both); a row too long for the screen goes
+	-- on in a line above, not off the edge.
+	local scenario = "combat-actions: no card sits on another card or on the buff prompt, or off the screen"
+	Mock.reset()
+	Mock.setFlavour("camelot")
+	Mock.class = "WARRIOR"
+	Mock.knownSpells = { [6552] = true, [72] = true }
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local savedHeight, savedCenter = UIParent.GetHeight, nil
+		local ok, err = pcall(function()
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			local pummel = ns.caps.moments.byKey["combat-interrupt-pummel"]
+			local bash = ns.caps.moments.byKey["combat-interrupt-shield-bash"]
+			if not (pummel and bash) then fail(scenario, "both interrupts were not learned") return end
+			local m = ns.db.profile.moments
+			m[pummel.row.key], m[bash.row.key] = true, true
+			m.promptX, m.promptY, m.cardSize = nil, nil, 100
+			local prompt = ns.Prompt:GetButton()
+			savedCenter = prompt.GetCenter
+			prompt._width, prompt._height = 220, 44
+			ns.Moments:Refresh()
+			local a, b = ns.Moments:Button(pummel.row.slot), ns.Moments:Button(bash.row.slot)
+			local at = ns.Moments.Anchor()
+			local W, H = ns.Moments.CardSize(ns.db.profile.prompt)
+			-- Where a card's centre sits, from the buff prompt's.
+			local function centre(button)
+				local p = button.points[#button.points]
+				if p[2] == prompt then return p[4], p[5] end
+				local q = at.points[#at.points]
+				return q[4] + p[4], q[5] + p[5]
+			end
+			local function shares(x1, y1, x2, y2, w2, h2)
+				return math.abs(x1 - x2) < (W + w2) / 2 and math.abs(y1 - y2) < (H + h2) / 2
+			end
+			local function trailed(text)
+				for _, line in ipairs(ns.addon.db.char.trail or {}) do
+					if tostring(line.text):find(text, 1, true) then return true end
+				end
+				return false
+			end
+			-- Each where I drag it: every card has its own handle; one dropped on the
+			-- other, or on the buff prompt, lands just clear of it, and that is kept.
+			m.layout, m.places = "free", nil
+			prompt.GetCenter = function() return 683, 300 end
+			UIParent.GetHeight = function() return 768 end
+			if not ns.Moments.Preview(true, true) then fail(scenario, "SKIPPED -- the preview would not show") return end
+			local sa, sb = ns.Moments:Slot(pummel.row.slot), ns.Moments:Slot(bash.row.slot)
+			local function drop(slot, x, y)
+				local handle = slot.handle
+				if not (handle and handle:IsShown() and handle:IsMouseEnabled()) then
+					fail(scenario, slot.row.key .. " has no handle of its own to drag")
+					return
+				end
+				handle.GetCenter = function() return 683 + x, 300 + y end
+				handle:GetScript("OnDragStart")(handle)
+				handle:GetScript("OnDragStop")(handle)
+			end
+			drop(sa, 400, 200)
+			local kept = m.places and m.places[pummel.row.key]
+			if not (kept and kept.x == 400 and kept.y == 200) then fail(scenario, "a card dropped in a clear place was not kept there") end
+			drop(sb, 410, 205)
+			local ax, ay = centre(a)
+			local bx, by = centre(b)
+			local saved = m.places[bash.row.key]
+			if not (ax == 400 and ay == 200) then fail(scenario, "dropping one card moved the other") end
+			if shares(ax, ay, bx, by, W, H) then
+				fail(scenario, "a card dropped onto another stays on it, where one of them can never be clicked in a fight")
+			elseif not (saved and saved.x == bx and saved.y == by) then
+				fail(scenario, "the place a dropped card was put just clear at is not the one kept")
+			elseif math.abs(bx - 410) + math.abs(by - 205) > H + 12 then
+				fail(scenario, ("a card dropped on another went far off, not just clear of it: %s, %s"):format(bx, by))
+			end
+			if not trailed("Moved just clear of") then fail(scenario, "a card put clear of another says nothing on the trail") end
+			drop(sa, 0, 0)
+			ax, ay = centre(a)
+			if shares(ax, ay, 0, 0, 220, 44) then
+				fail(scenario, "a card dropped onto the buff prompt stays under it, where the buff prompt takes its click")
+			end
+			ns.Moments.EndPreview()
+			-- The pull never moves a card the player placed: what is saved is where it sits.
+			m.places = { [pummel.row.key] = { x = 400, y = 200 }, [bash.row.key] = { x = -300, y = 150 } }
+			ns.Moments.Place(ns.db.profile.prompt)
+			ax, ay = centre(a)
+			bx, by = centre(b)
+			if not (ax == 400 and ay == 200 and bx == -300 and by == 150) then
+				fail(scenario, "a card the player placed was moved from where they put it")
+			end
+			-- A card never dragged goes round one that was, not under it.
+			m.places = { [pummel.row.key] = { x = 0, y = select(5, unpack(at.points[#at.points])) } }
+			ns.Moments.Place(ns.db.profile.prompt)
+			ax, ay = centre(a)
+			bx, by = centre(b)
+			if shares(ax, ay, bx, by, W, H) then
+				fail(scenario, "a card never dragged sits under one the player placed on its spot")
+			end
+			prompt.GetCenter = savedCenter
+			-- A row growing down from above the buff prompt grows over it.
+			m.layout, m.places, m.grow = "row", nil, "down"
+			ns.Moments.Place(ns.db.profile.prompt)
+			ax, ay = centre(a)
+			bx, by = centre(b)
+			if shares(ax, ay, 0, 0, 220, 44) or shares(bx, by, 0, 0, 220, 44) then
+				fail(scenario, "a row growing over the buff prompt leaves a card under it")
+			end
+			if shares(ax, ay, bx, by, W, H) then fail(scenario, "a row moved off the buff prompt put two cards together") end
+			if not trailed("placed in the row's next free place, off the buff prompt") then
+				fail(scenario, "a row card moved off the buff prompt says nothing on the trail")
+			end
+			-- Cards too wide for two on a line: the second goes on in a line above, on the screen.
+			m.grow, m.cardSize = "right", 400
+			W, H = ns.Moments.CardSize(ns.db.profile.prompt)
+			prompt.GetCenter = function() return 683, 200 end
+			UIParent.GetHeight = function() return 768 end
+			ns.Moments.Place(ns.db.profile.prompt)
+			local sw = UIParent:GetWidth()
+			for _, button in ipairs({ a, b }) do
+				local x = centre(button) + 683
+				if x - W / 2 < 0 or x + W / 2 > sw then
+					fail(scenario, ("a card sits off the edge of the screen, where nobody can click it (%d to %d of %d)"):format(
+						x - W / 2, x + W / 2, sw))
+				end
+			end
+			ax, ay = centre(a)
+			bx, by = centre(b)
+			if shares(ax, ay, bx, by, W, H) then fail(scenario, "a second line put two cards together") end
+			prompt.GetCenter = savedCenter
+			m.cardSize, m.layout = nil, "row"
+		end)
+		UIParent.GetHeight = savedHeight
+		Mock.reset()
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
+end
+
+do
+	-- The owner's mage, nine actions on at 135% (cards about 297 by 59): the row ran
+	-- off the right edge of the screen and the cards past it could never be clicked.
+	-- A line now ends before the screen's edge and the next goes on above it, away
+	-- from the buff prompt; Cards per line makes a grid of its own; the preview
+	-- shows the same grid; and no card shares any of the screen with another.
+	local scenario = "combat-actions: nine cards wrap into lines that stay on the screen, and Cards per line makes the grid"
+	Mock.reset()
+	Mock.setFlavour("camelot")
+	Mock.class = "MAGE"
+	Mock.knownSpells = {}
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local savedHeight, savedWidth = UIParent.GetHeight, Mock.screenWidth
+		local prompt = ns.Prompt:GetButton()
+		local savedCenter = prompt.GetCenter
+		local ok, err = pcall(function()
+			for _, row in ipairs(ns.MOMENTS.MAGE or {}) do
+				for _, id in ipairs(row.ranks or {}) do Mock.knownSpells[id] = true end
+				for _, id in ipairs(row.makes or {}) do Mock.knownSpells[id] = true end
+			end
+			-- A name of its own for every spell, so no two rows collapse into one.
+			local savedName = ns.SpellNameFor
+			ns.SpellNameFor = function(id) return "Spell " .. tostring(id) end
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			ns.SpellNameFor = savedName
+			local m = ns.db.profile.moments
+			local on = 0
+			for _, entry in ipairs(ns.caps.moments and ns.caps.moments.list or {}) do
+				if on < 9 and not entry.row.calm then
+					m[entry.row.key] = true
+					on = on + 1
+				end
+			end
+			if on < 9 then
+				local keys = {}
+				for _, entry in ipairs(ns.caps.moments and ns.caps.moments.list or {}) do keys[#keys + 1] = entry.row.key end
+				local all = {}
+				for _, row in ipairs(ns.MOMENTS.MAGE or {}) do all[#all + 1] = row.key end
+				fail(scenario, "SKIPPED -- only " .. on .. " mage actions were learned: " .. table.concat(keys, " ")
+					.. " of " .. table.concat(all, " "))
+				return
+			end
+			m.cardSize, m.layout, m.grow, m.perLine, m.promptX, m.promptY = 135, "row", "right", 0, nil, nil
+			prompt._width, prompt._height = 220, 44
+			-- A narrow screen, the buff prompt in its middle.
+			local screen = { w = 1024, cx = 512 }
+			Mock.screenWidth = screen.w
+			prompt.GetCenter = function() return screen.cx, 200 end
+			UIParent.GetHeight = function() return 768 end
+			ns.Moments:Refresh()
+			local at = ns.Moments.Anchor()
+			local W, CH = ns.Moments.CardSize(ns.db.profile.prompt)
+			local function cards()
+				local list = {}
+				for n = 1, 64 do
+					local slot = ns.Moments:Slot(n)
+					if slot and slot.armed then
+						local p = slot.button.points[#slot.button.points]
+						local x, y = p[4], p[5]
+						if p[2] ~= prompt then
+							local q = at.points[#at.points]
+							x, y = x + q[4], y + q[5]
+						end
+						list[#list + 1] = { key = slot.row.key, x = x, y = y, p = p }
+					end
+				end
+				return list
+			end
+			local function check(list, what)
+				for i, c in ipairs(list) do
+					local sx, sy = c.x + screen.cx, c.y + 200
+					if sx - W / 2 < 0 or sx + W / 2 > screen.w or sy - CH / 2 < 0 or sy + CH / 2 > 768 then
+						fail(scenario, ("%s: %s sits off the screen, where nobody can click it (%d, %d)"):format(what, c.key, sx, sy))
+					end
+					if math.abs(c.x) < 110 + W / 2 and math.abs(c.y) < 22 + CH / 2 then
+						fail(scenario, what .. ": " .. c.key .. " sits on the buff prompt")
+					end
+					for j = i + 1, #list do
+						local d = list[j]
+						if math.abs(c.x - d.x) < W and math.abs(c.y - d.y) < CH then
+							fail(scenario, ("%s: %s and %s share the screen, so one can never be clicked"):format(what, c.key, d.key))
+						end
+					end
+				end
+			end
+			local list = cards()
+			if #list ~= 9 then fail(scenario, "nine actions on, " .. #list .. " cards placed") end
+			check(list, "as many as fit")
+			local placed = ns.Moments.placed
+			if not (placed and placed.cols == 2 and placed.perCol == 5) then
+				fail(scenario, ("on a 1024 wide screen the grid is not two a line in five lines: %s by %s"):format(
+					tostring(placed and placed.cols), tostring(placed and placed.perCol)))
+			end
+			-- Cards per line: three lines of three, on a screen that holds five a line.
+			screen.w, screen.cx = 1920, 400
+			Mock.screenWidth = screen.w
+			m.perLine = 3
+			ns.Moments.Place(ns.db.profile.prompt)
+			list = cards()
+			check(list, "three per line")
+			local lines = {}
+			for _, c in ipairs(list) do lines[c.y] = (lines[c.y] or 0) + 1 end
+			local count = 0
+			for _, k in pairs(lines) do
+				count = count + 1
+				if k ~= 3 then fail(scenario, "Cards per line 3 put " .. k .. " cards on a line") end
+			end
+			if count ~= 3 then fail(scenario, "Cards per line 3 made " .. count .. " lines, not three") end
+			placed = ns.Moments.placed
+			if not (placed.cols == 3 and placed.perCol == 3) then
+				fail(scenario, "the grid reported is not three by three: " .. tostring(placed.cols) .. " by " .. tostring(placed.perCol))
+			end
+			-- Wider than the screen holds: the screen wins.
+			m.perLine = 8
+			ns.Moments.Place(ns.db.profile.prompt)
+			check(cards(), "eight per line asked")
+			if ns.Moments.placed.cols ~= 5 then
+				fail(scenario, "Cards per line 8 on a screen that holds five: " .. tostring(ns.Moments.placed.cols) .. " a line")
+			end
+			-- The preview shows the same grid as the fight will.
+			m.perLine = 3
+			ns.Moments.Place(ns.db.profile.prompt)
+			local before = {}
+			for _, c in ipairs(cards()) do before[c.key] = c.x .. "," .. c.y end
+			if not ns.Moments.Preview(true, true) then fail(scenario, "SKIPPED -- the preview would not show") return end
+			for _, c in ipairs(cards()) do
+				if before[c.key] ~= c.x .. "," .. c.y then fail(scenario, "the preview shows " .. c.key .. " somewhere else") end
+			end
+			if not (ns.Moments.placed.cols == 3 and ns.Moments.placed.perCol == 3) then
+				fail(scenario, "the preview does not report the same grid")
+			end
+			ns.Moments.EndPreview()
+			-- The control: on the Combat page beside how the cards are placed, reset with the page.
+			local opt = H.findOption(ns.optionsTable, "combatActionPerLine")
+			if not (opt and opt.type == "range" and opt.min == 0) then fail(scenario, "no Cards per line control from 0") end
+			local beside = false
+			for _, section in ipairs(ns.WindowLayout.pages.combat.sections) do
+				if section.key == "combat.start" then
+					for _, item in ipairs(section.items) do
+						if type(item) == "table" and item[1] == "appearance.combatActionPerLine" then beside = true end
+					end
+				end
+			end
+			if not beside then fail(scenario, "Cards per line is not beside How the cards are placed") end
+			if ns.defaults.profile.moments.perLine ~= 0 then fail(scenario, "Cards per line is not as many as fit by default") end
+		end)
+		prompt.GetCenter = savedCenter
+		UIParent.GetHeight = savedHeight
+		Mock.screenWidth = savedWidth
+		Mock.reset()
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
 end

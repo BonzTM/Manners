@@ -143,7 +143,7 @@ local function ActionDescription(row)
 		return L["Detected when: your primary resource is below the threshold and this action is ready and usable."]
 	end
 	if key == "blink" then
-		return L["Detected when: the client reports a stun or root, or a brief loss of control where the kind is withheld."]
+		return L["Detected when: the client reports a stun or root, or, where it withholds the kind, you have lost control and the game leaves this spell free to cast."]
 	end
 	if key == "coldsnap" then
 		return L["Detected when: your health is below the threshold and a spell this action restores is cooling down."]
@@ -357,7 +357,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 	}
 	args.combatActionLayout = {
 		type = "select", name = L["How the cards are placed"], order = 32.50362,
-		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight."]
+		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot holds a single action: Blizzard does not let an addon change which card is on top during a fight, so with two or more on, the cards sit in a row."]
 			.. "\n\n" .. L["Each where I drag it: move the cards, then drag each one to its own place."],
 		values = { row = L["In a row"], stack = L["All in one spot"], free = L["Each where I drag it"] },
 		sorting = { "row", "stack", "free" },
@@ -391,12 +391,29 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 			Restyle()
 		end,
 	}
+	-- A grid: so many cards a line, then the next line (Moments.lua, Fit). 0 puts
+	-- as many on a line as the screen holds; a row never runs off the screen.
+	args.combatActionPerLine = {
+		type = "range", name = L["Cards per line"], order = 32.50365,
+		desc = L["How many cards sit on a line before the next line starts, away from the buff prompt. 0 puts as many as fit on the screen; a line never runs off its edge."],
+		min = 0, max = 16, step = 1, width = "full",
+		hidden = function()
+			local layout = ns.db.profile.moments.layout
+			return Off() or layout == "free"
+		end,
+		get = function() return tonumber(ns.db.profile.moments.perLine) or 0 end,
+		set = function(_, value)
+			value = math.floor(tonumber(value) or 0)
+			ns.db.profile.moments.perLine = math.max(0, math.min(16, value))
+			Restyle()
+		end,
+	}
 	args.combatActionPlaceHint = {
 		type = "description", order = 32.50366, width = "full", fontSize = "medium",
 		hidden = function() return Off() or #Learned() == 0 end,
 		name = function()
 			local layout = ns.db.profile.moments.layout
-			if layout == "stack" then return L["Drag the card: every action shows on that one spot."] end
+			if layout == "stack" then return L["Drag the card: a single action shows on that spot. Blizzard does not let an addon change which card is on top during a fight, so two or more sit in a row from it."] end
 			if layout == "free" then return L["Drag each card to its own place; one you never drag stays in the row."] end
 			return L["Drag the first card: the others follow it in a row."]
 		end,
@@ -482,6 +499,7 @@ do
 			"appearance.combatActionStatus",
 			"appearance.combatActionLayout",
 			{ "appearance.combatActionGrow", indent = true },
+			{ "appearance.combatActionPerLine", indent = true },
 			"appearance.combatActionPlaceHint",
 			{ "appearance.combatActionMove", buttons = true },
 			{ "appearance.combatActionReset", buttons = true },
@@ -561,6 +579,10 @@ do
 			layout.strip.combat.combat = layout.strip.combat.fight
 			layout.strip.combat.fight = nil
 		end
+		-- Asked for as a "grid" of cards, or "columns".
+		if type(layout.keywords) == "table" then
+			layout.keywords["appearance.combatActionPerLine"] = L["grid columns rows wrap line cards per row"]
+		end
 		if type(layout.units) == "table" then
 			layout.units["appearance.combatActionSize"] = { kind = "percent" }
 			layout.units["appearance.combatActionHealth"] = { kind = "percent" }
@@ -577,7 +599,7 @@ do
 	if type(reset) == "table" then
 		local list = {
 			"moments.health", "moments.mana", "moments.cardSize", "moments.look",
-			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow",
+			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow", "moments.perLine",
 			-- What came here from In a fight: hiding the prompt, the rota and
 			-- the fight's buttons.
 			"prompt.hideInFight", "prompt.fightRota", "prompt.breakFree", "beast.fightMend", "prompt.cureFight",

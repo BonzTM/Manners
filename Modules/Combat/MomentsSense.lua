@@ -560,10 +560,17 @@ local function LockFlag(slot)
 end
 
 -- A stun or a root: the loss of control the client reports, the kind plain
--- where it will say, else any loss of control (lighting while feared costs
--- nothing: the cast is refused). Where the client has no loss-of-control API,
--- by the control events and HasFullControl, ended by PLAYER_CONTROL_GAINED or
--- ten seconds.
+-- where it will say. Where the game withholds the kind (Forever, in a fight),
+-- only what the game itself says of it lights Blink: you have lost control of
+-- your character (HasFullControl plainly false) and the game leaves Blink free
+-- under it (its loss-of-control lock for the spell, a field it never hides,
+-- plainly off). That is a stun: a fear, a sheep or a silence lock Blink, and a
+-- root, a disarm or a school lockout leave you in control, so they stay dark
+-- (a root lights only where the game names it). Anything less is "blind", and
+-- Blink's row is dark on a blind need: a card the player clicks must cast and
+-- free them (the owner's Blink lit at the pull with nothing on him, 29 November).
+-- Where the client has no loss-of-control API, the control events start the
+-- same question, ended by PLAYER_CONTROL_GAINED or ten seconds.
 function Sense.stuck(slot, now)
 	local breakFree = ns.BreakFree
 	local read = breakFree and breakFree.ReadLoss
@@ -574,36 +581,37 @@ function Sense.stuck(slot, now)
 	slot.lossKind = (type(kind) == "string" and kind ~= "?") and kind or nil
 	if hit then
 		slot.lockFlag = LockFlag(slot)
+		-- A stun the game says Blink cannot be cast under: a click would do nothing.
+		if slot.lockFlag == true then return "no", "the game locks it under this loss of control" end
 		return "yes"
 	end
 	if how == "plain" then
 		slot.lockFlag = LockFlag(slot)
 		return "no", "not a stun or a root"
 	end
-	if how == "secret" and type(count) == "number" and count > 0 then
-		local flag = LockFlag(slot)
-		slot.lockFlag = flag
-		if flag == true and Sense.lockProven then
-			return "no", "the game locks it under this loss of control"
-		end
-		return "blind", "a loss of control the game would not name"
-	end
-	if how == nil and kind == nil then return "no", "you have control" end
-	-- The count itself is hidden, or the client has no such API: only a control
-	-- lost event says control is gone.
-	-- Control lost (PLAYER_CONTROL_LOST), or a loss of control reported by the game
-	-- that it would not name (LOSS_OF_CONTROL_ADDED, Sense.locAt): either starts the guess.
-	local lostAt = Sense.lostAt or Sense.locAt
-	if lostAt then
+	local reported = how == "secret" and type(count) == "number" and count > 0
+	if not reported then
+		if how == nil and kind == nil then return "no", "you have control" end
+		-- The count itself is hidden, or the client has no such API: only a control
+		-- lost event says control is gone.
+		-- Control lost (PLAYER_CONTROL_LOST), or a loss of control reported by the game
+		-- that it would not name (LOSS_OF_CONTROL_ADDED, Sense.locAt): either starts the guess.
+		local lostAt = Sense.lostAt or Sense.locAt
+		if not lostAt then return "no", "you have control" end
 		local full
 		if type(_G.HasFullControl) == "function" then full = plain(_G.HasFullControl()) end
 		if full == true or now - lostAt > UNSURE_SECONDS then
 			Sense.lostAt, Sense.locAt = nil, nil
 			return "no", "you have control"
 		end
-		return "blind", "a loss of control the game would not name"
 	end
-	return "no", "you have control"
+	local flag = LockFlag(slot)
+	slot.lockFlag = flag
+	if flag == true then return "no", "the game locks it under this loss of control" end
+	local full
+	if type(_G.HasFullControl) == "function" then full = plain(_G.HasFullControl()) end
+	if flag == false and full == false then return "yes" end
+	return "blind", "a loss of control the game would not name"
 end
 
 -- Hypothermia, where the client has it: a plain aura where readable, else the

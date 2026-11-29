@@ -31,7 +31,9 @@
 --              drink cast and the Drink aura are recognised (the drink row)
 --   forms      not while shapeshifted (a druid, a shaman's Ghost Wolf)
 --   blind      "weak" or "dark": what a needed value the game hides and no call
---              takes does to the button (default dark)
+--              takes does to the button (default dark). Never "weak" on a row
+--              whose own need is the hidden one (Blink's stuck): a card lit on a
+--              need nobody read is a click that may do nothing.
 --   guard      "twice": only the game knows whether it is lit (a hidden health,
 --              mana, interrupt flag, stealable flag or the school of a cast);
 --              the self-check names it, and one click casts as on any row
@@ -81,7 +83,7 @@ local OLD = {
 			needs = { "fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable" } },
 		Row { key = "iceblock", slot = 2, fast = true, ranks = { 11958 }, stop = true, guard = "twice", cooldown = 300,
 			needs = { "fight", "ready", "usable", "lowhealth" } },
-		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, blind = "weak", cooldown = 15,
+		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, cooldown = 15,
 			breaks = { STUN = true, STUN_MECHANIC = true, ROOT = true },
 			needs = { "fight", "stuck", "ready", "usable" } },
 		Row { key = "evocation", slot = 4, ranks = { 12051 }, stop = true, guard = "twice", cooldown = 480,
@@ -109,7 +111,7 @@ local TBC = {
 		Row { key = "iceblock", slot = 2, fast = true, ranks = { 45438 }, stop = true, guard = "twice", cooldown = 300,
 			lockout = { aura = 41425, seconds = 30 },
 			needs = { "fight", "ready", "usable", "lowhealth", "nolockout" } },
-		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, blind = "weak", cooldown = 15,
+		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, cooldown = 15,
 			breaks = { STUN = true, STUN_MECHANIC = true, ROOT = true },
 			needs = { "fight", "stuck", "ready", "usable" } },
 		Row { key = "evocation", slot = 4, ranks = { 12051 }, stop = true, guard = "twice", cooldown = 480,
@@ -140,7 +142,7 @@ local MISTS = {
 		Row { key = "iceblock", slot = 2, fast = true, ranks = { 45438 }, stop = true, guard = "twice", cooldown = 300,
 			lockout = { aura = 41425, seconds = 30 },
 			needs = { "fight", "ready", "usable", "lowhealth", "nolockout" } },
-		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, blind = "weak", cooldown = 15,
+		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, cooldown = 15,
 			breaks = { STUN = true, STUN_MECHANIC = true, ROOT = true },
 			needs = { "fight", "stuck", "ready", "usable" } },
 		Row { key = "evocation", slot = 4, ranks = { 12051 }, stop = true, guard = "twice", cooldown = 120,
@@ -163,7 +165,7 @@ local MAINLINE = {
 			needs = { "fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable" } },
 		-- Blink 1953 only: 212653 (Shimmer) does not free you from a stun, and a
 		-- mage who took it does not know 1953 and gets no Blink button.
-		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, blind = "weak", cooldown = 15,
+		Row { key = "blink", slot = 3, fast = true, ranks = { 1953 }, stop = true, cooldown = 15,
 			breaks = { STUN = true, STUN_MECHANIC = true, ROOT = true },
 			needs = { "fight", "stuck", "ready", "usable" } },
 		Row { key = "iceblock", slot = 2, fast = true, ranks = { 45438 }, stop = true, guard = "twice", cooldown = 240,

@@ -38,7 +38,7 @@ mutate("Modules/Combat/Moments.lua",
        "combat-actions: no handle for each card",
        expect=FREE, script=S)
 mutate("Modules/Combat/Moments.lua",
-       "\tdb.moments.places[slot.row.key] = { x = hx - px, y = hy - py }\n",
+       "\tdb.moments.places[slot.row.key] = { x = x, y = y }\n",
        "",
        "combat-actions: a dragged card's place is not saved",
        expect=FREE, script=S)
@@ -69,7 +69,7 @@ mutate("Modules/Combat/Options.lua",
        "combat-actions: Reset position shows with nothing moved",
        expect=FREE, script=S)
 mutate("Modules/Combat/Options.lua",
-       "\t\t\tif layout == \"stack\" then return L[\"Drag the card: every action shows on that one spot.\"] end\n",
+       "\t\t\tif layout == \"stack\" then return L[\"Drag the card: a single action shows on that spot. Blizzard does not let an addon change which card is on top during a fight, so two or more sit in a row from it.\"] end\n",
        "",
        "combat-actions: the drag line ignores one spot",
        expect=FREE, script=S)
