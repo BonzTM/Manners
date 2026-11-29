@@ -5,6 +5,22 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.1", date = "29 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Thanks on WoW Forever:|r a buff from someone you saw a moment before it landed is no longer left unnamed.",
+			"|cffffd100Your cure on the prompt's key|r in a fight, if you want it (off).",
+			"|cffffd100My own words|r read [buff], (buff) or {Buff} as {buff}.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffCure on the prompt's key|r (asked for on CurseForge): |cffffffffIn a fight where the prompt holds nothing, its key casts my cure|r (off) lets the prompt's own key cast your cure in a fight that starts with nobody to buff.",
+			"|cff7cc4ffShow the item's name under the consumables button|r (asked for on CurseForge): turn it off for the icon alone.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52My own words:|r [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.",
+			"|cffff9a52Combat page:|r |cffffffffHow the cards are placed|r no longer mentions a key the cards never had; in one spot only the top card takes a click.",
+			"|cffff9a52Buffs on WoW Forever:|r a player you saw a moment before their buff landed is now named and owed, when they were the only one who could have cast it, and thanked while Manners can still see them.",
+		} },
+	} },
 	{ version = "1.15.0", date = "28 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Hide the prompt in a fight|r is back, off until you turn it on.",
@@ -59,30 +75,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Changes", accent = "7cc4ff", entries = {
 			"The README and the store pages are much shorter.",
-		} },
-	} },
-	{ version = "1.13.0", date = "27 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Combat prompt|r (Manners: Combat).",
-			"|cffffd100The Combat page.|r Everything for a fight on one page under |cffffffffOptional modules|r: how many actions are on, |cffffffffTurn all on|r / |cffffffffTurn all off|r, the actions grouped by kind (each with its spell's icon), the round of the fight, Will of the...",
-			"|cffffd100More defensives found for every class|r : Shield Wall, Mana Shield, Feign Death, Vanish, Barkskin, Power Word: Shield, Pain Suppression and Blessing of Protection, each listed once.",
-			"|cffffd100My companion|r (Manners: Pets, any class with a pet journal).",
-			"|cffffd100Achievements|r on a page of their own, drawn as a board: your rank and points, what you earned lately, tabs by kind, by progress and by order, and a card for each achievement that says what to do, which goal it works toward, such as...",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffWhere the combat cards sit|r (Combat, Look and alerts): |cffffffffA row|r that grows right, left, up or down from your spot, or |cffffffffOne spot|r where every card shows in the same place, the most urgent on top.",
-			"|cff7cc4ffLonger skips for your own buffs.|r |cffffffffAfter a right-click on my own buff, offer 15, 30, 45 or 60 minutes|r (Who to skip, off) puts four small buttons under the prompt after a right-click on your own buff (#69).",
-			"|cff7cc4ffConsumables button|r is bigger (48), shows the item's name under it, and has |cffffffffShow and move the consumables button|r on My own buffs: a named bar, |cffffffffReset|r and |cffffffffDone|r, dragged with the prompt locked.",
-			"|cff7cc4ffAsk waits half a minute.|r Nobody is offered as an ask until they have stayed within reach thirty seconds, so a group that just met is not asked at once.",
-			"|cff7cc4ffYour own buff is not held into a fight.|r The prompt no longer stays on you all fight as |cffffffffheld -- in combat|r; with nobody else to offer it goes before the fight.",
-			"|cff7cc4ffOutline look|r repainted: a flat bar with a hard black edge and a soft shadow, a square socket for the icon, and no seam where its pieces meet.",
-			"|cff7cc4ffOptions window.|r The page's sections are real tabs; the optional modules come first under |cffffffffChoose modules|r, each page with the game's own icon; a switch that names a spell shows that spell's icon.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Ask people for a buff I'm missing|r with Proximity on |cffffffffAnywhere I can cast|r asks people in sight again (#68).",
-			"|cffff9a52Cozy Sleeping Bag|r on Classic Era goes down at your feet in one press; a second press never placed it (#70).",
-			"|cffff9a52Combat actions on yourself|r (Shield Block, Ice Block, Evasion and the like) on WoW Forever get their macro.",
-			"|cffff9a52Combat prompt clicks.|r The game does not let an addon change which button is on top in a fight, so the cards are never stacked: the needed one always takes the click.",
 		} },
 	} },
 }
