@@ -995,3 +995,32 @@ do
 	end
 	Mock.reset()
 end
+
+do
+	-- The layout text must not promise a key the cards never had, and must say
+	-- that only the top card takes a click.
+	local scenario = "combat-actions: one spot promises no key"
+	Mock.reset()
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local opt = H.findOption(ns.optionsTable, "combatActionLayout")
+		local desc = opt and opt.desc
+		if type(desc) == "function" then desc = desc() end
+		if type(desc) ~= "string" then
+			fail(scenario, "no combatActionLayout description")
+		else
+			local anyKey = false
+			for _, k in ipairs(ns.MOMENT_KEYS) do
+				if ns.Moments.Command(k) ~= nil then anyKey = true break end
+			end
+			if desc:find("key", 1, true) and not anyKey then
+				fail(scenario, "the layout text mentions a key no card has: " .. desc)
+			end
+			if not desc:find("only the card on top takes a click", 1, true) then
+				fail(scenario, "the layout text does not say only the top card takes a click")
+			end
+		end
+	end
+	Mock.reset()
+end

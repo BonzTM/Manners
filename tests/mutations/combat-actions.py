@@ -302,3 +302,9 @@ mutate("Prompt/Macro.lua",
        "\treturn nil\nend",
        "combat actions: a self row on Forever has no macro",
        expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
+
+mutate("Modules/Combat/Options.lua",
+       "One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action.",
+       "One spot shows every card in the same place; the most urgent one sits on top and takes the click, and each action's own key casts any of them.",
+       "combat actions: the one-spot text promises a key the cards never had",
+       expect=N + "one spot promises no key", script=S)

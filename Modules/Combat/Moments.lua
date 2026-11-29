@@ -1220,8 +1220,7 @@ Place = function(p)
 		if pa ~= pb then return pa < pb end
 		return a.n < b.n
 	end)
-	-- "stack": every card on the one spot, the most urgent on top (it takes the
-	-- click; a key casts any of them). Otherwise a row growing `grow`-wards.
+	-- "stack": every card on the one spot, the most urgent on top; only that one takes the click (no key: a level cannot change in a fight). Otherwise a row growing `grow`-wards.
 	local stack = moments.layout == "stack"
 	local grow = free and "right" or moments.grow
 	local dx, dy = W + ROW_GAP, 0

@@ -5701,7 +5701,7 @@ L["Choose any Manners look for the combat prompt, or keep it the same as the nor
 L["Combat prompt size"] = "战斗提示按钮大小"
 L["A percentage of the normal Manners prompt's size. Bigger is easier to notice and to click in a fight."] = "普通 Manners 提示大小的百分比。越大在战斗中越容易注意到和点击。"
 L["How the cards are placed"] = "卡片的摆放方式"
-L["A row gives each action its own place, so a click always casts the card you see. One spot shows every card in the same place; the most urgent one sits on top and takes the click, and each action's own key casts any of them."] = "排成一行时每个动作都有自己的位置，点击总会施放你看到的那张卡片。放在一处时所有卡片显示在同一位置；最紧急的在最上面并接受点击，每个动作自己的按键可以施放其中任意一个。"
+L["A row gives each action its own place, so a click always casts the card you see. One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action."] = "排成一行时，每个动作都有自己的位置，点击总会施放你看到的那张卡片。集中在一处时，所有卡片叠在同一位置，但只有最上面的卡片能接收点击，所以适合只有一个动作的情况。"
 L["Each where I drag it: move the cards, then drag each one to its own place."] = "每张拖到哪就放哪：移动卡片，然后把每张卡片拖到各自的位置。"
 L["In a row"] = "排成一行"
 L["All in one spot"] = "全部在同一位置"

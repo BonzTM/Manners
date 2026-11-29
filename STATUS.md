@@ -25,6 +25,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   ledger keeps 10,000 buffs given (gameusurper); a blessing order for asks and
   a second blessing from another paladin (eggz5844).
 - **Unreleased:** my own words read [buff], (buff) or {Buff} as {buff}, and the same for {name} (issue #76).
+- **Unreleased:** the Combat page text for *How the cards are placed* no longer promises a key; in one spot only the top card takes a click (Dr Kief, Power Word: Shield).
 - **Waiting on the owner:** posting the drafted CurseForge/Discord replies
   (luthietin2, Meta1337, unsolved0785, ambreikas, Twisted, eggz5844,
   gameusurper); pasting `.github/curseforge-description.md` and
