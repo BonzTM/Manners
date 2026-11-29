@@ -5,6 +5,22 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.4", date = "29 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Combat cards always take your click:|r a lit card is never under another one, the row wraps to fit the screen, and Blink lights only when you lost control.",
+			"|cffffd100Favour Ledger scrollbar|r you can drag, with top and bottom buttons.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffFavour Ledger scrollbar|r (asked for on Discord): drag the bar, click above or below it, or use the top and bottom buttons.",
+			"|cff7cc4ffCards per line|r (Combat page, beside |cffffffffHow the cards are placed|r): lay the combat cards out as a grid, e.g.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Combat cards in one spot:|r with two or more actions on, |cffffffffAll in one spot|r now lays the cards in a row, so the lit one always takes your click (a card under another one could never be clicked in a fight); the options now say it is Blizzard that...",
+			"|cffff9a52Blink no longer lights for nothing:|r it lights on a stun or root, or where the game hides the kind, only when you lost control and Blink can be cast.",
+			"|cffff9a52Combat cards stay clickable:|r a row too long for the screen wraps into a second line instead of running off the edge; a card is never put on the buff prompt or on another card, and one dropped there (|cffffffffEach where I drag it|r) lands just clear of it.",
+			"|cffff9a52Companion moments By itself:|r no more \"Interface action blocked\" error; the gesture now goes out with your next key press or click.",
+		} },
+	} },
 	{ version = "1.15.3", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Your bar key works too|r (asked for on Discord): a key pressing an action button that holds the Manners macro now casts your fight key and your cure.",
@@ -37,18 +53,6 @@ ns.WhatsNew = {
 			"|cffff9a52My own words:|r [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.",
 			"|cffff9a52Combat page:|r |cffffffffHow the cards are placed|r no longer mentions a key the cards never had; in one spot only the top card takes a click.",
 			"|cffff9a52Buffs on WoW Forever:|r a player you saw a moment before their buff landed is now named and owed, when they were the only one who could have cast it, and thanked while Manners can still see them.",
-		} },
-	} },
-	{ version = "1.15.0", date = "28 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Hide the prompt in a fight|r is back, off until you turn it on.",
-			"|cffffd100A blessing order|r for asking paladins, and a second blessing from another paladin.",
-			"The favour ledger keeps your last |cffffffff10,000|r buffs given.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffHide the prompt in a fight is back|r , off by default (asked for on CurseForge): on |cffffffffThe prompt in a fight|r, it takes the prompt off the screen for the fight, and nothing casts from it until the fight ends.",
-			"|cff7cc4ffThe favour ledger keeps 10,000 buffs you gave.|r It kept the last 100; the oldest drop off from 10,000 on (asked for on Discord).",
-			"|cff7cc4ffAn order for the blessings you ask a paladin for|r (asked for on Discord).",
 		} },
 	} },
 }
