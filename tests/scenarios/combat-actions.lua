@@ -1024,3 +1024,48 @@ do
 	end
 	Mock.reset()
 end
+
+do
+	-- A priest's Silence is one of the interrupts on every client that has
+	-- priests: found when learned, off until ticked, with an option on the
+	-- Combat page and the same needs as the other interrupts; not offered to a
+	-- priest who has not learned it.
+	local key = "combat-interrupt-silence"
+	for _, flavour in ipairs({ "camelot", "vanilla", "tbc", "mists", "mainline" }) do
+		local scenario = "combat-actions: a priest's Silence is an interrupt (" .. flavour .. ")"
+		Mock.reset()
+		Mock.setFlavour(flavour)
+		Mock.class = "PRIEST"
+		Mock.knownSpells = {}
+		Mock.secureActions = true
+		ns = load(scenario)
+		if ns then
+			drive(scenario, ns)
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			if ns.Moments.Has(key) then fail(scenario, "Silence is offered to a priest who has not learned it") end
+			Mock.knownSpells = { [15487] = true }
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			if not ns.Moments.Has(key) then
+				fail(scenario, "the learned Silence (15487) was not discovered")
+			else
+				local row = ns.caps.moments.byKey[key].row
+				if row.category ~= "interrupt" then fail(scenario, "Silence is a " .. tostring(row.category)) end
+				if row.cooldown ~= 45 then fail(scenario, "Silence cools down " .. tostring(row.cooldown) .. " seconds") end
+				local needs = {}
+				for _, need in ipairs(row.needs or {}) do needs[need] = true end
+				for _, need in ipairs({ "fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable" }) do
+					if not needs[need] then fail(scenario, "Silence does not need " .. need) end
+				end
+				if ns.MOMENT_DEFAULTS[key] ~= false then fail(scenario, "Silence is on by default") end
+				if ns.db.profile.moments[key] == true then fail(scenario, "Silence is ticked in a new profile") end
+				local option = H.findOption(ns.optionsTable, "momentCombat_interrupt_silence")
+				if not option or (option.hidden and option.hidden()) then
+					fail(scenario, "the learned Silence has no visible option")
+				elseif ns.WindowUI.PageOf("appearance.momentCombat_interrupt_silence") ~= "combat" then
+					fail(scenario, "Silence is not on the Combat page")
+				end
+			end
+		end
+		Mock.reset()
+	end
+end

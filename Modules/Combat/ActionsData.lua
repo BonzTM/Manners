@@ -37,6 +37,7 @@ local GENERATED = {
 			{ key = "combat-self_defense-vanish", category = "self_defense", ranks = {457437}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 300, fast = true, guard = "twice", self = true, stop = true },
 		},
 		PRIEST = {
+			{ key = "combat-interrupt-silence", category = "interrupt", ranks = {15487}, needs = {"fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable"}, blind = "weak", cooldown = 45, fast = true, guard = "twice", stop = true },
 			{ key = "combat-self_heal-desperate-prayer", category = "self_heal", ranks = {19243, 19242, 19241, 19240, 19238, 19236, 13908}, needs = {"fight", "ready", "usable", "lowhealth"}, cooldown = 600, fast = true, guard = "twice", self = true, stop = true },
 			{ key = "combat-self_defense-dispersion", category = "self_defense", ranks = {425294}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 120, fast = true, guard = "twice", self = true, stop = true },
 			{ key = "combat-target_heal-binding-heal", category = "target_heal", ranks = {1240774, 1240773, 1240772, 1240771, 1240770, 401937}, needs = {"fight", "ready", "usable", "friendly", "friendlowhealth", "inrange"}, cooldown = 0, fast = true, guard = "twice", stop = true },
@@ -115,6 +116,7 @@ local GENERATED = {
 			{ key = "combat-self_defense-vanish", category = "self_defense", ranks = {457437}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 300, fast = true, guard = "twice", self = true, stop = true },
 		},
 		PRIEST = {
+			{ key = "combat-interrupt-silence", category = "interrupt", ranks = {15487}, needs = {"fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable"}, blind = "weak", cooldown = 45, fast = true, guard = "twice", stop = true },
 			{ key = "combat-self_heal-desperate-prayer", category = "self_heal", ranks = {19243, 19242, 19241, 19240, 19238, 19236, 13908}, needs = {"fight", "ready", "usable", "lowhealth"}, cooldown = 600, fast = true, guard = "twice", self = true, stop = true },
 			{ key = "combat-self_defense-dispersion", category = "self_defense", ranks = {425294}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 120, fast = true, guard = "twice", self = true, stop = true },
 			{ key = "combat-self_defense-elune-s-grace", category = "self_defense", ranks = {19293, 19292, 19291, 19289, 2651}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 300, fast = true, guard = "twice", self = true, stop = true },
@@ -197,6 +199,7 @@ local GENERATED = {
 			{ key = "combat-self_defense-evasion", category = "self_defense", ranks = {26669, 5277}, needs = {"fight", "ready", "usable", "lowhealth", "missingown"}, cooldown = 300, fast = true, guard = "twice", self = true, stop = true },
 		},
 		PRIEST = {
+			{ key = "combat-interrupt-silence", category = "interrupt", ranks = {15487}, needs = {"fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable"}, blind = "weak", cooldown = 45, fast = true, guard = "twice", stop = true },
 			{ key = "combat-enemy_dispel-mass-dispel", category = "enemy_dispel", ranks = {32375}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 0, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-enemy_dispel-steal-magic", category = "enemy_dispel", ranks = {30036}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 10, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-self_heal-desperate-prayer", category = "self_heal", ranks = {25437, 19243, 19242, 19241, 19240, 19238, 19236, 13908}, needs = {"fight", "ready", "usable", "lowhealth"}, cooldown = 600, fast = true, guard = "twice", self = true, stop = true },
@@ -322,6 +325,7 @@ local GENERATED = {
 			{ key = "combat-self_resource-arcane-torrent", category = "self_resource", ranks = {25046}, needs = {"fight", "ready", "usable", "lowpower"}, cooldown = 120, fast = true, guard = "twice", self = true, stop = true },
 		},
 		PRIEST = {
+			{ key = "combat-interrupt-silence", category = "interrupt", ranks = {15487}, needs = {"fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable"}, blind = "weak", cooldown = 45, fast = true, guard = "twice", stop = true },
 			{ key = "combat-enemy_dispel-dispel-magic", category = "enemy_dispel", ranks = {528}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 0, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-enemy_dispel-mass-dispel", category = "enemy_dispel", ranks = {32375}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 15, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-enemy_dispel-steal-magic", category = "enemy_dispel", ranks = {30036}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 10, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
@@ -567,6 +571,7 @@ local GENERATED = {
 			{ key = "combat-self_resource-vanish", category = "self_resource", ranks = {1214046, 1856}, needs = {"fight", "ready", "usable", "lowpower"}, cooldown = 1, fast = true, guard = "twice", self = true, stop = true },
 		},
 		PRIEST = {
+			{ key = "combat-interrupt-silence", category = "interrupt", ranks = {15487, 226452}, needs = {"fight", "ready", "enemy", "casting", "interruptible", "inrange", "usable"}, blind = "weak", cooldown = 45, fast = true, guard = "twice", stop = true },
 			{ key = "combat-enemy_dispel-dispel-magic", category = "enemy_dispel", ranks = {528}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 0, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-enemy_dispel-exhume-magic", category = "enemy_dispel", ranks = {288606}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 45, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },
 			{ key = "combat-enemy_dispel-mass-dispel", category = "enemy_dispel", ranks = {32375}, needs = {"fight", "ready", "usable", "enemy", "inrange", "removable"}, cooldown = 120, guard = "twice", purge = true, stop = true, kinds = { ["Magic"] = true } },

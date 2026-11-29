@@ -71,6 +71,15 @@ def internal_name(name):
     )
 
 
+def silences(name, classes, effects):
+    """A priest's Silence: it carries no interrupt effect (68), only the apply
+    aura "Silence" (27) on an enemy, but it is the priest's answer to a caster
+    and is offered with the interrupts. Nobody else's silence is taken in."""
+    return name == "Silence" and "PRIEST" in classes and any(
+        num(effect.get("effect")) == 6 and num(effect.get("aura")) == 27
+        and effect["t0"] in ENEMY_TARGETS for effect in effects)
+
+
 def target_set(effects, field="t0"):
     return {num(effect.get(field)) for effect in effects}
 
@@ -206,6 +215,8 @@ def action_rows(flavour, cache):
         if not (casting or has_cost or has_cooldown):
             continue
         category = classify(client.effects.get(spell, ()))
+        if not category and silences(client.names[spell], classes, client.effects.get(spell, ())):
+            category = "interrupt"
         if not category:
             continue
         for class_name in CLASSES[flavour]:

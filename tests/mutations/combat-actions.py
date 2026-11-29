@@ -308,3 +308,21 @@ mutate("Modules/Combat/Options.lua",
        "One spot shows every card in the same place; the most urgent one sits on top and takes the click, and each action's own key casts any of them.",
        "combat actions: the one-spot text promises a key the cards never had",
        expect=N + "one spot promises no key", script=S)
+
+mutate("Modules/Combat/ActionsData.lua",
+       "\"combat-interrupt-silence\", category = \"interrupt\", ranks = {15487}",
+       "\"combat-interrupt-silence\", category = \"interrupt\", ranks = {15488}",
+       "combat actions: a priest's Silence is not found on its client",
+       expect=N + "a priest's Silence is an interrupt", script=S)
+
+mutate("Modules/Combat/ActionsData.lua",
+       "ranks = {15487, 226452}",
+       "ranks = {226452}",
+       "combat actions: retail's Silence is missing its main id",
+       expect=N + "a priest's Silence is an interrupt (mainline)", script=S)
+
+mutate("Modules/Combat/ActionsData.lua",
+       "\"combat-interrupt-silence\", category = \"interrupt\", ranks = {15487}, needs = {\"fight\", \"ready\", \"enemy\", \"casting\", \"interruptible\"",
+       "\"combat-interrupt-silence\", category = \"interrupt\", ranks = {15487}, needs = {\"fight\", \"ready\", \"enemy\", \"casting\"",
+       "combat actions: Silence fires at a cast that cannot be interrupted",
+       expect=N + "a priest's Silence is an interrupt", script=S)
