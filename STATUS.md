@@ -8,8 +8,15 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*29 November 2026. Last release: 1.15.1. Next release: 1.15.2 (patch numbers
+*29 November 2026. Last release: 1.15.2. Next release: 1.15.3 (patch numbers
 only, `.claude/docs/release.md`).*
+
+- **In 1.15.2:** *In a fight, my key casts* back in the Combat module
+  (`Modules/Combat/FightKey.lua`, off): any spell, *Who it lands on*, Shift and
+  Ctrl picks, per class; the cure's key route stands aside while a spell is
+  picked; priest Silence in the interrupts (Dr Kief). Open: the fight key takes
+  only keys bound to the prompt, not an action-bar key holding the Manners
+  macro (bonz on Discord).
 
 - **In 1.15.1:** my own words read [buff], (buff) or {Buff} as {buff} and the
   same for {name} (#76); *Show the item's name under the consumables button*
@@ -45,7 +52,7 @@ only, `.claude/docs/release.md`).*
 
 ## State
 
-- **Released:** 1.15.1 (29 November 2026), on all five clients through
+- **Released:** 1.15.2 (29 November 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with
