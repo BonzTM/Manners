@@ -8,39 +8,37 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*28 November 2026. Last release: 1.15.0 (1.14.0 the same day). Next release:
-1.15.1 (patch numbers only, `.claude/docs/release.md`).*
+*29 November 2026. Last release: 1.15.1. Next release: 1.15.2 (patch numbers
+only, `.claude/docs/release.md`).*
 
-- **Unreleased:** *Show the item's name under the consumables button*
-  (`ownBuffs.apartName`, on by default): off hides the caption, the mover keeps
-  it.
-- **In 1.14.0:** your own target is asked at once (eggz5844); a held Battle
-  Shout no longer hides your other own buffs; wand shots no longer blink the
-  combat cards; spell icons in the options window; combat actions two to a row;
-  the combat prompt's placement in one section (*How the cards are placed*: a
-  row, one spot, or each where you drag it; *Move the cards*; *Reset position*);
-  companion moments *By itself* (/emote, no press); Manners links in the
-  footer; What I say's quick choice explained.
-- **In 1.15.0:** *Hide the prompt in a fight* back, off (ambreikas); the
-  ledger keeps 10,000 buffs given (gameusurper); a blessing order for asks and
-  a second blessing from another paladin (eggz5844).
-- **Unreleased:** my own words read [buff], (buff) or {Buff} as {buff}, and the same for {name} (issue #76).
-- **Unreleased:** the Combat page text for *How the cards are placed* no longer promises a key; in one spot only the top card takes a click (Dr Kief, Power Word: Shield).
-- **Unreleased:** *In a fight where the prompt holds nothing, its key casts my cure* (`prompt.cureFightPromptKey`, off; snugglerays): an override binding of the prompt's keys onto the cure button, set at the pull only when the prompt holds nothing, cleared at the release. Dr Kief's Power Word: Shield is a Combat page action with no key of its own (noted).
-- **Waiting on the owner:** posting the drafted CurseForge/Discord replies
-  (luthietin2, Meta1337, unsolved0785, ambreikas, Twisted, eggz5844,
-  gameusurper); pasting `.github/curseforge-description.md` and
+- **In 1.15.1:** my own words read [buff], (buff) or {Buff} as {buff} and the
+  same for {name} (#76); *Show the item's name under the consumables button*
+  (`ownBuffs.apartName`, on; vexis58); *In a fight where the prompt holds
+  nothing, its key casts my cure* (`prompt.cureFightPromptKey`, off;
+  snugglerays: an override binding set at the pull, cleared at the release);
+  the Combat page no longer promises a key for the cards (Dr Kief, PW:S); on
+  Forever a player seen in the last 15 s counts as the only possible caster
+  (`ns.NoteSeenPlayer`, Favours.lua; Buck Nakkidd).
+- **Answered (all posted):** CurseForge vexis58, snugglerays, luthietin2 (the
+  game's party frames), unsolved0785, ambreikas, psardoin x2, xh43k,
+  ZachrielCl; Discord Buck Nakkidd (#help) and Dr Kief (#general).
+- **Waiting on the owner:** pasting `.github/curseforge-description.md` and
   `wago-description.md` into the store pages.
-- **Waiting on players:** eggz5844's `/manners debug` after an ask that did
-  not come up. No open GitHub issues (#21 and #70 closed for no reply).
-- **Next:** ask before deleting the ~45 stale worktrees (`git worktree list`).
-- **Watch out:** the blessing order trusts the recorded giver: a recast the
-  client reports as a refresh keeps the old giver. The new translations are not
-  reviewed by native speakers.
+- **Waiting on players:** Rantag's debug log (owner asked); eggz5844's
+  `/manners debug`; jadejoker88 on #75; Buck Nakkidd's debug if a buff from
+  someone beside him still goes unnamed.
+- **Next:** ask before deleting the ~45 stale worktrees (`git worktree list`);
+  the two old favour-caster mutations ("a withheld source is not asked about"
+  MISSED, "the cast watch never asked" WRONG CHECK), options-fixes.py:109 and
+  ux-redesign.py:234 MISSED, combat-actions "no spell icon" MISSED: all
+  predate 1.15.1.
+- **Watch out:** a remembered caster is named and owed but not /thanked when
+  no token holds them. The blessing order trusts the recorded giver. The new
+  translations are not reviewed by native speakers.
 
 ## State
 
-- **Released:** 1.15.0 (28 November 2026), on all five clients through
+- **Released:** 1.15.1 (29 November 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with
