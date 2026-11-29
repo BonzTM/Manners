@@ -5,6 +5,18 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.5", date = nil, sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Move the cards, made easy:|r a light grid, a bar of tools, and cards that snap into line with guide lines drawn as you drag.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffMove the cards|r (Combat page): each card wears an outline and its name; a drag snaps to the other cards, the buff prompt, the middle of the screen and the grid (hold Alt to place freely); the arrow keys nudge the card you clicked...",
+			"|cff7cc4ffGrid while moving the cards|r and |cffffffffSnap while moving the cards|r (Combat page, under |cffffffffMove the cards|r, also on the bar): both on, seen only while you move the cards.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Combat cards beside a scaled buff prompt|r land where you drop them.",
+		} },
+	} },
 	{ version = "1.15.4", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Combat cards always take your click:|r a lit card is never under another one, the row wraps to fit the screen, and Blink lights only when you lost control.",
@@ -37,22 +49,6 @@ ns.WhatsNew = {
 		{ title = "Changes", accent = "7cc4ff", entries = {
 			"|cff7cc4ffIn a fight, my key casts|r (Combat module, asked for on Discord): pick a spell (a few suggestions, then every spell you can cast, helpful ones first) and the prompt's own key casts it for the whole fight instead of buffing, on yourself, your...",
 			"|cff7cc4ffSilence|r (asked for on Discord): a priest who has learned it can switch it on with the other interrupts on the Combat page (off).",
-		} },
-	} },
-	{ version = "1.15.1", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Thanks on WoW Forever:|r a buff from someone you saw a moment before it landed is no longer left unnamed.",
-			"|cffffd100Your cure on the prompt's key|r in a fight, if you want it (off).",
-			"|cffffd100My own words|r read [buff], (buff) or {Buff} as {buff}.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffCure on the prompt's key|r (asked for on CurseForge): |cffffffffIn a fight where the prompt holds nothing, its key casts my cure|r (off) lets the prompt's own key cast your cure in a fight that starts with nobody to buff.",
-			"|cff7cc4ffShow the item's name under the consumables button|r (asked for on CurseForge): turn it off for the icon alone.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52My own words:|r [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.",
-			"|cffff9a52Combat page:|r |cffffffffHow the cards are placed|r no longer mentions a key the cards never had; in one spot only the top card takes a click.",
-			"|cffff9a52Buffs on WoW Forever:|r a player you saw a moment before their buff landed is now named and owed, when they were the only one who could have cast it, and thanked while Manners can still see them.",
 		} },
 	} },
 }

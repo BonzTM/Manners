@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.5
 
 ### Highlights
 - **Move the cards, made easy:** a light grid, a bar of tools, and cards that
