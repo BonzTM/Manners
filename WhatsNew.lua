@@ -5,6 +5,14 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.3", date = "29 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Your bar key works too|r (asked for on Discord): a key pressing an action button that holds the Manners macro now casts your fight key and your cure.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffThe bar button's key|r (asked for on Discord): the fight key and the cure key also take the key of an action bar button holding the Manners macro, so a player who dragged the macro to a bar and bound no key to the prompt gets the same in a...",
+		} },
+	} },
 	{ version = "1.15.2", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100My key casts a spell in a fight|r (off; asked for on Discord): |cffffffffIn a fight, my key casts|r gives the prompt's key any spell you know, on yourself or your target, and Shift and Ctrl each their own.",
@@ -41,32 +49,6 @@ ns.WhatsNew = {
 			"|cff7cc4ffHide the prompt in a fight is back|r , off by default (asked for on CurseForge): on |cffffffffThe prompt in a fight|r, it takes the prompt off the screen for the fight, and nothing casts from it until the fight ends.",
 			"|cff7cc4ffThe favour ledger keeps 10,000 buffs you gave.|r It kept the last 100; the oldest drop off from 10,000 on (asked for on Discord).",
 			"|cff7cc4ffAn order for the blessings you ask a paladin for|r (asked for on Discord).",
-		} },
-	} },
-	{ version = "1.14.0", date = "28 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Place each combat card where you want it|r , with a simpler way to move them.",
-			"|cffffd100Companion moments can come by themselves|r , no press needed.",
-			"Clicking a mage asks for a buff at once again.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Combat cards no longer blink off while you shoot a wand.|r Every card stays lit through the global cooldown alone (Manners: Combat).",
-			"|cffff9a52Clicking a mage asks for a buff at once again.|r The half-minute wait before an ask is for people who just came near, not somebody you target (Ask passers-by for buffs).",
-			"|cffff9a52A held Battle Shout no longer hides your other own buffs.|r With |cffffffffonly for tanks and melee|r or |cffffffffonly in dungeon and raid fights|r on, food, flasks and the rest still come up (My own buffs).",
-			"|cffff9a52Pointing at a look no longer sets the combat cards moving.|r Only |cffffffffMove the cards|r lets them be dragged, and the preview a look brings up goes away with the pointer (Manners: Combat).",
-		} },
-		{ title = "Combat", accent = "7cc4ff", entries = {
-			"|cff7cc4ffMoving the combat prompt is simpler.|r At the top of the Combat page: |cffffffffHow the cards are placed|r (|cffffffffIn a row|r, |cffffffffAll in one spot|r, or the new |cffffffffEach where I drag it|r), a line saying what a drag will do, |cffffffffMove the cards|r, and |cffffffffReset position|r once something was...",
-		} },
-		{ title = "Pets", accent = "7cc4ff", entries = {
-			"|cff7cc4ffCompanion moments can come by themselves.|r |cffffffffHow a moment comes|r (My companion): |cffffffffOn the prompt|r as before, or |cffffffffBy itself|r, which writes the gesture and its answer in /emote with no press (Manners: Pets).",
-		} },
-		{ title = "Options window", accent = "7cc4ff", entries = {
-			"|cff7cc4ffSpells wear their icons.|r A switch, list or dropdown that names one of your spells shows that spell's icon beside it.",
-			"|cff7cc4ffCombat actions two to a row.|r Each kind of action on the Combat page is a compact list.",
-			"|cff7cc4ffLinks to copy.|r A small |cffffffffManners links|r button at the foot of the window opens the Discord server, the CurseForge page and GitHub, ready to copy.",
-			"|cff7cc4ffWhat I say explains its quick choice.|r It is now |cffffffffQuick choice for what I say|r, says it is a shortcut over the switches under it, and |cffffffffOnly /thank people who buff me|r says who the /thank is for.",
-			"|cff7cc4ffThe footer buttons line up.|r On a page with no |cffffffffReset this page|r, the two small buttons move to the left edge.",
 		} },
 	} },
 }
