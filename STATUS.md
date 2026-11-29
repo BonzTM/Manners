@@ -8,7 +8,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*29 November 2026. Last release: 1.15.2. Next release: 1.15.3 (patch numbers
+*29 November 2026. Last release: 1.15.3. Next release: 1.15.4 (patch numbers
 only, `.claude/docs/release.md`).*
 
 - **Unreleased:** the fight key and the cure's prompt-key route also take the
@@ -53,7 +53,7 @@ only, `.claude/docs/release.md`).*
 
 ## State
 
-- **Released:** 1.15.2 (29 November 2026), on all five clients through
+- **Released:** 1.15.3 (29 November 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with
