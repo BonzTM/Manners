@@ -287,16 +287,6 @@ mutate("Modules/Combat/Moments.lua",
        "elseif grow == \"up\" then dx, dy = W + ROW_GAP, 0",
        "combat actions: a row set to grow up still grows right",
        expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
-mutate("Modules/Combat/Moments.lua",
-       "if stack then dx, dy = 0, 0 end",
-       "",
-       "combat actions: one spot still spreads the cards in a row",
-       expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
-mutate("Modules/Combat/Moments.lua",
-       "(stack and (#order - i) * 12 or 0)",
-       "(stack and (i - 1) * 12 or 0)",
-       "combat actions: on one spot the least urgent card sits on top",
-       expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
 mutate("Prompt/Macro.lua",
        "\treturn TargetCommand() .. \" \" .. name\nend",
        "\treturn nil\nend",

@@ -1420,7 +1420,6 @@ Place = function(p)
 	if grow == "left" then dx = -dx
 	elseif grow == "up" then dx, dy = 0, H + ROW_GAP
 	elseif grow == "down" then dx, dy = 0, -(H + ROW_GAP) end
-	if stack then dx, dy = 0, 0 end
 	local ax, ay = tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H)
 	local fits, perLine, lines = Fit(order, free, places, ax, ay, dx, dy, W, H,
 		not free and tonumber(moments.perLine) or nil)
@@ -1464,7 +1463,7 @@ Place = function(p)
 			-- Over the buff prompt, under it: where the two share the screen the
 			-- buff prompt takes the click (a level cannot change in a fight). In a
 			-- stack the first in the order is the highest.
-			Levels(slot, (OverPrompt(slot) and 0 or SELECTED_LEVEL) + (stack and (#order - i) * 12 or 0))
+			Levels(slot, (OverPrompt(slot) and 0 or SELECTED_LEVEL))
 			placedN = placedN + 1
 			local key = CombatStyle(p)
 			local sig = Card.Signature(slot, key, W, H)
