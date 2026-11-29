@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Highlights
+- **Your bar key works too** (asked for on Discord): a key pressing an action
+  button that holds the Manners macro now casts your fight key and your cure.
+
+### Changes
+- **The bar button's key** (asked for on Discord): the fight key and the cure key
+  also take the key of an action bar button holding the Manners macro, so a
+  player who dragged the macro to a bar and bound no key to the prompt gets the
+  same in a fight, and the key comes back at the end of it.
+
 ## 1.15.2
 
 *29 November 2026*

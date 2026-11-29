@@ -149,7 +149,7 @@ local COMBAT_KEYS = {
 	RefreshOptionsDisplay = true, OpenOptions = true, CloseOptions = true,
 	OptionsOpen = true, OptionsTab = true,
 	ContextDecision = true, ContextTarget = true,
-	ModuleActive = true,
+	ModuleActive = true, PromptKeys = true,
 }
 local COMBAT_WRITES = {
 	BreakFree = true, MendPet = true, CureFight = true, CureNeed = true,

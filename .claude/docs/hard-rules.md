@@ -83,7 +83,9 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   fight. With the switch off, or one cure, there is one button and the second
   cure is on Shift. The cure's optional route of the prompt's key
   (`prompt.cureFightPromptKey`, off): an override binding of the keys bound to
-  `MannersPrompt` onto MannersCureFight, set at the pull (`CureFight:ArmPromptKey`,
+  `MannersPrompt` (and the keys of any action button holding the Manners
+  macro, `ns.PromptKeys`, Clicks.lua, read only at the pull and in the debug
+  lines) onto MannersCureFight, set at the pull (`CureFight:ArmPromptKey`,
   from `PLAYER_REGEN_DISABLED` after the hide and rota verdicts) only when the
   prompt holds nothing, and cleared at the release; never set or cleared under
   the lockdown. The fight key (`Modules/Combat/FightKey.lua`, *In a fight, my

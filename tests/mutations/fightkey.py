@@ -167,3 +167,66 @@ mutate("Options/Window/Layout.lua",
        "",
        "fightkey: the controls are not placed",
        expect="fightkey: the controls sit under In a fight after the rota", script=S)
+
+# The macro named Manners on an action bar button (ns.PromptKeys, Clicks.lua).
+CK = "Clicks.lua"
+
+mutate(FK,
+       "\t-- The prompt's own keys and those of a bar button holding the Manners macro.\n\tfor _, key in ipairs(ns.PromptKeys()) do\n\t\t_G.SetOverrideBindingClick(owner,",
+       "\tfor _, key in ipairs({ _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }) do\n\t\t_G.SetOverrideBindingClick(owner,",
+       "fightkey: the pull takes only the prompt's own key, not a bar button's",
+       expect="fightkey: bar key: the macro on slot 3 gives its key (ACTIONBUTTON3) to the fight key", script=S)
+
+mutate(FK,
+       "\tfor _, key in ipairs(ns.PromptKeys()) do\n\t\tif key:upper():find(modifier",
+       "\tfor _, key in ipairs({ _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }) do\n\t\tif key:upper():find(modifier",
+       "fightkey: a bar key that holds Shift is not read for the Shift pick",
+       expect="fightkey: bar key: a bar key that holds Shift keeps its own pick", script=S)
+
+mutate(FK,
+       "\tlocal keys = ns.PromptKeys()\n\treturn { (\"fight key:",
+       "\tlocal keys = { _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }\n\treturn { (\"fight key:",
+       "fightkey: the debug line counts only the prompt's own keys",
+       expect="fightkey: bar key: a bar key that holds Shift keeps its own pick", script=S)
+
+mutate(CK,
+       "\t\tif InCombatLockdown() or type(_G.GetActionInfo) ~= \"function\"",
+       "\t\tif type(_G.GetActionInfo) ~= \"function\"",
+       "fightkey: the bar is read under the lockdown",
+       expect="fightkey: bar key: nothing is set under the lockdown", script=S)
+
+mutate(CK,
+       "\t\t[5] = \"MULTIACTIONBAR2BUTTON\", [6] = \"MULTIACTIONBAR1BUTTON\",",
+       "\t\t[5] = \"MULTIACTIONBAR1BUTTON\", [6] = \"MULTIACTIONBAR2BUTTON\",",
+       "fightkey: the bottom bars' commands swapped",
+       expect="fightkey: bar key: a macro on a MULTIACTIONBAR slot and on an extra bar", script=S)
+
+mutate(CK,
+       "\t\t[13] = \"MULTIACTIONBAR5BUTTON\",",
+       "\t\t[13] = \"MULTIACTIONBAR4BUTTON\",",
+       "fightkey: the first extra bar named as the fourth",
+       expect="fightkey: bar key: a macro on a MULTIACTIONBAR slot and on an extra bar", script=S)
+
+mutate(CK,
+       "\t\tif main then Page(keys, seen, main, \"ACTIONBUTTON\", index) end\n",
+       "",
+       "fightkey: the main bar's buttons are never read",
+       expect="fightkey: bar key: only the main bar's page on show counts for ACTIONBUTTON", script=S)
+
+mutate(CK,
+       "\t\tif main then Page(keys, seen, main, \"ACTIONBUTTON\", index) end\n",
+       "\t\tPage(keys, seen, 1, \"ACTIONBUTTON\", index)\n",
+       "fightkey: the main bar's page is taken to be the first",
+       expect="fightkey: bar key: only the main bar's page on show counts for ACTIONBUTTON", script=S)
+
+mutate(CK,
+       "\t\t\tif type(key) == \"string\" and key ~= \"\" and not seen[key] then",
+       "\t\t\tif type(key) == \"string\" and key ~= \"\" then",
+       "fightkey: a key bound both ways is counted twice",
+       expect="fightkey: bar key: a key bound both ways is counted once", script=S)
+
+mutate(CK,
+       "\t\tif plain(kind) == \"macro\" and plain(id) == index then",
+       "\t\tif plain(kind) == \"macro\" then",
+       "fightkey: any macro on a bar button counts, not only Manners'",
+       expect="fightkey: bar key: the macro on no slot leaves every key alone", script=S)

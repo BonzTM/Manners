@@ -789,3 +789,139 @@ do
 		if overridden() > 0 then fail(name, "an override is left after the fight") end
 	end, { owed = false })
 end
+
+-- ------------------------------------------------------------------ 18
+-- The macro named Manners on an action bar button: the player presses that
+-- button's key and never bound the prompt. The pull takes the key of the
+-- button as it takes the prompt's own (ns.PromptKeys, Clicks.lua).
+local function onSlot(ns, scenario, slot)
+	ns.CreateClickMacro()
+	if not Mock.dropOnBar(slot) then
+		fail(scenario, "SKIPPED -- the macro could not be put on slot " .. slot)
+		return false
+	end
+	return true
+end
+
+each("fightkey: bar key: the macro on slot 3 gives its key (ACTIONBUTTON3) to the fight key", function(ns, scenario)
+	if not onSlot(ns, scenario, 3) then return end
+	if overridden() > 0 then fail(scenario, "an override was set out of a fight") end
+	pull(ns)
+	local over = Mock.overrides["3"]
+	if not over then fail(scenario, "the bar button's key was not taken at the pull") release(ns) return end
+	if over.command ~= FIGHT_KEY then fail(scenario, "key 3 was pointed at " .. tostring(over.command)) end
+	if ns.FightKey:Taken() ~= SHIELD then fail(scenario, "the key says it casts " .. tostring(ns.FightKey:Taken())) end
+	local before = #Mock.castLog
+	pressF(nil, "3")
+	one(scenario, before, SHIELD, "player", "key 3 in the fight")
+	release(ns)
+	if overridden() > 0 then fail(scenario, "key 3 was not given back at the release") end
+	if GetBindingAction("3", true) ~= "ACTIONBUTTON3" then
+		fail(scenario, "key 3 is " .. tostring(GetBindingAction("3", true)) .. " after the fight")
+	end
+end, { picks = { plain = "shield" }, key = false, edit = function() Mock.bindings = { ["3"] = "ACTIONBUTTON3" } end })
+
+each("fightkey: bar key: a macro on a MULTIACTIONBAR slot and on an extra bar", function(ns, scenario)
+	-- Slot 30 is the sixth button of the bar on page 3 (MULTIACTIONBAR3), slot
+	-- 150 the sixth of page 13 (MULTIACTIONBAR5), slot 62 the second of page 6
+	-- (MULTIACTIONBAR1, the bottom left bar).
+	if not onSlot(ns, scenario, 30) then return end
+	Mock.cursor = nil
+	PickupMacro("Manners")
+	Mock.dropOnBar(150)
+	PickupMacro("Manners")
+	Mock.dropOnBar(62)
+	pull(ns)
+	for _, key in ipairs({ "N", "P", "B" }) do
+		local over = Mock.overrides[key]
+		if not (over and over.command == FIGHT_KEY) then
+			fail(scenario, "key " .. key .. " was not taken: " .. tostring(over and over.command))
+		end
+	end
+	if overridden() ~= 3 then fail(scenario, overridden() .. " keys were taken, wanted 3") end
+	release(ns)
+	if overridden() > 0 then fail(scenario, "a bar key was left taken after the fight") end
+end, { picks = { plain = "shield" }, key = false, edit = function()
+	Mock.bindings = { N = "MULTIACTIONBAR3BUTTON6", P = "MULTIACTIONBAR5BUTTON6", B = "MULTIACTIONBAR1BUTTON2",
+		-- A bar the macro is not on keeps its key.
+		M = "MULTIACTIONBAR4BUTTON6", L = "ACTIONBUTTON9" }
+end })
+
+each("fightkey: bar key: only the main bar's page on show counts for ACTIONBUTTON", function(ns, scenario)
+	if not onSlot(ns, scenario, 13) then return end
+	-- Slot 13 is the first button of page 2: its key is ACTIONBUTTON1 only while
+	-- the main bar shows page 2.
+	pull(ns)
+	if overridden() > 0 then fail(scenario, "key 1 was taken with the main bar on page 1") end
+	release(ns)
+	Mock.actionPage = 2
+	pull(ns)
+	local over = Mock.overrides["1"]
+	if not (over and over.command == FIGHT_KEY) then fail(scenario, "key 1 was not taken with the main bar on page 2") end
+	release(ns)
+end, { picks = { plain = "shield" }, key = false, edit = function() Mock.bindings = { ["1"] = "ACTIONBUTTON1" } end })
+
+each("fightkey: bar key: the macro on no slot leaves every key alone", function(ns, scenario)
+	ns.CreateClickMacro()
+	Mock.cursor = nil
+	-- A macro of the player's own on slot 4 is not Manners' and gives no key.
+	CreateMacro("Other", "INV_MISC_NOTE_01", "/say hello", false)
+	PickupMacro("Other")
+	Mock.dropOnBar(4)
+	Mock.bindings["4"] = "ACTIONBUTTON4"
+	local keys = ns.PromptKeys()
+	if #keys ~= 0 then fail(scenario, "the macro on no slot gave keys: " .. table.concat(keys, ",")) end
+	pull(ns)
+	if overridden() > 0 then fail(scenario, "a key was taken with the macro on no slot") end
+	if ns.FightKey:Taken() then fail(scenario, "the key says it was taken with the macro on no slot") end
+	release(ns)
+end, { picks = { plain = "shield" }, key = false, edit = function() Mock.bindings = { ["3"] = "ACTIONBUTTON3" } end })
+
+each("fightkey: bar key: a key bound both ways is counted once", function(ns, scenario)
+	if not onSlot(ns, scenario, 25) then return end
+	Mock.actionPage = 3
+	-- Slot 25 is the first button of page 3: ACTIONBUTTON1 with the main bar on
+	-- that page and MULTIACTIONBAR3BUTTON1 always. One key answers both, and the
+	-- prompt's own command too.
+	local real = rawget(_G, "GetBindingKey")
+	rawset(_G, "GetBindingKey", function(command)
+		if command == "ACTIONBUTTON1" or command == "MULTIACTIONBAR3BUTTON1" or command == PROMPT_KEY then return "7" end
+		return real(command)
+	end)
+	local ok, err = pcall(function()
+		local keys = ns.PromptKeys()
+		if #keys ~= 1 or keys[1] ~= "7" then fail(scenario, "the keys are " .. table.concat(keys, ",") .. ", wanted 7 once") end
+		pull(ns)
+		if overridden() ~= 1 then fail(scenario, overridden() .. " overrides were set for one key") end
+		release(ns)
+	end)
+	rawset(_G, "GetBindingKey", real)
+	if not ok then error(err, 0) end
+end, { picks = { plain = "shield" }, key = false })
+
+each("fightkey: bar key: nothing is set under the lockdown", function(ns, scenario)
+	if not onSlot(ns, scenario, 3) then return end
+	Mock.inCombat = true
+	local keys = ns.PromptKeys()
+	if #keys ~= 0 then fail(scenario, "the bar's keys were read under the lockdown: " .. table.concat(keys, ",")) end
+	ns.FightKey:Take()
+	if overridden() > 0 then fail(scenario, "a key was taken under the lockdown") end
+	for _, line in ipairs(Mock.printed or {}) do
+		if tostring(line):find("ADDON_ACTION_BLOCKED", 1, true) then fail(scenario, "blocked: " .. tostring(line)) end
+	end
+	Mock.inCombat = false
+end, { picks = { plain = "shield" }, key = false, edit = function() Mock.bindings = { ["3"] = "ACTIONBUTTON3" } end })
+
+each("fightkey: bar key: a bar key that holds Shift keeps its own pick", function(ns, scenario)
+	if not onSlot(ns, scenario, 3) then return end
+	local button = fightButton()
+	if not button then fail(scenario, "no button") return end
+	if button:GetAttribute("shift-type1") == nil then fail(scenario, "Shift's pick is not armed to begin with") return end
+	Mock.bindings["SHIFT-3"] = "ACTIONBUTTON3"
+	Mock.bindings["3"] = nil
+	ns.FightKey:Refresh()
+	if button:GetAttribute("shift-type1") ~= nil then fail(scenario, "Shift's pick is armed on a bar key that holds Shift") end
+	local line = ns.FightKeyLines()[1]
+	if not line:find("prompt keys 1", 1, true) then fail(scenario, "the debug line: " .. line) end
+end, { picks = { plain = "shield", shift = "renew" }, owed = false, book = true, key = false,
+	edit = function() Mock.bindings = { ["3"] = "ACTIONBUTTON3" } end })

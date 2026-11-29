@@ -77,7 +77,7 @@ function, switch and test named. Change both together.
   whole panel clicks. Interrupts take one click on a detected cast; other
   secret-only needs keep their guarded path. Nothing Manners chooses may keep break-free from showing
   and being pressed when needed; the cure button is the other way round,
-  nothing of it on screen for nothing (its optional route of the prompt's key is
+  nothing of it on screen for nothing (its optional route of the prompt's key, and of the key of a bar button holding the Manners macro, is
   an override binding set at the pull only when the prompt holds nothing, cleared at the release;
   the fight key, *In a fight, my key casts*, off, is the same route for a spell of the
   player's choosing, alone and with Shift or Ctrl, taken at the pull for the whole fight whatever

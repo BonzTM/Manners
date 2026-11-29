@@ -45,7 +45,6 @@ ns.FightKey = FightKey
 
 local NAME = "MannersFightKey"
 -- The prompt's key, as Bindings.xml declares it (Options/Start.lua, Setup).
-local PROMPT_COMMAND = "CLICK MannersPrompt:LeftButton"
 
 -- plain: the key alone; shift, ctrl: with that modifier held. The prefix is
 -- the one the client's secure click puts in front of an attribute's name; the
@@ -392,9 +391,8 @@ end
 -- every press: its modifier's own spell would answer every press, so it is
 -- left unarmed and the key's plain pick answers.
 local function KeyHolds(modifier)
-	if type(_G.GetBindingKey) ~= "function" then return false end
-	for _, key in ipairs({ _G.GetBindingKey(PROMPT_COMMAND) }) do
-		if type(key) == "string" and key:upper():find(modifier .. "%-") then return true end
+	for _, key in ipairs(ns.PromptKeys()) do
+		if key:upper():find(modifier .. "%-") then return true end
 	end
 	return false
 end
@@ -488,11 +486,10 @@ function FightKey:Take()
 	local entry = db and FightKey.Applies(db) and Entry(db, "plain")
 	if not (entry and owner and button and armedSig) then return end
 	local set = 0
-	for _, key in ipairs({ _G.GetBindingKey(PROMPT_COMMAND) }) do
-		if type(key) == "string" and key ~= "" then
-			_G.SetOverrideBindingClick(owner, false, key, NAME, "LeftButton")
-			set = set + 1
-		end
+	-- The prompt's own keys and those of a bar button holding the Manners macro.
+	for _, key in ipairs(ns.PromptKeys()) do
+		_G.SetOverrideBindingClick(owner, false, key, NAME, "LeftButton")
+		set = set + 1
 	end
 	if set > 0 then
 		taken = entry.name
@@ -525,7 +522,7 @@ function ns.FightKeyLines()
 		local entry = db and FightKey.Chosen(slot, db)
 		names[#names + 1] = slot .. " " .. (entry and (entry.name .. " on " .. FightKey.WhoValue(slot, db)) or "none")
 	end
-	local keys = type(_G.GetBindingKey) == "function" and { _G.GetBindingKey(PROMPT_COMMAND) } or {}
+	local keys = ns.PromptKeys()
 	return { ("fight key: %s; armed %s; prompt keys %d; taken %s; shown %s"):format(
 		table.concat(names, ", "), tostring(armedSig or "no"), #keys, tostring(taken or "no"),
 		tostring(button ~= nil and button:IsShown())) }

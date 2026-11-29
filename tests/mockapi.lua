@@ -159,6 +159,7 @@ function Mock.reset()
 	Mock.macroSpellCalls, Mock.macroItemCalls = nil, nil
 	Mock.cursor = nil
 	Mock.bar = {}
+	Mock.actionPage = nil
 	-- AceDBOptions' table of controls, shared by every addon in a session.
 	Mock.dbOptionsArgs = nil
 	Mock.allSecret = false

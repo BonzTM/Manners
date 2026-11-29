@@ -38,3 +38,15 @@ mutate(F,
        "\tif false and PromptKeyOn(Profile()) and type(GetBindingKey)",
        "curefight-promptkey: Shift clause kept under a Shift prompt key",
        expect="curefight-promptkey: a prompt key with Shift drops the Shift clause from the cure's macro", script=S)
+
+mutate(F,
+       "\t-- The prompt's own keys and those of a bar button holding the Manners macro.\n\tlocal keys = ns.PromptKeys()\n\tfor i = 1, #keys do\n\t\t_G.SetOverrideBindingClick(keyOwner",
+       "\tlocal keys = { GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }\n\tfor i = 1, #keys do\n\t\t_G.SetOverrideBindingClick(keyOwner",
+       "curefight-promptkey: the cure takes only the prompt's own key, not a bar button's",
+       expect="curefight-promptkey: bar key: the macro on slot 3 gives its key to the cure, given back at the release", script=S)
+
+mutate(F,
+       "\t\tlocal pkeys = ns.PromptKeys()\n",
+       "\t\tlocal pkeys = { GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }\n",
+       "curefight-promptkey: a bar key that holds Shift is not read for the Shift clause",
+       expect="curefight-promptkey: bar key: a bar key with Shift drops the Shift clause from the cure's macro", script=S)

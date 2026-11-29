@@ -1557,6 +1557,79 @@ do
 	end
 end
 
+-- THE KEYS THAT PRESS THE PROMPT (ns.PromptKeys). The prompt's own bound keys,
+-- plus the keys of every action button that holds the macro named Manners (a
+-- player who dragged the macro to a bar and presses that button's key never
+-- bound the prompt). Asked only at the pull (the fight key and the cure's key
+-- route them for the fight) and in the debug lines, never in a scan, and out
+-- of the lockdown. The slot of a bar button is (page - 1) * 12 + n, and the
+-- command of its binding is the bar's prefix and n, as Blizzard_ActionBar's
+-- MultiActionBars.xml (commandNamePrefix, actionpage) and ActionBarController.lua
+-- (the main bar's page) set them on every client's branch (live, classic_era,
+-- classic, classic_anniversary, forever): the bars by their page, and the main
+-- bar's ACTIONBUTTONn on the page it shows now (the bonus bar's page when it
+-- shows one on page 1). The vehicle, override and shapeshift pages are left.
+do
+	local PROMPT_COMMAND = "CLICK MannersPrompt:LeftButton"
+	local BAR_COMMANDS = {
+		[3] = "MULTIACTIONBAR3BUTTON", [4] = "MULTIACTIONBAR4BUTTON",
+		[5] = "MULTIACTIONBAR2BUTTON", [6] = "MULTIACTIONBAR1BUTTON",
+		[13] = "MULTIACTIONBAR5BUTTON", [14] = "MULTIACTIONBAR6BUTTON",
+		[15] = "MULTIACTIONBAR7BUTTON",
+	}
+	local BAR_PAGES = { 3, 4, 5, 6, 13, 14, 15 }
+	local BUTTONS = 12
+
+	-- The page the main bar shows now: a plain number or nil.
+	local function MainPage()
+		local bar = _G.C_ActionBar
+		local page = type(bar) == "table" and type(bar.GetActionBarPage) == "function" and bar.GetActionBarPage()
+			or type(_G.GetActionBarPage) == "function" and _G.GetActionBarPage() or nil
+		page = plain(page)
+		if page == 1 then
+			local has = type(bar) == "table" and type(bar.HasBonusActionBar) == "function" and bar.HasBonusActionBar()
+				or type(_G.HasBonusActionBar) == "function" and _G.HasBonusActionBar()
+			local index = type(bar) == "table" and type(bar.GetBonusBarIndex) == "function" and bar.GetBonusBarIndex()
+				or type(_G.GetBonusBarIndex) == "function" and _G.GetBonusBarIndex() or nil
+			index = plain(index)
+			if plain(has) == true and type(index) == "number" and index > 0 then page = index end
+		end
+		return type(page) == "number" and page or nil
+	end
+
+	local function Add(keys, seen, command)
+		for _, key in ipairs({ _G.GetBindingKey(command) }) do
+			if type(key) == "string" and key ~= "" and not seen[key] then
+				seen[key] = true
+				keys[#keys + 1] = key
+			end
+		end
+	end
+
+	-- Every button of one page holding the macro: its keys added.
+	local function Page(keys, seen, page, prefix, index)
+		for n = 1, BUTTONS do
+			local kind, id = _G.GetActionInfo((page - 1) * BUTTONS + n)
+			if plain(kind) == "macro" and plain(id) == index then Add(keys, seen, prefix .. n) end
+		end
+	end
+
+	function ns.PromptKeys()
+		local keys, seen = {}, {}
+		if type(_G.GetBindingKey) ~= "function" then return keys end
+		Add(keys, seen, PROMPT_COMMAND)
+		if InCombatLockdown() or type(_G.GetActionInfo) ~= "function" or type(_G.GetMacroIndexByName) ~= "function" then
+			return keys
+		end
+		local index = safecall(_G.GetMacroIndexByName, MACRO_NAME)
+		if type(index) ~= "number" or index <= 0 then return keys end
+		local main = MainPage()
+		if main then Page(keys, seen, main, "ACTIONBUTTON", index) end
+		for _, page in ipairs(BAR_PAGES) do Page(keys, seen, page, BAR_COMMANDS[page], index) end
+		return keys
+	end
+end
+
 -- What the macro holds under its first line, written from the prompt's button
 -- (see the head of this section). Kept in a block of its own, out of the main
 -- chunk's locals.

@@ -178,9 +178,8 @@ local header, armedList, armedTwo, armedKinds
 -- and the choice they were armed from.
 local armedShift, armedCtrl, placedChoice, placedPromptKey
 local modOf = {}
--- The prompt's key onto the cure (ArmPromptKey): the prompt's command, and a
--- plain frame that owns the override bindings, made out of a fight.
-local PROMPT_COMMAND = "CLICK MannersPrompt:LeftButton"
+-- The prompt's key onto the cure (ArmPromptKey): a plain frame that owns the
+-- override bindings, made out of a fight (the keys: ns.PromptKeys, Clicks.lua).
 local keyOwner
 local function PromptKeyOn(db)
 	return db ~= nil and db.prompt ~= nil and db.prompt.cureFightPromptKey == true
@@ -1004,11 +1003,12 @@ local function ReadKey(slot)
 	end
 	-- The prompt's own keys may carry the cure for a fight (ArmPromptKey): one
 	-- with Shift or Ctrl in it would hold that modifier on every press.
+	-- (With the keys of a bar button holding the Manners macro besides.)
 	if slot.index == 1 and PromptKeyOn(Profile()) and type(GetBindingKey) == "function" then
-		local pkeys = { GetBindingKey(PROMPT_COMMAND) }
+		local pkeys = ns.PromptKeys()
 		for i = 1, #pkeys do
-			if type(pkeys[i]) == "string" and pkeys[i]:upper():find("SHIFT%-") then slot.shiftKey = true end
-			if type(pkeys[i]) == "string" and pkeys[i]:upper():find("CTRL%-") then slot.ctrlKey = true end
+			if pkeys[i]:upper():find("SHIFT%-") then slot.shiftKey = true end
+			if pkeys[i]:upper():find("CTRL%-") then slot.ctrlKey = true end
 		end
 	end
 end
@@ -1223,13 +1223,11 @@ function CureFight:ArmPromptKey()
 	local holdsNothing = hid or not (type(armed) == "string" and armed ~= "")
 	if not holdsNothing then return end
 	keyOwner = keyOwner or CreateFrame("Frame")
-	local keys = { GetBindingKey(PROMPT_COMMAND) }
+	-- The prompt's own keys and those of a bar button holding the Manners macro.
+	local keys = ns.PromptKeys()
 	for i = 1, #keys do
-		local key = keys[i]
-		if type(key) == "string" and key ~= "" then
-			_G.SetOverrideBindingClick(keyOwner, true, key, "MannersCureFight", "LeftButton")
-			slots[1].routedKey = slots[1].routedKey or key
-		end
+		_G.SetOverrideBindingClick(keyOwner, true, keys[i], "MannersCureFight", "LeftButton")
+		slots[1].routedKey = slots[1].routedKey or keys[i]
 	end
 	if slots[1].routedKey then
 		slots[1].paintedKey = nil

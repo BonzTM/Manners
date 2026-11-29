@@ -11,12 +11,13 @@ stands now. Keep it short: what ships goes to the history file or away.
 *29 November 2026. Last release: 1.15.2. Next release: 1.15.3 (patch numbers
 only, `.claude/docs/release.md`).*
 
+- **Unreleased:** the fight key and the cure's prompt-key route also take the
+  key of an action bar button holding the Manners macro (`ns.PromptKeys`,
+  Clicks.lua; bonz on Discord). Slot to command table in its head comment.
 - **In 1.15.2:** *In a fight, my key casts* back in the Combat module
   (`Modules/Combat/FightKey.lua`, off): any spell, *Who it lands on*, Shift and
   Ctrl picks, per class; the cure's key route stands aside while a spell is
-  picked; priest Silence in the interrupts (Dr Kief). Open: the fight key takes
-  only keys bound to the prompt, not an action-bar key holding the Manners
-  macro (bonz on Discord).
+  picked; priest Silence in the interrupts (Dr Kief).
 
 - **In 1.15.1:** my own words read [buff], (buff) or {Buff} as {buff} and the
   same for {name} (#76); *Show the item's name under the consumables button*

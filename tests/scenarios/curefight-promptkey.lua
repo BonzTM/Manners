@@ -295,3 +295,120 @@ do
 		if #castNames() ~= before + 1 then fail(s, "the key cast nothing on Forever") end
 	end)
 end
+
+-- The macro named Manners on an action bar button: its key is the prompt's
+-- key for a player who never bound the prompt (ns.PromptKeys, Clicks.lua).
+local function onSlot(ns, s, slot)
+	ns.CreateClickMacro()
+	if not Mock.dropOnBar(slot) then
+		fail(s, "SKIPPED -- the macro could not be put on slot " .. slot)
+		return false
+	end
+	return true
+end
+
+do
+	local s = "curefight-promptkey: bar key: the macro on slot 3 gives its key to the cure, given back at the release"
+	with(s, { key = false }, function(ns)
+		Mock.bindings["3"] = "ACTIONBUTTON3"
+		Mock.bindings["G"] = "MULTIACTIONBAR3BUTTON6"
+		if not onSlot(ns, s, 3) then return end
+		pull(ns)
+		drain()
+		if overrideOf("3") ~= CURE then fail(s, "key 3 is " .. tostring(overrideOf("3"))) end
+		if overrideOf("G") ~= "MULTIACTIONBAR3BUTTON6" then fail(s, "a bar key the macro is not on moved: " .. tostring(overrideOf("G"))) end
+		if not lineHas(ns, "casts the cure this fight (3)") then
+			fail(s, "the debug line: " .. table.concat(ns.CureFightLines(), " / "))
+		end
+		local before = #castNames()
+		Mock.pressKey("3")
+		release(ns)
+		if next(Mock.overrides or {}) then fail(s, "an override outlived the fight") end
+		if overrideOf("3") ~= "ACTIONBUTTON3" then fail(s, "key 3 is " .. tostring(overrideOf("3")) .. " after the fight") end
+	end)
+end
+
+do
+	local s = "curefight-promptkey: bar key: the macro on a MULTIACTIONBAR slot gives its key to the cure"
+	with(s, { key = false }, function(ns)
+		Mock.bindings["N"] = "MULTIACTIONBAR3BUTTON6"
+		if not onSlot(ns, s, 30) then return end
+		pull(ns)
+		drain()
+		if overrideOf("N") ~= CURE then fail(s, "key N is " .. tostring(overrideOf("N"))) end
+		release(ns)
+		if next(Mock.overrides or {}) then fail(s, "an override outlived the fight") end
+	end)
+end
+
+do
+	local s = "curefight-promptkey: bar key: the macro on no slot leaves every key alone"
+	with(s, { key = false }, function(ns)
+		Mock.bindings["3"] = "ACTIONBUTTON3"
+		ns.CreateClickMacro()
+		Mock.cursor = nil
+		pull(ns)
+		drain()
+		if next(Mock.overrides or {}) then fail(s, "a key was routed with the macro on no slot") end
+	end)
+end
+
+do
+	local s = "curefight-promptkey: bar key: a key bound both ways is routed once"
+	with(s, {}, function(ns)
+		if not onSlot(ns, s, 25) then return end
+		Mock.actionPage = 3
+		local real = rawget(_G, "GetBindingKey")
+		rawset(_G, "GetBindingKey", function(command)
+			if command == "ACTIONBUTTON1" or command == "MULTIACTIONBAR3BUTTON1" then return "E" end
+			return real(command)
+		end)
+		local ok, err = pcall(function()
+			local keys = ns.PromptKeys()
+			if #keys ~= 1 or keys[1] ~= "E" then fail(s, "the keys are " .. table.concat(keys, ",") .. ", wanted E once") end
+			pull(ns)
+			drain()
+			local n = 0
+			for _ in pairs(Mock.overrides or {}) do n = n + 1 end
+			if n ~= 1 then fail(s, n .. " keys were routed") end
+			release(ns)
+		end)
+		rawset(_G, "GetBindingKey", real)
+		if not ok then error(err, 0) end
+	end)
+end
+
+do
+	local s = "curefight-promptkey: bar key: nothing is set under the lockdown"
+	with(s, { key = false }, function(ns)
+		Mock.bindings["3"] = "ACTIONBUTTON3"
+		if not onSlot(ns, s, 3) then return end
+		Mock.inCombat = true
+		if #ns.PromptKeys() ~= 0 then fail(s, "the bar's keys were read under the lockdown") end
+		ns.CureFight:ArmPromptKey()
+		if next(Mock.overrides or {}) then fail(s, "a key was routed under the lockdown") end
+		Mock.inCombat = false
+	end)
+end
+
+do
+	local s = "curefight-promptkey: bar key: a bar key with Shift drops the Shift clause from the cure's macro"
+	with(s, { key = false }, function(ns)
+		Mock.bindings["3"] = "ACTIONBUTTON3"
+		if not onSlot(ns, s, 3) then return end
+		local macro = ns.CureFight:Button():GetAttribute("macrotext1")
+		if type(macro) ~= "string" or not macro:find("mod:shift", 1, true) then
+			fail(s, "the plain macro holds no Shift clause to begin with: " .. tostring(macro))
+			return
+		end
+		Mock.bindings["3"] = nil
+		Mock.bindings["SHIFT-3"] = "ACTIONBUTTON3"
+		Mock.frameEvent("UPDATE_BINDINGS")
+		ns.addon:Tick()
+		Mock.runTimers(0)
+		macro = ns.CureFight:Button():GetAttribute("macrotext1")
+		if type(macro) ~= "string" or macro:find("mod:shift", 1, true) then
+			fail(s, "the Shift clause stayed under a Shift bar key: " .. tostring(macro))
+		end
+	end)
+end

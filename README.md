@@ -116,7 +116,9 @@ chosen from a list of suggestions and then your spells, helpful ones first, with
 where the game allows the player under your mouse). The key with Shift or Ctrl
 held has a spell of its own. A click on the prompt still buffs, the choices are
 kept for each class, and the cure button keeps its own key (its option to use
-the prompt's key stands aside while a spell is picked here).
+the prompt's key stands aside while a spell is picked here). If you press the
+Manners macro from an action bar button instead of binding a key to the prompt,
+the key of that button counts as the prompt's key for both.
 
 ## Your own buffs
 

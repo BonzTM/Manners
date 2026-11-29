@@ -183,6 +183,17 @@ function Mock.dropOnBar(slot)
 	return true
 end
 
+-- GetActionInfo(slot) as the client answers it for a macro: "macro" and its
+-- place in the list (nil for an empty slot). The page the main bar shows is
+-- Mock.actionPage (1 unless a scenario says), and no bonus bar is up.
+function GetActionInfo(slot)
+	local index = Mock.bar[slot]
+	if index and macroAt(index) then return "macro", index end
+end
+function GetActionBarPage() return Mock.actionPage or 1 end
+function HasBonusActionBar() return false end
+function GetBonusBarIndex() return 0 end
+
 -- What the macro on a bar slot would draw: its spell or item when it was
 -- given one, otherwise its own icon.
 function Mock.slotShows(slot)
