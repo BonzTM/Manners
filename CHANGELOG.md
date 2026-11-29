@@ -4,8 +4,16 @@
 
 *29 November 2026*
 
+### Highlights
+- **Combat cards always take your click:** a lit card is never under another
+  one, the row wraps to fit the screen, and Blink lights only when you lost control.
+- **Favour Ledger scrollbar** you can drag, with top and bottom buttons.
+
 ### Changes
-- **Favour Ledger scrollbar** (asked for on Discord): drag the bar, click above or below it, or use the top and bottom buttons.
+- **Favour Ledger scrollbar** (asked for on Discord): drag the bar, click above
+  or below it, or use the top and bottom buttons.
+- **Cards per line** (Combat page, beside *How the cards are placed*): lay the
+  combat cards out as a grid, e.g. three a line; 0 fits as many as the screen holds.
 
 ### Fixes
 - **Combat cards in one spot:** with two or more actions on, *All in one spot*
@@ -20,10 +28,6 @@
   lands just clear of it. A card with nothing to cast never lights.
 - **Companion moments By itself:** no more "Interface action blocked" error;
   the gesture now goes out with your next key press or click.
-
-### New
-- **Cards per line** (Combat page, beside *How the cards are placed*): lay the
-  combat cards out as a grid, e.g. three a line; 0 fits as many as the screen holds.
 
 ## 1.15.3
 
