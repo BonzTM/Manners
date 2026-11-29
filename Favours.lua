@@ -1414,11 +1414,74 @@ do
 			for i = 1, #COPIED do dst[COPIED[i]] = src[COPIED[i]] end
 		end
 
+		-- Players seen a moment ago, for a landing whose caster no token reaches any
+		-- more (a Discord report from WoW Forever: the paladin on the prompt a few
+		-- seconds before, targeted by the press and handed back, the friendly
+		-- nameplates off). Filled where a token is read anyway: your target changing
+		-- (Core.lua, PLAYER_TARGET_CHANGED, a press's own /target among them), a
+		-- nameplate going away, and the walk at each landing. Plain values only,
+		-- keyed by GUID, else by full name. Kept RECENT_KEEP seconds, at most
+		-- RECENT_MAX of them; one counts as in sight for RECENT_COUNTS seconds.
+		local RECENT_KEEP, RECENT_COUNTS, RECENT_MAX = 20, 15, 40
+		local recent = {}
+
+		local function PruneRecent(now)
+			local count, oldest, oldestAt = 0, nil, nil
+			for id, e in pairs(recent) do
+				if now - e.at > RECENT_KEEP then
+					recent[id] = nil
+				else
+					count = count + 1
+					if not oldestAt or e.at < oldestAt then oldest, oldestAt = id, e.at end
+				end
+			end
+			if count > RECENT_MAX and oldest then recent[oldest] = nil end
+		end
+
+		local function KeepRecent(id, e, now)
+			e.at = now
+			recent[id] = e
+			PruneRecent(now)
+		end
+
+		-- Whoever `unit` holds now, as the walk below would judge them: nothing kept
+		-- for yourself, an NPC, the dead or the offline; a player any of whose
+		-- answers is withheld is kept as one who cannot be read (`unreadable`), so
+		-- they make a landing ambiguous as they would in sight.
+		function ns.NoteSeenPlayer(unit)
+			if type(unit) ~= "string" then return end
+			if plain(UnitExists(unit)) ~= true then return end
+			if plain(UnitIsUnit(unit, "player")) == true then return end
+			local isPlayer = plain(UnitIsPlayer(unit))
+			if isPlayer == false then return end
+			local dead = plain(UnitIsDeadOrGhost(unit))
+			local connected = plain(UnitIsConnected(unit))
+			if dead == true or connected == false then return end
+			local guid = plain(UnitGUID(unit))
+			if type(guid) ~= "string" then guid = nil end
+			local name = ns.UnitFullName(unit)
+			if type(name) ~= "string" or name == "" then name = nil end
+			local id = guid or name
+			if not id then return end
+			local e = {}
+			if name and isPlayer ~= nil and dead ~= nil and connected ~= nil then
+				ReadCaster(unit, e, true, guid, name)
+				e.ignored = ns.Ignored(unit, guid) or nil
+			else
+				e.unreadable = true
+				e.name, e.guid = name, guid
+				e.class = plain(select(2, UnitClass(unit)))
+			end
+			if type(e.class) ~= "string" then e.class = nil end
+			KeepRecent(id, e, GetTime())
+		end
+
 		-- At the landing, not at the delayed decision: one player in sight whose
 		-- class can cast this rank. A token that moves in the meantime must never
-		-- change who is named.
+		-- change who is named. A player seen a moment ago (`recent`) whom no token
+		-- reaches now counts as one in sight, by the same rules.
 		local function OnlyPossibleCaster(seen)
-			local candidates, byName = {}, {}
+			local candidates, byName, walked = {}, {}, {}
 			local ambiguous, count = false, 0
 			local rankLevel = ns.RankLevel(seen.key)
 			ns.IterateUnits(function(unit)
@@ -1426,6 +1489,9 @@ do
 				if plain(UnitIsUnit(unit, "player")) == true then return end
 				local isPlayer = plain(UnitIsPlayer(unit))
 				if isPlayer == false then return end
+				-- Whoever a token reaches is judged on what it says now, never on memory.
+				local seenGuid = plain(UnitGUID(unit))
+				if type(seenGuid) == "string" then walked[seenGuid] = true end
 				local class = plain(select(2, UnitClass(unit)))
 				-- Withheld class: this player might be one who gives the buff.
 				if type(class) ~= "string" then
@@ -1437,6 +1503,7 @@ do
 				local connected = plain(UnitIsConnected(unit))
 				if dead == true or connected == false then return end
 				local name = ns.UnitFullName(unit)
+				if type(name) == "string" then walked[name] = true end
 				if type(name) ~= "string" or name == "" or dead == nil or connected == nil
 					or isPlayer == nil then
 					ambiguous = true
@@ -1462,6 +1529,38 @@ do
 				byName[name] = true
 				count = count + 1
 			end)
+			-- Then those seen a moment ago whom no token above reached.
+			local now = GetTime()
+			for id, e in pairs(recent) do
+				local name = e.name
+				if now - e.at <= RECENT_COUNTS and not walked[id] and not (name and walked[name])
+					and not candidates[id] and not (name and byName[name]) then
+					if not e.class then
+						ambiguous = true
+					elseif SpellHasClass(e.class, seen.key) then
+						if e.unreadable or (type(rankLevel) == "number" and not e.level) then
+							ambiguous = true
+						elseif not (type(rankLevel) == "number" and e.level < rankLevel) then
+							local rec = {}
+							CopyCaster(e, rec)
+							rec.ignored = e.ignored
+							rec.remembered = now - e.at
+							candidates[id] = rec
+							byName[name] = true
+							count = count + 1
+						end
+					end
+				end
+			end
+			-- And everybody the walk found able to cast it is remembered for the next.
+			for id, rec in pairs(candidates) do
+				if not rec.remembered then
+					local e = {}
+					CopyCaster(rec, e)
+					e.ignored = rec.ignored
+					KeepRecent(id, e, now)
+				end
+			end
 			seen.candidates = candidates
 			seen.candidateNames = byName
 			seen.candidateAmbiguous = ambiguous or nil
@@ -1759,11 +1858,20 @@ do
 					seen.nobodyCancelled = true
 					seen.thankedNobody = nil
 				end
+				-- Unless they were only remembered and no token holds them now: no thank
+				-- can name them, so the thank to nobody still goes.
+				if seen.nobodyCancelled and hit.remembered and not ns.UnitFor(caster.name, caster.unit) then
+					seen.nobodyCancelled, seen.thankedNobody = nil, true
+				end
 				seen.noThank = seen.thankedNobody
 				local stat = ns.castWatch
 				stat.named = stat.named + 1
 				stat.late = stat.late + 1
-				if seen.fromCandidate then
+				if seen.fromCandidate and hit.remembered then
+					stat.possible = stat.possible + 1
+					ns.Trail("favour", ("the only player able to cast the rank seen in the last %ds (%.0fs before it landed, out of sight since) was %.1fs old at the decision (spell %s)"):format(
+						RECENT_COUNTS, hit.remembered, GetTime() - seen.landedAt, tostring(seen.key)), seen.name)
+				elseif seen.fromCandidate then
 					stat.possible = stat.possible + 1
 					ns.Trail("favour", ("the only player in sight able to cast the rank was %.1fs old at the decision (spell %s)"):format(
 						GetTime() - seen.landedAt, tostring(seen.key)), seen.name)
@@ -2532,5 +2640,8 @@ function addon:NAME_PLATE_UNIT_ADDED(_, unit)
 end
 
 function addon:NAME_PLATE_UNIT_REMOVED(_, unit)
+	-- Who it held, read while the token still means them: a buff of theirs may
+	-- land a moment after they go out of sight (OnlyPossibleCaster).
+	if unit and ns.nameplateUnits[unit] and ns.NoteSeenPlayer then ns.NoteSeenPlayer(unit) end
 	if unit then ns.nameplateUnits[unit] = nil end
 end

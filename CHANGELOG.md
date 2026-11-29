@@ -18,6 +18,7 @@
 ### Fixes
 - My own words: [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.
 - **Combat page:** *How the cards are placed* no longer mentions a key the cards never had; in one spot only the top card takes a click.
+- **Buffs on WoW Forever:** a player you saw a moment before their buff landed is now named and owed, when they were the only one who could have cast it, and thanked while Manners can still see them.
 
 ## 1.15.0
 

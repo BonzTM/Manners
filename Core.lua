@@ -7179,6 +7179,9 @@ end
 -- The prompt's own macro targets and hands back inside a press, and those are
 -- not choices, so a change this close to a press is ignored.
 function addon:PLAYER_TARGET_CHANGED()
+	-- Who you now target, a press's own /target too: their buff may land once the
+	-- target is handed back (Favours.lua, NoteSeenPlayer).
+	if ns.NoteSeenPlayer then ns.NoteSeenPlayer("target") end
 	local at = ns.pressAt
 	if at and GetTime() - at < 0.5 then return end
 	ns.LiftBackoff(ns.UnitFullName("target"))

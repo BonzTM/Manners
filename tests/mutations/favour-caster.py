@@ -554,3 +554,62 @@ mutate("Hints.lua",
        "\t\tor db.profile.verbose ~= true then return false end\n",
        "favour-caster: the chat hint names an already offered group member",
        expect=N + "the unnamed line stays quiet when a group member is already offered", script=S)
+
+# Somebody seen a moment before the landing, whom no token reaches at it (a
+# Discord report from WoW Forever: Favours.lua, NoteSeenPlayer and
+# OnlyPossibleCaster; Core.lua, PLAYER_TARGET_CHANGED).
+mutate("Core.lua",
+       "\tif ns.NoteSeenPlayer then ns.NoteSeenPlayer(\"target\") end\n",
+       "",
+       "favour-caster: your target is not remembered",
+       expect=N + "a paladin seen a few seconds before the landing is named", script=S)
+
+mutate("Core.lua",
+       "\tif ns.NoteSeenPlayer then ns.NoteSeenPlayer(\"target\") end\n"
+       "\tlocal at = ns.pressAt\n\tif at and GetTime() - at < 0.5 then return end\n",
+       "\tlocal at = ns.pressAt\n\tif at and GetTime() - at < 0.5 then return end\n"
+       "\tif ns.NoteSeenPlayer then ns.NoteSeenPlayer(\"target\") end\n",
+       "favour-caster: a press's own target is not remembered",
+       expect=N + "a paladin seen a few seconds before the landing is named", script=S)
+
+mutate("Favours.lua",
+       "\tif unit and ns.nameplateUnits[unit] and ns.NoteSeenPlayer then ns.NoteSeenPlayer(unit) end\n",
+       "",
+       "favour-caster: a nameplate going away is not remembered",
+       expect=N + "two players seen a few seconds before the landing name nobody", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\tif now - e.at <= RECENT_COUNTS and not walked[id]",
+       "\t\t\t\tif false and not walked[id]",
+       "favour-caster: nobody remembered counts at the landing",
+       expect=N + "a paladin seen a few seconds before the landing is named", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\tif now - e.at <= RECENT_COUNTS and not walked[id]",
+       "\t\t\t\tif true and not walked[id]",
+       "favour-caster: somebody remembered counts however long ago",
+       expect=N + "a player seen 30 seconds before the landing does not count", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\t\t\t\tbyName[name] = true\n\t\t\t\t\t\t\tcount = count + 1\n",
+       "\t\t\t\t\t\t\tbyName[name] = true\n\t\t\t\t\t\t\tcount = 1\n",
+       "favour-caster: two remembered players count as one",
+       expect=N + "two players seen a few seconds before the landing name nobody", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\t\t\t\trec.ignored = e.ignored\n\t\t\t\t\t\t\trec.remembered = now - e.at\n",
+       "\t\t\t\t\t\t\trec.remembered = now - e.at\n",
+       "favour-caster: a remembered player on the ignore list is named",
+       expect=N + "a player on your ignore list seen a moment before the landing is not named", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\te.ignored = ns.Ignored(unit, guid) or nil\n",
+       "",
+       "favour-caster: the ignore list is not asked of somebody remembered",
+       expect=N + "a player on your ignore list seen a moment before the landing is not named", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\tif seen.nobodyCancelled and hit.remembered and not ns.UnitFor(caster.name, caster.unit) then\n",
+       "\t\t\t\tif false then\n",
+       "favour-caster: a caster only remembered lets the thank to nobody go",
+       expect=N + "a thank to nobody still goes for a caster only remembered", script=S)

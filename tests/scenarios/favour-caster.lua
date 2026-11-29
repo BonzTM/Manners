@@ -510,6 +510,113 @@ do
 	end)
 end
 
+-- --------------------------------------------- seen a moment before the landing
+-- A Discord report from WoW Forever: the paladin was on the prompt, the press
+-- targeted them and handed the target back, and their Blessing of Might landed
+-- four seconds later with the friendly nameplates off: no token reached them,
+-- and nobody was named. Somebody your target held a moment ago still counts
+-- (Favours.lua, NoteSeenPlayer and OnlyPossibleCaster), by the same rules.
+local MIGHT = 19740
+-- `who` targeted, then the target handed back, as a press does it: the first
+-- change comes inside the press, which Core.lua's handler otherwise ignores.
+local function targetedThenGone(ns, names, who)
+	ns.pressAt = GetTime()
+	names.target = who
+	ns.addon:PLAYER_TARGET_CHANGED()
+	names.target = nil
+	ns.addon:PLAYER_TARGET_CHANGED()
+	ns.pressAt = nil
+end
+
+do
+	local scenario = "favour-caster: a paladin seen a few seconds before the landing is named"
+	local names = {}
+	with(scenario, { names = names, unitClass = "PALADIN" }, function(ns)
+		if not ns.BUFF_BY_ID[MIGHT] then fail(scenario, "SKIPPED -- no Blessing of Might here") return end
+		targetedThenGone(ns, names, { "Pala", "Din" })
+		Mock.advance(5)
+		land(ns, nil, MIGHT)
+		Mock.runTimers(2)
+		if not owedBy(ns, "Pala Din") then
+			fail(scenario, "the paladin seen a moment ago was not named (" .. tostring(ns.lastFavour and ns.lastFavour.why) .. "): " .. said())
+		end
+		if trailHas(ns, "seen in the last 15s") == 0 then fail(scenario, "the trail does not say they were seen a moment ago") end
+	end)
+end
+
+do
+	local scenario = "favour-caster: two players seen a few seconds before the landing name nobody"
+	local names = {}
+	with(scenario, { names = names, unitClass = "PALADIN" }, function(ns)
+		if not ns.BUFF_BY_ID[MIGHT] then fail(scenario, "SKIPPED -- no Blessing of Might here") return end
+		targetedThenGone(ns, names, { "Pala", "Din" })
+		Mock.advance(1)
+		-- The second walks out of sight: their nameplate goes.
+		names.nameplate2 = { "Paul", "Lad" }
+		ns.addon:NAME_PLATE_UNIT_ADDED(nil, "nameplate2")
+		ns.addon:NAME_PLATE_UNIT_REMOVED(nil, "nameplate2")
+		names.nameplate2 = nil
+		Mock.advance(4)
+		land(ns, nil, MIGHT)
+		Mock.runTimers(2)
+		if next(ns.owed) then fail(scenario, "one of two players seen a moment ago was named: " .. tostring(next(ns.owed))) end
+		if not (ns.lastFavour and ns.lastFavour.why == "severalPossible") then
+			fail(scenario, "the two were filed as " .. tostring(ns.lastFavour and ns.lastFavour.why))
+		end
+	end)
+end
+
+do
+	local scenario = "favour-caster: a player seen 30 seconds before the landing does not count"
+	local names = {}
+	with(scenario, { names = names, unitClass = "PALADIN" }, function(ns)
+		if not ns.BUFF_BY_ID[MIGHT] then fail(scenario, "SKIPPED -- no Blessing of Might here") return end
+		targetedThenGone(ns, names, { "Pala", "Din" })
+		Mock.advance(30)
+		land(ns, nil, MIGHT)
+		Mock.runTimers(2)
+		if next(ns.owed) then fail(scenario, "a player seen half a minute ago was named: " .. tostring(next(ns.owed))) end
+	end)
+end
+
+do
+	local scenario = "favour-caster: a player on your ignore list seen a moment before the landing is not named"
+	local names = {}
+	with(scenario, { names = names, unitClass = "PALADIN", ignored = { target = true } }, function(ns)
+		if not ns.BUFF_BY_ID[MIGHT] then fail(scenario, "SKIPPED -- no Blessing of Might here") return end
+		targetedThenGone(ns, names, { "Pala", "Din" })
+		Mock.advance(5)
+		land(ns, nil, MIGHT)
+		Mock.runTimers(2)
+		if next(ns.owed) then fail(scenario, "an ignored player seen a moment ago was owed: " .. tostring(next(ns.owed))) end
+		if not (ns.lastFavour and ns.lastFavour.fate == "ignored") then
+			fail(scenario, "the ignored player was filed as " .. tostring(ns.lastFavour and ns.lastFavour.fate))
+		end
+	end)
+end
+
+do
+	-- Thank them even when I can't see who it was, with the pause: the thank to
+	-- nobody waits, and the cast watch names the paladin from memory meanwhile.
+	-- No token holds them to thank by name, so the thank to nobody still goes.
+	local scenario = "favour-caster: a thank to nobody still goes for a caster only remembered"
+	local names = {}
+	with(scenario, { names = names, unitClass = "PALADIN", thank = true, unseen = true, fromPlayer = true,
+		delay = true }, function(ns)
+		if not ns.BUFF_BY_ID[MIGHT] then fail(scenario, "SKIPPED -- no Blessing of Might here") return end
+		targetedThenGone(ns, names, { "Pala", "Din" })
+		Mock.advance(5)
+		local realRandom = math.random
+		math.random = function() return 0 end
+		land(ns, nil, MIGHT)
+		math.random = realRandom
+		for _ = 1, 100 do Mock.runTimers(0.05) end
+		if not owedBy(ns, "Pala Din") then fail(scenario, "SKIPPED -- the paladin was not named: " .. said()) return end
+		if #emotes ~= 1 then fail(scenario, ("%d thanks went, not one: %s"):format(#emotes, said())) return end
+		if emotes[1][2] ~= nil then fail(scenario, "the thank went at " .. tostring(emotes[1][2])) end
+	end)
+end
+
 do
 	local scenario = "favour-caster: a second caster just after the landing still names nobody"
 	local names = { nameplate1 = { "Anna", "Aim" }, nameplate2 = { "Bea", "Bold" } }
