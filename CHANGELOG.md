@@ -8,6 +8,8 @@
 - **Combat cards in one spot:** with two or more actions on, *All in one spot*
   now lays the cards in a row, so the lit one always takes your click (a card
   under another one could never be clicked in a fight).
+- **Companion moments By itself:** no more "Interface action blocked" error;
+  the gesture now goes out with your next key press or click.
 
 ## 1.15.3
 

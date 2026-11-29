@@ -209,34 +209,144 @@ do
 	end)
 end
 
+-- How a moment comes, By itself. Sending chat is a restricted call: outside a
+-- hardware event the client blocks it (ADDON_ACTION_BLOCKED), so a scan or a
+-- timer never sends. The moment is parked and the next key press or click in
+-- the world sends it. The rig records what went out and the frames made, and
+-- can make the send raise the block.
+local function rig(ns, blocking)
+	H.findOption(ns.optionsTable, "beastCompanion").set(nil, true)
+	local mode = H.findOption(ns.optionsTable, "beastCompanionMode")
+	if not mode then return nil end
+	mode.set(nil, "auto")
+	local r = { sent = {}, made = {}, chat = rawget(_G, "C_ChatInfo"), create = CreateFrame }
+	rawset(_G, "C_ChatInfo", setmetatable({ SendChatMessage = function(text, channel)
+		if blocking then
+			Mock.frameEvent("ADDON_ACTION_BLOCKED", "Manners", "UNKNOWN()")
+			error("blocked", 0)
+		end
+		r.sent[#r.sent + 1] = { text, channel }
+	end }, { __index = r.chat }))
+	CreateFrame = function(...)
+		local f = r.create(...)
+		r.made[#r.made + 1] = f
+		return f
+	end
+	function r.keys()
+		for _, f in ipairs(r.made) do
+			if f.scripts and f.scripts.OnKeyDown then return f end
+		end
+		return nil
+	end
+	function r.done()
+		rawset(_G, "C_ChatInfo", r.chat)
+		CreateFrame = r.create
+	end
+	return r
+end
+
 do
-	-- How a moment comes, By itself: the gesture and its answer go out in /emote
-	-- as the moment comes, with nothing on the prompt; once, then the gap.
-	local scenario = "companion: by itself, a moment is an /emote with no press"
+	local scenario = "companion: by itself, the scan sends nothing and a key press sends the emote"
 	with(scenario, function(ns)
-		H.findOption(ns.optionsTable, "beastCompanion").set(nil, true)
 		local mode = H.findOption(ns.optionsTable, "beastCompanionMode")
 		if not mode then fail(scenario, "no How a moment comes on My companion") return end
 		if mode.get() ~= "prompt" then fail(scenario, "a moment does not wait on the prompt out of the box") end
-		mode.set(nil, "auto")
-		local chat, sent = rawget(_G, "C_ChatInfo"), {}
-		rawset(_G, "C_ChatInfo", setmetatable({ SendChatMessage = function(text, channel)
-			sent[#sent + 1] = { text, channel }
-		end }, { __index = chat }))
+		local r = rig(ns)
 		fight(50)
 		local entry = companionEntry(ns)
-		rawset(_G, "C_ChatInfo", chat)
+		Mock.advance(1)
+		companionEntry(ns)
 		if entry then fail(scenario, "the moment waits on the prompt though it comes by itself") end
-		if #sent ~= 1 then fail(scenario, ("%d lines went out, not one"):format(#sent)) return end
-		if sent[1][2] ~= "EMOTE" or sent[1][1] ~= "gives Panda Cub a proud nod. Panda Cub nuzzles closer." then
-			fail(scenario, ("it said |%s| in %s"):format(tostring(sent[1][1]), tostring(sent[1][2])))
+		if #r.sent ~= 0 then fail(scenario, "the scan sent the emote by itself") end
+		local keys = r.keys()
+		if not keys then r.done() fail(scenario, "no key frame waits for the next key press") return end
+		if not (keys:IsShown() and keys._keyboard and keys._propagate) then
+			fail(scenario, "the key frame is not shown, listening and passing keys on to the game")
 		end
-		rawset(_G, "C_ChatInfo", setmetatable({ SendChatMessage = function(text, channel)
-			sent[#sent + 1] = { text, channel }
-		end }, { __index = chat }))
+		if not table.concat(ns.BeastLines(), "\n"):find("waits for your next key press", 1, true) then
+			fail(scenario, "/manners debug does not show the parked moment")
+		end
+		Mock.fire(keys, "OnKeyDown", "A")
+		if #r.sent ~= 1 then r.done() fail(scenario, ("%d lines went out on the key press, not one"):format(#r.sent)) return end
+		if r.sent[1][2] ~= "EMOTE" or r.sent[1][1] ~= "gives Panda Cub a proud nod. Panda Cub nuzzles closer." then
+			fail(scenario, ("it said |%s| in %s"):format(tostring(r.sent[1][1]), tostring(r.sent[1][2])))
+		end
+		if keys:IsShown() then fail(scenario, "the key frame stays up after the send") end
+		Mock.fire(keys, "OnKeyDown", "B")
 		fight(50)
 		companionEntry(ns)
-		rawset(_G, "C_ChatInfo", chat)
-		if #sent ~= 1 then fail(scenario, "a second moment came by itself inside the gap") end
+		if r.keys():IsShown() then fail(scenario, "a second moment was parked inside the gap") end
+		Mock.fire(keys, "OnKeyDown", "C")
+		r.done()
+		if #r.sent ~= 1 then fail(scenario, "a second moment came by itself inside the gap") end
+	end)
+end
+
+do
+	local scenario = "companion: by itself, a click in the world sends the emote"
+	with(scenario, function(ns)
+		local r = rig(ns)
+		if not r then fail(scenario, "no How a moment comes on My companion") return end
+		fight(50)
+		companionEntry(ns)
+		if #r.sent ~= 0 then r.done() fail(scenario, "the scan sent the emote by itself") return end
+		Mock.fire(WorldFrame, "OnMouseDown", "LeftButton")
+		r.done()
+		if #r.sent ~= 1 or r.sent[1][2] ~= "EMOTE" then fail(scenario, ("%d lines went out on the click"):format(#r.sent)) end
+		if r.keys():IsShown() then fail(scenario, "the key frame stays up after the click") end
+	end)
+end
+
+do
+	local scenario = "companion: by itself, nothing is sent or touched in a fight"
+	with(scenario, function(ns)
+		local r = rig(ns)
+		if not r then fail(scenario, "no How a moment comes on My companion") return end
+		fight(50)
+		companionEntry(ns)
+		local keys = r.keys()
+		if not keys then r.done() fail(scenario, "no key frame was made") return end
+		keys._propagate = "marker"
+		Mock.inCombat = true
+		Mock.frameEvent("PLAYER_REGEN_DISABLED")
+		if keys:IsShown() then fail(scenario, "the key frame is still up when the fight starts") end
+		Mock.fire(keys, "OnKeyDown", "A")
+		Mock.fire(WorldFrame, "OnMouseDown", "LeftButton")
+		companionEntry(ns)
+		if keys:IsShown() then fail(scenario, "the scan raised the key frame in a fight") end
+		if #r.sent ~= 0 then fail(scenario, "an emote went out in a fight") end
+		if keys._propagate ~= "marker" then fail(scenario, "keyboard propagation was touched in a fight") end
+		Mock.inCombat = false
+		Mock.frameEvent("PLAYER_REGEN_ENABLED")
+		Mock.advance(4)
+		companionEntry(ns)
+		if not keys:IsShown() then fail(scenario, "the parked moment did not come back after the fight") end
+		Mock.fire(keys, "OnKeyDown", "A")
+		r.done()
+		if #r.sent ~= 1 then fail(scenario, "the moment parked before the fight did not go after it") end
+	end)
+end
+
+do
+	local scenario = "companion: by itself, a blocked send turns the session to the prompt"
+	with(scenario, function(ns)
+		local r = rig(ns, true)
+		if not r then fail(scenario, "no How a moment comes on My companion") return end
+		fight(50)
+		companionEntry(ns)
+		local keys = r.keys()
+		if not keys then r.done() fail(scenario, "no key frame was made") return end
+		Mock.fire(keys, "OnKeyDown", "A")
+		local entry = companionEntry(ns)
+		r.done()
+		if not (entry and entry.bond == "praise") then fail(scenario, "the moment did not go on the prompt after the block") return end
+		if keys:IsShown() then fail(scenario, "the key frame stays up after the block") end
+		if not table.concat(ns.BeastLines(), "\n"):find("the game blocked the /emote", 1, true) then
+			fail(scenario, "/manners debug does not say why moments are on the prompt")
+		end
+		local sent = #r.sent
+		fight(50)
+		Mock.fire(keys, "OnKeyDown", "B")
+		if #r.sent ~= sent then fail(scenario, "a send was tried again after the block") end
 	end)
 end
