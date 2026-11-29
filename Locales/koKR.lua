@@ -4137,6 +4137,8 @@ L["Nothing is recorded while the prompt has nothing to cast on this character."]
 L["Clear"] = "비우기"
 L["Click again to clear"] = "한 번 더 클릭하여 비우기"
 L["Empties the list, and today's count with it. Favours you still owe stay, and the all-time totals are kept."] = "목록과 오늘의 집계를 비웁니다. 아직 보답하지 않은 호의는 남고, 누적 합계도 유지됩니다."
+L["Back to the top of the list"] = "목록 맨 위로"
+L["Down to the bottom of the list"] = "목록 맨 아래로"
 L["Still owed"] = "보답 대기"
 L["Returned"] = "보답함"
 L["Let go"] = "잊음"

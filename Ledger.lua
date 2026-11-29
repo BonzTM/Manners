@@ -86,6 +86,11 @@ local TEXT = {
 	CLEAR_ARMED = L["Click again to clear"],
 	CLEAR_TIP = L["Empties the list, and today's count with it. Favours you still owe stay, and the all-time totals are kept."],
 
+	-- The two buttons by the scroll bar. Their faces are arrows, not words, so
+	-- only the tooltips are text.
+	TOP_TIP = L["Back to the top of the list"],
+	BOTTOM_TIP = L["Down to the bottom of the list"],
+
 	-- A row's second line reads "badge  detail": a coloured status word, two
 	-- spaces, then one of the details below, which finishes the badge's phrase
 	-- without repeating it. The badge is its own key because it takes its own
@@ -1166,7 +1171,17 @@ local DANGER = { 1.00, 0.45, 0.35 }
 -- How far a let-go row is dimmed.
 local LETGO_ALPHA = 0.75
 
+-- The scroll bar: its height (the rows' own), the thumb's least height, and
+-- how wide the thumb is at rest and under the mouse.
+local BAR_HEIGHT = ROWS * ROW_HEIGHT - 2
+local THUMB_MIN = 18
+local THUMB_WIDTH, THUMB_WIDTH_HOT = 3, 5
+
 local window, rows, offset, filter, lastTop, tickAt, clearArmedUntil
+-- The list the window last drew from: scrolling repaints from it instead of
+-- reading and counting the whole ledger again for every notch or frame of a
+-- drag. A full Render (a new entry, the clock, a tab) takes it afresh.
+local listCache
 
 local function Font()
 	local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
@@ -1582,21 +1597,31 @@ local function EmptyText(key)
 	return key == "favours" and TEXT.EMPTY_FAVOURS or TEXT.EMPTY_ALL
 end
 
-function Render()
+-- `light` is a scroll: the rows, the thumb and the count are painted again from
+-- the list last read, and nothing else is, so a drag across ten thousand
+-- entries costs the seven rows and not a pass over all of them each frame.
+function Render(light)
 	if not (window and window:IsShown()) then return end
 	local now = Wall()
 	if not now then return end
-	local list = Ledger.Entries(filter)
-	local sum = Ledger.Summary()
+	light = light and listCache ~= nil and not ModuleTab(filter)
+	local list = light and listCache or Ledger.Entries(filter)
+	listCache = list
 
-	window.headline:SetText(Ledger.Headline(sum))
-	window.subline:SetText(Subline(sum))
-	for _, stat in ipairs(window.stats) do
-		stat.value:SetText(tostring(sum.totals[stat.key] or 0))
+	if not light then
+		local sum = Ledger.Summary()
+		window.headline:SetText(Ledger.Headline(sum))
+		window.subline:SetText(Subline(sum))
+		for _, stat in ipairs(window.stats) do
+			stat.value:SetText(tostring(sum.totals[stat.key] or 0))
+		end
 	end
 
 	local module = ModuleTab(filter)
 	if module then
+		window.bar:Hide()
+		window.top:Hide()
+		window.bottom:Hide()
 		for i = 1, ROWS do rows[i]:Hide() end
 		window.empty:Hide()
 		window.emptyIcon:Hide()
@@ -1633,25 +1658,31 @@ function Render()
 	-- -- why nothing can.
 	window.empty:SetShown(#list == 0)
 	window.emptyIcon:SetShown(#list == 0)
-	local text = EmptyText(filter)
-	window.empty:SetText(text)
-	local ordinary = text == TEXT.EMPTY_ALL or text == TEXT.EMPTY_FAVOURS or text == TEXT.EMPTY_GIVEN
-	local c = ordinary and INK_SOFT or COLOUR.owed
-	window.empty:SetTextColor(c[1], c[2], c[3])
+	if not light then
+		local text = EmptyText(filter)
+		window.empty:SetText(text)
+		local ordinary = text == TEXT.EMPTY_ALL or text == TEXT.EMPTY_FAVOURS or text == TEXT.EMPTY_GIVEN
+		local c = ordinary and INK_SOFT or COLOUR.owed
+		window.empty:SetTextColor(c[1], c[2], c[3])
+	end
 
 	-- Clear only while there is something for it to take, and put back to its
 	-- first press when it goes, so it never comes back already armed.
-	local clearable = Ledger.Clearable()
-	if not clearable and clearArmedUntil then DisarmClear() end
-	window.clear:SetShown(clearable)
+	if not light then
+		local clearable = Ledger.Clearable()
+		if not clearable and clearArmedUntil then DisarmClear() end
+		window.clear:SetShown(clearable)
+	end
 
 	local scrolls = #list > ROWS
 	window.track:SetShown(scrolls)
 	window.thumb:SetShown(scrolls)
+	window.bar:SetShown(scrolls)
+	window.top:SetShown(scrolls)
+	window.bottom:SetShown(scrolls)
 	if scrolls then
-		local trackHeight = ROWS * ROW_HEIGHT - 2
-		local thumbHeight = math.max(18, trackHeight * ROWS / #list)
-		local y = (trackHeight - thumbHeight) * offset / maxOffset
+		local thumbHeight = math.max(THUMB_MIN, BAR_HEIGHT * ROWS / #list)
+		local y = (BAR_HEIGHT - thumbHeight) * offset / maxOffset
 		window.thumb:SetHeight(thumbHeight)
 		window.thumb:ClearAllPoints()
 		window.thumb:SetPoint("TOPRIGHT", window, "TOPRIGHT", -PAD + 2, LIST_TOP - y)
@@ -1669,7 +1700,121 @@ end
 -- Rows, not pixels: one notch of the wheel moves the list by one entry.
 function Ledger.Scroll(delta)
 	offset = (offset or 0) + (delta or 0)
-	Render()
+	Render(true)
+end
+
+-- To a row: the first one shown. Render keeps it within the list, so 0 is the
+-- top and a number past the end is the bottom.
+function Ledger.ScrollTo(row)
+	offset = tonumber(row) or 0
+	Render(true)
+end
+
+---------------------------------------------------------------------------
+-- the scroll bar: the thumb is taken with the mouse, a click on the track
+-- jumps there, and the two buttons go to either end
+---------------------------------------------------------------------------
+
+-- How many rows lie beyond the window's seven, i.e. how far the offset goes.
+local function BarRange()
+	return listCache and math.max(0, #listCache - ROWS) or 0
+end
+
+-- The thumb's own colour and width: the accent, a touch stronger and wider
+-- under the mouse or while held.
+local function ThumbLook()
+	if not (window and window.thumb) then return end
+	local c, hot = Accent(), window.barHot or window.barGrab
+	window.thumb:SetVertexColor(c[1], c[2], c[3], hot and 1 or 0.8)
+	window.thumb:SetWidth(hot and THUMB_WIDTH_HOT or THUMB_WIDTH)
+end
+
+local function CursorY(bar)
+	local _, cy = GetCursorPosition()
+	return (tonumber(cy) or 0) / (bar:GetEffectiveScale() or 1)
+end
+
+local function BarLetGo(bar)
+	window.barGrab = nil
+	bar:SetScript("OnUpdate", nil)
+	ThumbLook()
+end
+
+-- While the button is held: the list follows the cursor by the same share of
+-- its length as the thumb moves of its travel.
+local function BarDragged(bar)
+	local grab = window.barGrab
+	if not grab then return BarLetGo(bar) end
+	if type(IsMouseButtonDown) == "function" and not IsMouseButtonDown("LeftButton") then
+		return BarLetGo(bar)
+	end
+	-- Screen y grows upward: the mouse moving down makes this positive.
+	local moved = grab.cy - CursorY(bar)
+	Ledger.ScrollTo(math.floor(grab.from + moved * grab.range / grab.travel + 0.5))
+end
+
+local function BarPressed(bar, button)
+	if button ~= "LeftButton" then return end
+	local range = BarRange()
+	local thumbHeight = window.thumb:GetHeight()
+	local travel = BAR_HEIGHT - thumbHeight
+	if range <= 0 or travel <= 0 then return end
+	local cy = CursorY(bar)
+	local top = bar:GetTop()
+	local from = offset or 0
+	-- On the track and off the thumb: the thumb's middle jumps to the cursor,
+	-- and goes on following it if the button stays down.
+	local thumbTop = top - travel * from / range
+	if cy > thumbTop or cy < thumbTop - thumbHeight then
+		from = math.floor(range * ((top - cy) - thumbHeight / 2) / travel + 0.5)
+		Ledger.ScrollTo(from)
+		from = offset
+	end
+	window.barGrab = { cy = cy, from = from, travel = travel, range = range }
+	bar:SetScript("OnUpdate", function(self) ns.Guard("ledger bar", BarDragged, self) end)
+	ThumbLook()
+end
+
+local function BarEnter()
+	window.barHot = true
+	ThumbLook()
+end
+
+local function BarLeave()
+	window.barHot = nil
+	ThumbLook()
+end
+
+local function TopClicked() Ledger.ScrollTo(0) end
+local function BottomClicked() Ledger.ScrollTo(BarRange()) end
+
+-- The bar over the track (a good deal wider than its three pixels, so it can
+-- be hit) takes the mouse, which keeps a press there from starting the window's
+-- own drag; the buttons are the pair beside Clear.
+local function BuildBar()
+	local bar = CreateFrame("Frame", nil, window)
+	bar:SetSize(10, BAR_HEIGHT)
+	bar:SetPoint("TOPRIGHT", window, "TOPRIGHT", -PAD + 5, LIST_TOP)
+	bar:EnableMouse(true)
+	bar:EnableMouseWheel(true)
+	bar:SetScript("OnMouseWheel", function(_, delta) Ledger.Scroll(-(delta or 0)) end)
+	bar:SetScript("OnMouseDown", function(self, button) ns.Guard("ledger bar", BarPressed, self, button) end)
+	bar:SetScript("OnMouseUp", function(self) ns.Guard("ledger bar", BarLetGo, self) end)
+	bar:SetScript("OnEnter", BarEnter)
+	bar:SetScript("OnLeave", BarLeave)
+	bar:SetScript("OnHide", function(self) ns.Guard("ledger bar", BarLetGo, self) end)
+	window.bar = bar
+
+	local top = FlatButton(window, "^", 20, 20)
+	top:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -PAD - 24, 8)
+	top.tip = TEXT.TOP_TIP
+	top:SetScript("OnClick", TopClicked)
+	window.top = top
+	local bottom = FlatButton(window, "v", 20, 20)
+	bottom:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -PAD, 8)
+	bottom.tip = TEXT.BOTTOM_TIP
+	bottom:SetScript("OnClick", BottomClicked)
+	window.bottom = bottom
 end
 
 -- The pieces of the window, each built by a file-level function of its own:
@@ -1843,7 +1988,8 @@ local function BuildFooter()
 
 	local clear = FlatButton(window, TEXT.CLEAR, 100, 20)
 	clear:SetWidth(FitWidth(clear.label, { TEXT.CLEAR, TEXT.CLEAR_ARMED }, 90, 180))
-	clear:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -PAD, 8)
+	-- Left of the two scroll buttons, which take the corner.
+	clear:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -PAD - 52, 8)
 	clear.tip = TEXT.CLEAR_TIP
 	clear:SetScript("OnClick", ClearClicked)
 	window.clear = clear
@@ -1915,9 +2061,10 @@ local function Build()
 	window.track:SetHeight(ROWS * ROW_HEIGHT - 2)
 	window.track:SetVertexColor(1, 1, 1, 0.06)
 	window.thumb = Solid(window, "ARTWORK")
-	window.thumb:SetWidth(3)
+	window.thumb:SetWidth(THUMB_WIDTH)
 
 	BuildFooter()
+	BuildBar()
 
 	window:SetScript("OnDragStart", function(self) self:StartMoving() end)
 	window:SetScript("OnDragStop", function(self)
@@ -1931,6 +2078,9 @@ local function Build()
 	window:SetScript("OnHide", function()
 		DisarmClear()
 		GameTooltip:Hide()
+		listCache = nil
+		window.barHot, window.barGrab = nil, nil
+		window.bar:SetScript("OnUpdate", nil)
 	end)
 	-- Only while it is open: a shown frame is the only kind OnUpdate runs on.
 	window:SetScript("OnUpdate", function(_, elapsed)
@@ -1960,7 +2110,7 @@ function Ledger.Show(tab)
 	if type(tab) == "string" and (FILTERS[tab] or ModuleTab(tab)) then SetFilter(tab) end
 	local c = Accent()
 	window.accent:SetVertexColor(c[1], c[2], c[3], 0.9)
-	window.thumb:SetVertexColor(c[1], c[2], c[3], 0.8)
+	ThumbLook()
 	for _, tab in ipairs(window.tabs) do tab.underline:SetVertexColor(c[1], c[2], c[3], 1) end
 	offset, lastTop, tickAt = 0, nil, 0
 	window:Show()

@@ -4137,6 +4137,8 @@ L["Nothing is recorded while the prompt has nothing to cast on this character."]
 L["Clear"] = "清除"
 L["Click again to clear"] = "再點一次以清除"
 L["Empties the list, and today's count with it. Favours you still owe stay, and the all-time totals are kept."] = "清空清單，今天的計數也會一併清空。你還欠的人情會保留，累計總數也不受影響。"
+L["Back to the top of the list"] = "返回清單頂端"
+L["Down to the bottom of the list"] = "跳到清單底端"
 L["Still owed"] = "待還"
 L["Returned"] = "已還"
 L["Let go"] = "作罷"

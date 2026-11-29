@@ -16,6 +16,10 @@ only, `.claude/docs/release.md`).*
   from a player's error): the moment is parked and goes out on the next key press
   or world click out of a fight (`Modules/Pets/Companion.lua`, `Park`/`SendParked`);
   a block turns the session to the prompt. Needs a real-client check by players.
+- **Unreleased:** the favour ledger's scroll bar takes the mouse (`Ledger.lua`
+  `BuildBar`: drag the thumb, a press on the track jumps there, top and bottom
+  buttons beside Clear; scrolling repaints from `listCache`, not the whole
+  ledger; gameusurper on Discord).
 - **Unreleased:** the fight key and the cure's prompt-key route also take the
   key of an action bar button holding the Manners macro (`ns.PromptKeys`,
   Clicks.lua; bonz on Discord). Slot to command table in its head comment.
