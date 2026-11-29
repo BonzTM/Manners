@@ -97,8 +97,8 @@ mutate(FK,
        expect="fightkey: a spell no longer known gives the key back to the prompt", script=S)
 
 mutate(FK,
-       "\tif settledSig ~= \"off\" and State() ~= settledState then return true end\n",
-       "",
+       "\t\t\tor (settledSig ~= \"off\" and State() ~= settledState)\n",
+       "\n",
        "fightkey: a spell learned or lost is not noticed by a scan",
        expect="fightkey: a spell no longer known gives the key back to the prompt", script=S)
 

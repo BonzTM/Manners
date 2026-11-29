@@ -464,14 +464,18 @@ end
 
 -- Whether a scan has anything to do here: plain field reads only; the list of
 -- spells is asked about only while one is chosen.
+-- The lockdown is asked last, only when something changed: with nothing picked a
+-- scan pays no client call for the fight key (tests/scenarios/perf-budget.lua).
 function FightKey:Wanted()
-	if InCombatLockdown() then return false end
-	if dirty then return true end
-	local db = Profile()
-	if not (db and db.prompt) then return false end
-	if Signature(db) ~= settledSig then return true end
-	if settledSig ~= "off" and State() ~= settledState then return true end
-	return false
+	local changed = dirty
+	if not changed then
+		local db = Profile()
+		if not (db and db.prompt) then return false end
+		changed = Signature(db) ~= settledSig
+			or (settledSig ~= "off" and State() ~= settledState)
+	end
+	if not changed then return false end
+	return not InCombatLockdown()
 end
 
 -- The pull, from PLAYER_REGEN_DISABLED: still out of the lockdown, the last
