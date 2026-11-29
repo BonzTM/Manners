@@ -2198,6 +2198,7 @@ function addon:HandleSlash(rawInput)
 		for _, line in ipairs(ns.BreakFreeLines and ns.BreakFreeLines() or {}) do self:Print("  " .. line) end
 		for _, line in ipairs(ns.MendPetLines and ns.MendPetLines() or {}) do self:Print("  " .. line) end
 		for _, line in ipairs(ns.CureFightLines and ns.CureFightLines() or {}) do self:Print("  " .. line) end
+		for _, line in ipairs(ns.FightKeyLines and ns.FightKeyLines() or {}) do self:Print("  " .. line) end
 		-- Manners: Achievements, when it is on: what this character has earned.
 		local achievements = ns.Achievements
 		if type(achievements) == "table" and type(achievements.Totals) == "function"

@@ -108,6 +108,15 @@ of the Forsaken, Mend Pet, the combat prompt) come with **Manners: Combat**.
 With *In a fight where the prompt holds nothing, its key casts my cure* on (off
 by default), the prompt's own key casts your cure in a fight that starts with
 nobody to buff.
+With *In a fight, my key casts* set to a spell (Nothing by default; in the Combat
+module), the prompt's own key casts that spell for the whole fight instead of
+buffing: a shield on yourself, a heal on your target, anything you can cast,
+chosen from a list of suggestions and then your spells, helpful ones first, with
+*Who it lands on* beside it (you, your target if it is a friend, else you, or
+where the game allows the player under your mouse). The key with Shift or Ctrl
+held has a spell of its own. A click on the prompt still buffs, the choices are
+kept for each class, and the cure button keeps its own key (its option to use
+the prompt's key stands aside while a spell is picked here).
 
 ## Your own buffs
 

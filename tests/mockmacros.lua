@@ -367,6 +367,17 @@ local function perform(frame, button, pressType, entry)
 	if unit and unit ~= "none" and not UnitExists(unit) then entry.type = "no unit" return end
 	local actionType = modified(frame, pressType == "release" and "typerelease" or "type", button)
 	entry.type = actionType
+	if actionType == "spell" then
+		-- A secure spell cast, as CastSpellByName(spell, unit): logged as a
+		-- cast with the unit it went to (`onto`, "target" with none).
+		local spell = modified(frame, "spell", button)
+		if spell then
+			local target = Mock.runTarget and Mock.runTarget.name or nil
+			Mock.castLog[#Mock.castLog + 1] = { spell = spell, target = target, at = Mock.now,
+				depth = Mock.macroDepth, onto = unit or "target", secure = true }
+		end
+		return
+	end
 	if actionType ~= "macro" then return end
 	local index = modified(frame, "macro", button)
 	local text

@@ -1,0 +1,169 @@
+# Mutations for the prompt's own key in a fight (Modules/Combat/FightKey.lua,
+# the calls in Core.lua's pull and release, the cure's yield in CureFight.lua
+# and the controls in Options/Look.lua and Options/Window/Layout.lua). Caught by
+# tests/scenarios/fightkey.lua; each undoes one rule.
+
+S = "runscenarios.py"
+FK = "Modules/Combat/FightKey.lua"
+
+mutate(FK,
+       "function FightKey:Take()\n\tif InCombatLockdown() then return end\n",
+       "function FightKey:Take()\n",
+       "fightkey: Take touches the bindings under the lockdown",
+       expect="fightkey: no binding is touched under the lockdown", script=S)
+
+mutate(FK,
+       "\tif owner then _G.ClearOverrideBindings(owner) end\n\ttaken = nil\nend\n",
+       "\ttaken = nil\nend\n",
+       "fightkey: the end of the fight leaves the key where it was lent",
+       expect="fightkey: out of a fight the key buffs again", script=S)
+
+mutate("Core.lua",
+       "\tif ns.FightKey then ns.Guard(\"fight key\", ns.FightKey.Take, ns.FightKey) end\n",
+       "",
+       "fightkey: the pull never takes the key",
+       expect="fightkey: a priest's key casts Power Word: Shield on herself in a fight", script=S)
+
+mutate("Core.lua",
+       "\tif ns.FightKey then ns.Guard(\"fight key release\", ns.FightKey.Release, ns.FightKey) end\n",
+       "",
+       "fightkey: the core never gives the key back",
+       expect="fightkey: out of a fight the key buffs again", script=S)
+
+mutate(FK,
+       "\tif entry.kind == \"self\" or (entry.kind == \"help\" and who == \"me\") then\n",
+       "\tif entry.kind == \"self\" then\n",
+       "fightkey: Me lands on the target's cast",
+       expect="fightkey: who it lands on is the unit, the target's cast or the mouse's", script=S)
+
+mutate(FK,
+       "\t\tif who == \"mouse\" then\n\t\t\tmacro = \"/cast [@mouseover",
+       "\t\tif false then\n\t\t\tmacro = \"/cast [@mouseover",
+       "fightkey: the macro ignores the mouse choice",
+       expect="fightkey: who it lands on is the unit, the target's cast or the mouse's", script=S)
+
+mutate(FK,
+       "\telse\n\t\tmacro = \"/cast \" .. entry.name\n\tend\n",
+       "\telse\n\t\tmacro = \"/cast [help,nodead][@player] \" .. entry.name\n\tend\n",
+       "fightkey: Forever gets a conditional it cannot resolve",
+       expect="fightkey: who it lands on is the unit, the target's cast or the mouse's", script=S)
+
+mutate(FK,
+       "\tif who == \"mouse\" and not caps.conditionalTargeting then who = \"target\" end\n",
+       "",
+       "fightkey: the mouse choice is kept where the client cannot resolve it",
+       expect="fightkey: who it lands on is the unit, the target's cast or the mouse's", script=S)
+
+mutate(FK,
+       "\t\t\tif ns.SpellKnown(row.id) then\n",
+       "\t\t\tif true then\n",
+       "fightkey: the list offers suggestions not known",
+       expect="fightkey: a spell no longer known gives the key back to the prompt", script=S)
+
+mutate(FK,
+       "\t\tif C_Spell and safecall(C_Spell.IsSpellPassive, id) == true then return end\n",
+       "",
+       "fightkey: the list offers passive spells",
+       expect="fightkey: the list is the suggestions, then the spellbook's helpful spells, then the rest", script=S)
+
+mutate(FK,
+       "(not info.offSpecID or info.offSpecID == 0)",
+       "true",
+       "fightkey: the list offers another spec's spells and the guild's",
+       expect="fightkey: the list is the suggestions, then the spellbook's helpful spells, then the rest", script=S)
+
+mutate(FK,
+       "\tfor _, group in ipairs({ helpful, rest }) do\n",
+       "\tfor _, group in ipairs({ rest, helpful }) do\n",
+       "fightkey: the list puts the helpful spells last",
+       expect="fightkey: the list is the suggestions, then the spellbook's helpful spells, then the rest", script=S)
+
+mutate(FK,
+       "\t\tif not (seenName[spell.name] or seenId[spell.id]) then\n",
+       "\t\tif true then\n",
+       "fightkey: a suggestion is listed twice",
+       expect="fightkey: the list is the suggestions, then the spellbook's helpful spells, then the rest", script=S)
+
+mutate(FK,
+       "\tbutton:SetScript(\"PreClick\", PreClick)\n\tbutton:Hide()\n",
+       "\tbutton:SetScript(\"PreClick\", PreClick)\n\tbutton:Hide()\n\tbutton:Show()\n",
+       "fightkey: the button is shown",
+       expect="fightkey: nothing new is shown in a fight", script=S)
+
+mutate(FK,
+       "\treturn db ~= nil and db.enabled == true and FightKey.Chosen(\"plain\", db) ~= nil\n",
+       "\treturn db ~= nil and db.enabled == true and Raw(db, \"plain\") ~= nil\n",
+       "fightkey: a chosen spell is kept after it is forgotten",
+       expect="fightkey: a spell no longer known gives the key back to the prompt", script=S)
+
+mutate(FK,
+       "\tif settledSig ~= \"off\" and State() ~= settledState then return true end\n",
+       "",
+       "fightkey: a spell learned or lost is not noticed by a scan",
+       expect="fightkey: a spell no longer known gives the key back to the prompt", script=S)
+
+mutate(FK,
+       "function FightKey:Refresh()\n\tif InCombatLockdown() then return end\n",
+       "function FightKey:Refresh()\n",
+       "fightkey: a change in a fight is written at once",
+       expect="fightkey: a change in a fight counts from the next one", script=S)
+
+mutate(FK,
+       "local PREFIX = { plain = \"*\", shift = \"shift-\", ctrl = \"ctrl-\" }",
+       "local PREFIX = { plain = \"*\", shift = \"ctrl-\", ctrl = \"shift-\" }",
+       "fightkey: Shift and Ctrl are swapped",
+       expect="fightkey: Shift and Ctrl have a spell of their own, each with its own target", script=S)
+
+mutate(FK,
+       "\t\tif entry and (slot == \"plain\" or not KeyHolds(slot == \"shift\" and \"SHIFT\" or \"CTRL\")) then\n",
+       "\t\tif entry then\n",
+       "fightkey: a key that holds Shift still arms Shift's pick",
+       expect="fightkey: a key that already holds Shift keeps its own pick", script=S)
+
+mutate(FK,
+       "action and (action.unit or \"\") or nil",
+       "action and action.unit or nil",
+       "fightkey: a plain pick's unit reaches a pick that holds none",
+       expect="fightkey: Shift and Ctrl have a spell of their own, each with its own target", script=S)
+
+mutate(FK,
+       "\tlocal class = caps.class\n\tif not (p and class) then return end\n\tif type(p[field])",
+       "\tlocal class = \"PRIEST\"\n\tif not (p and class) then return end\n\tif type(p[field])",
+       "fightkey: the choices are kept for every class at once",
+       expect="fightkey: the choices are kept for each class", script=S)
+
+mutate(FK,
+       "\treturn ns.ModuleActive ~= nil and ns.ModuleActive(\"combat\") == true\n",
+       "\treturn true\n",
+       "fightkey: the key is taken with the Combat module off",
+       expect="fightkey: with the Combat module off nothing is offered or taken", script=S)
+
+mutate("Modules/Combat/CureFight.lua",
+       "\tif ns.FightKey and ns.FightKey.Applies(db) then return end\n",
+       "",
+       "fightkey: the cure's route takes the key a spell has",
+       expect="fightkey: a spell picked here has the prompt's key and the cure keeps its own", script=S)
+
+mutate("Core.lua",
+       "\t\t\t\t\t\tor (allowed and not allowed[value]) then\n",
+       "\t\t\t\t\t\tthen\n",
+       "fightkey: a saved who it lands on that is no choice is kept",
+       expect="fightkey: what a profile holds that is not a pick is let go", script=S)
+
+mutate("Options/Look.lua",
+       "\t\t\t\t\treturn slot ~= \"plain\" and FK().Chosen(\"plain\") == nil\n",
+       "\t\t\t\t\treturn false\n",
+       "fightkey: Shift and Ctrl show before the key's own spell is set",
+       expect="fightkey: the Shift and Ctrl rows wait for the key's own spell", script=S)
+
+mutate("Options/Look.lua",
+       "\t\t\t\t\treturn entry == nil or entry.kind ~= \"help\"\n",
+       "\t\t\t\t\treturn entry == nil\n",
+       "fightkey: Who it lands on shows for a spell that has no choice",
+       expect="fightkey: a spell only for yourself lands on you whoever is picked", script=S)
+
+mutate("Options/Window/Layout.lua",
+       "\t\t\t\t\t\"appearance.fightKeySpell\",\n\t\t\t\t\t{ \"appearance.fightKeyWho\", indent = true },\n",
+       "",
+       "fightkey: the controls are not placed",
+       expect="fightkey: the controls sit under In a fight after the rota", script=S)

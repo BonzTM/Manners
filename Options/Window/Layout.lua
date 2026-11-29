@@ -710,6 +710,13 @@ ns.WindowLayout = {
 				{ key = "fight.prompt", title = L["The prompt in a fight"], items = {
 					"appearance.hideInFight",
 					"appearance.fightRota",
+					-- What the prompt's key casts in a fight (Combat module).
+					"appearance.fightKeySpell",
+					{ "appearance.fightKeyWho", indent = true },
+					{ "appearance.fightKeyShift", indent = true },
+					{ "appearance.fightKeyShiftWho", indent = true },
+					{ "appearance.fightKeyCtrl", indent = true },
+					{ "appearance.fightKeyCtrlWho", indent = true },
 				} },
 				{ key = "fight.buttons", title = L["Buttons for when you need them"], items = {
 					-- A Forsaken's Will of the Forsaken (Prompt/BreakFree.lua).
@@ -1169,6 +1176,7 @@ ns.WindowLayout = {
 		["click.thankNotInGroup"] = L["group party raid quiet thank silent"],
 		["appearance.cureFight"] = L["cure dispel decurse cleanse fight combat button key"],
 		["appearance.cureFightPromptKey"] = L["cure prompt same key fight dispel decurse"],
+		["appearance.fightKeySpell"] = L["fight combat key spell shield heal barrier cast shift ctrl modifier self"],
 		["appearance.cureFightEach"] = L["cure each second button druid poison curse fight"],
 		["appearance.cureFightPlain"] = L["cure plain press modifier fight"],
 		["appearance.cureFightShift"] = L["cure shift press modifier fight"],

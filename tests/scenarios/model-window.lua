@@ -467,7 +467,7 @@ local EXPECTED = {
 		"prompt.hideInFight", "prompt.fightRota",
 		"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
-		"prompt.cureFightPromptKey",
+		"prompt.cureFightPromptKey", "prompt.fightKeyPicks", "prompt.fightKeyWho",
 	},
 	-- Not a page of the window: the old dialog's Advanced tab, which the
 	-- window falls back to (Register.lua). Its reset is the old one's

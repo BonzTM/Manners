@@ -1212,6 +1212,10 @@ function CureFight:ArmPromptKey()
 	if not (settledOn and slots[1].button and slots[1].armedMacro ~= nil) then return end
 	if not (db and CureFight.Applies(db) and PromptKeyOn(db)) then return end
 	if ns.Prompt.state and ns.Prompt.state.testMode then return end
+	-- A spell picked under In a fight, my key casts has the key for the whole
+	-- fight (FightKey.lua, taken just before this): the cure keeps its own
+	-- button and key, and its own Shift and Ctrl.
+	if ns.FightKey and ns.FightKey.Applies(db) then return end
 	if type(_G.SetOverrideBindingClick) ~= "function" or type(GetBindingKey) ~= "function" then return end
 	local fh = ns.Prompt:FightHeader()
 	local hid = fh ~= nil and fh:GetAttribute("manners-hide") == true

@@ -86,7 +86,16 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   `MannersPrompt` onto MannersCureFight, set at the pull (`CureFight:ArmPromptKey`,
   from `PLAYER_REGEN_DISABLED` after the hide and rota verdicts) only when the
   prompt holds nothing, and cleared at the release; never set or cleared under
-  the lockdown. Where the client withholds auras (Forever, retail) the
+  the lockdown. The fight key (`Modules/Combat/FightKey.lua`, *In a fight, my
+  key casts*, `prompt.fightKeyPicks` / `prompt.fightKeyWho`, nothing picked) is
+  the same route for a spell of the player's choosing: at the pull
+  (`FightKey:Take`, `PLAYER_REGEN_DISABLED`, before the cure's `ArmPromptKey`)
+  the prompt's keys get an override binding onto MannersFightKey, a button never
+  shown whose Shift and Ctrl attributes hold the other two picks, whatever the
+  prompt holds; `FightKey:Release` clears it at the release; nothing is set,
+  cleared or written under the lockdown, and while a spell is picked the cure's
+  route stands aside (`FightKey.Applies`) and keeps its own key. "Me" is a
+  secure `unit = "player"` (no `[@player]` on Forever). Where the client withholds auras (Forever, retail) the
   contents of every aura are passed over, but the game's own list of the
   harmful auras you can remove (`C_UnitAuras.GetUnitAuraInstanceIDs(unit,
   "HARMFUL|RAID")`, plain: `AuraUtil.AuraFilters.Raid`) says somebody carries

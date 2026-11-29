@@ -8,6 +8,7 @@ local function Suspend()
 	if ns.BreakFree then api:Guard("combat break free off", ns.BreakFree.Release, ns.BreakFree) end
 	if ns.MendPet then api:Guard("combat mend pet off", ns.MendPet.Release, ns.MendPet) end
 	if ns.CureFight then api:Guard("combat cure off", ns.CureFight.Release, ns.CureFight) end
+	if ns.FightKey then api:Guard("combat fight key off", ns.FightKey.Suspend, ns.FightKey) end
 	if ns.ReactiveWards then api:Guard("combat wards off", ns.ReactiveWards.Release, ns.ReactiveWards) end
 	if ns.Moments then api:Guard("combat actions off", ns.Moments.Release, ns.Moments) end
 	for _, component in ipairs({ ns.BreakFree, ns.MendPet, ns.CureFight, ns.ReactiveWards, ns.Moments }) do
@@ -40,6 +41,7 @@ local function Refresh()
 	if ns.BreakFree and ns.BreakFree:Wanted(db) then api:Guard("combat break free", ns.BreakFree.Refresh, ns.BreakFree) end
 	if ns.MendPet and ns.MendPet:Wanted(db) then api:Guard("combat mend pet", ns.MendPet.Refresh, ns.MendPet) end
 	if ns.CureFight and ns.CureFight:Wanted(db) then api:Guard("combat cure", ns.CureFight.Refresh, ns.CureFight) end
+	if ns.FightKey and ns.FightKey:Wanted() then api:Guard("combat fight key", ns.FightKey.Refresh, ns.FightKey) end
 	if ns.ReactiveWards and ns.ReactiveWards:Wanted(db) then api:Guard("combat wards", ns.ReactiveWards.Refresh, ns.ReactiveWards) end
 	if ns.Moments and ns.Moments.Resume then api:Guard("combat actions resume", ns.Moments.Resume, ns.Moments) end
 	if ns.Moments and ns.Moments:Wanted() then api:Guard("combat actions", ns.Moments.Refresh, ns.Moments) end

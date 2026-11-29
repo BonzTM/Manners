@@ -19,6 +19,13 @@ only, `.claude/docs/release.md`).*
   the Combat page no longer promises a key for the cards (Dr Kief, PW:S); on
   Forever a player seen in the last 15 s counts as the only possible caster
   (`ns.NoteSeenPlayer`, Favours.lua; Buck Nakkidd).
+- **Unreleased:** *In a fight, my key casts* (`Modules/Combat/FightKey.lua`,
+  `prompt.fightKeyPicks` / `prompt.fightKeyWho` per class, Nothing by default;
+  Dr Kief, Discord): the prompt's keys onto a secure button at the pull, a
+  spell of the suggestions or the spellbook, Who it lands on, Shift and Ctrl
+  spells; the cure's prompt-key route stands aside while a spell is picked.
+  A priest's Silence (15487; retail also 226452) joins the generated interrupts
+  (`tools/make_combat_actions.py`, `silences`). Not tried in a real fight.
 - **Answered (all posted):** CurseForge vexis58, snugglerays, luthietin2 (the
   game's party frames), unsolved0785, ambreikas, psardoin x2, xh43k,
   ZachrielCl; Discord Buck Nakkidd (#help) and Dr Kief (#general).

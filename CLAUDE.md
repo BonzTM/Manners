@@ -78,7 +78,10 @@ function, switch and test named. Change both together.
   secret-only needs keep their guarded path. Nothing Manners chooses may keep break-free from showing
   and being pressed when needed; the cure button is the other way round,
   nothing of it on screen for nothing (its optional route of the prompt's key is
-  an override binding set at the pull only when the prompt holds nothing, cleared at the release). Never hide the prompt by any route that
+  an override binding set at the pull only when the prompt holds nothing, cleared at the release;
+  the fight key, *In a fight, my key casts*, off, is the same route for a spell of the
+  player's choosing, alone and with Shift or Ctrl, taken at the pull for the whole fight whatever
+  the prompt holds, never under the lockdown, and the cure's route stands aside while a spell is picked). Never hide the prompt by any route that
   leaves it, a row or the bar macro able to cast: a hidden secure button still
   fires from its binding and `/click`.
 - **Secure frames never anchor to a region.** The client refuses a protected

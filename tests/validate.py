@@ -292,14 +292,13 @@ for _listing in ("curseforge-description.md", "wago-description.md"):
             print("  .github/%s names '%s', which the menu pass renamed" % (_listing, _old))
             fail += 1
     # The fight's options 1.12 removed, named nowhere a player reads (Hide the
-    # prompt in a fight came back after 1.14.0).
-    for _gone in ("In a fight, my key casts", "No flashes in a fight",
-                  "Dim the prompt in combat"):
+    # prompt in a fight came back after 1.14.0, and In a fight, my key casts
+    # after 1.15.1).
+    for _gone in ("No flashes in a fight", "Dim the prompt in combat"):
         if _gone in _text:
             print("  .github/%s names '%s', which 1.12 removed" % (_listing, _gone))
             fail += 1
-for _gone in ("In a fight, my key casts", "No flashes in a fight",
-              "Dim the prompt in combat"):
+for _gone in ("No flashes in a fight", "Dim the prompt in combat"):
     if _gone in readme_src:
         print("  README.md names '%s', which 1.12 removed" % _gone)
         fail += 1

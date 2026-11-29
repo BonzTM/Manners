@@ -876,6 +876,13 @@ local defaults = {
 			-- the prompt holding nothing in (Modules/Combat/CureFight.lua,
 			-- ArmPromptKey). Off.
 			cureFightPromptKey = false,
+			-- What the prompt's own key casts in a fight, and with Shift and Ctrl
+			-- held, the Combat module's fight key (Modules/Combat/FightKey.lua).
+			-- Per class (class -> { plain, shift, ctrl -> a key of its list }), since
+			-- every character shares the profile; nothing is picked. Who each lands
+			-- on: "me", "target" or "mouse", the same way.
+			fightKeyPicks = {},
+			fightKeyWho = {},
 			-- Fire Ward or Frost Ward after a plain school-damage read in a
 			-- fight, on a Combat-module secure button. Off by default.
 			reactiveWards = false,
@@ -6557,6 +6564,24 @@ function ns.ClampSettings()
 			if next(mods) == nil then p.cureFightMods[class] = nil end
 		end
 	end
+	-- The fight key's choices (Modules/Combat/FightKey.lua): per class and
+	-- slot, a string; anything else is let go.
+	for field, allowed in pairs({ fightKeyPicks = false, fightKeyWho = { me = true, target = true, mouse = true } }) do
+		if type(p[field]) ~= "table" then p[field] = {} end
+		for class, slots in pairs(p[field]) do
+			if type(class) ~= "string" or type(slots) ~= "table" then
+				p[field][class] = nil
+			else
+				for slot, value in pairs(slots) do
+					if (slot ~= "plain" and slot ~= "shift" and slot ~= "ctrl") or type(value) ~= "string"
+						or (allowed and not allowed[value]) then
+						slots[slot] = nil
+					end
+				end
+				if next(slots) == nil then p[field][class] = nil end
+			end
+		end
+	end
 	-- Gone in 1.12, when Manners went back to its essentials: In a fight, my
 	-- key casts (and Cast it on), No flashes in a fight (whose field kept the
 	-- old name hideInCombat) and Dim the prompt in combat. Whatever a profile
@@ -6995,6 +7020,8 @@ function addon:TickBody()
 	if mendPet and mendPet:Wanted() then ns.Guard("mend pet", mendPet.Refresh, mendPet) end
 	local cureFight = ns.CureFight
 	if cureFight and cureFight:Wanted() then ns.Guard("cure in a fight", cureFight.Refresh, cureFight) end
+	local fightKey = ns.FightKey
+	if fightKey and fightKey:Wanted() then ns.Guard("fight key", fightKey.Refresh, fightKey) end
 	local wards = ns.ReactiveWards
 	if wards and wards:Wanted() then ns.Guard("reactive wards", wards.Refresh, wards) end
 	local actions = ns.CombatActions
@@ -7263,6 +7290,10 @@ function addon:PLAYER_REGEN_DISABLED()
 	-- And, with the prompt left up, the rota its presses step through in the
 	-- fight (Prompt/Fight.lua): the queue as that repaint built it.
 	if ns.Prompt then ns.Guard("rota for the fight", ns.Prompt.ArmFightRota, ns.Prompt) end
+	-- A spell picked under In a fight, my key casts takes the prompt's keys
+	-- for the fight (Modules/Combat/FightKey.lua), whatever the prompt holds,
+	-- and given back at the end; before the cure's own claim on the key.
+	if ns.FightKey then ns.Guard("fight key", ns.FightKey.Take, ns.FightKey) end
 	-- With both verdicts in: a prompt that holds nothing lends its key to the
 	-- cure button (Modules/Combat/CureFight.lua, off by default).
 	if ns.CureFight then ns.Guard("cure on the prompt's key", ns.CureFight.ArmPromptKey, ns.CureFight) end
@@ -7345,6 +7376,8 @@ function addon:PLAYER_REGEN_ENABLED()
 	if ns.MendPet then ns.Guard("mend pet release", ns.MendPet.Release, ns.MendPet) end
 	-- The cure button taken down and armed for the next fight (Prompt/CureFight.lua).
 	if ns.CureFight then ns.Guard("cure fight release", ns.CureFight.Release, ns.CureFight) end
+	-- The prompt's keys given back (Modules/Combat/FightKey.lua).
+	if ns.FightKey then ns.Guard("fight key release", ns.FightKey.Release, ns.FightKey) end
 	-- The ward buttons taken down and armed for the next fight.
 	if ns.ReactiveWards then ns.Guard("reactive wards release", ns.ReactiveWards.Release, ns.ReactiveWards) end
 	if ns.CombatActions then ns.Guard("combat actions release", ns.CombatActions.Release, ns.CombatActions) end

@@ -1142,6 +1142,95 @@ function Page.BuildLookTab()
 			},
 		},
 	}
+	-- What the prompt's own key casts in a fight, alone and with Shift or Ctrl
+	-- held (Modules/Combat/FightKey.lua, off: Nothing). Each pick has its own
+	-- Who it lands on; the choices are kept per class. The Shift and Ctrl rows
+	-- show once the key's own spell is set.
+	do
+		local function FK() return ns.FightKey end
+		local function Choices() local fk = FK() return fk and fk.Choices() or { { key = "none" } } end
+		local function Refresh() if FK() then ns.Guard("fight key", FK().Refresh, FK()) end end
+		local function Slot(slot, name, desc, order)
+			return {
+				type = "select",
+				name = name,
+				desc = desc,
+				order = order,
+				width = "full",
+				hidden = function()
+					if #Choices() <= 1 or not ns.Setup.CanBind() then return true end
+					return slot ~= "plain" and FK().Chosen("plain") == nil
+				end,
+				disabled = function() return InCombatLockdown() end,
+				values = function()
+					local out = {}
+					for _, entry in ipairs(Choices()) do
+						out[entry.key] = entry.key == "none" and L["Nothing"] or entry.name
+					end
+					return out
+				end,
+				sorting = function()
+					local out = {}
+					for _, entry in ipairs(Choices()) do out[#out + 1] = entry.key end
+					return out
+				end,
+				get = function() return FK() and FK().Value(slot) or "none" end,
+				set = function(_, value)
+					if not FK() then return end
+					FK().Set(slot, value)
+					Refresh()
+				end,
+			}
+		end
+		local function Who(slot, order)
+			return {
+				type = "select",
+				name = L["Who it lands on"],
+				desc = function()
+					local text = L["For a spell that can go on others. A spell for yourself alone always lands on you, and one meant for an enemy is cast at your target."]
+					if not ns.caps.conditionalTargeting then
+						text = text .. " " .. L["Here the game decides where a spell on your target lands: a friendly target gets it, else you. The mouse choice is not offered."]
+					end
+					return text
+				end,
+				order = order,
+				hidden = function()
+					if not FK() or #Choices() <= 1 or not ns.Setup.CanBind() then return true end
+					if slot ~= "plain" and FK().Chosen("plain") == nil then return true end
+					local entry = FK().Chosen(slot)
+					return entry == nil or entry.kind ~= "help"
+				end,
+				disabled = function() return InCombatLockdown() end,
+				values = function()
+					local out = { me = L["Me"], target = L["My target if it is a friend, else me"] }
+					if ns.caps.conditionalTargeting then
+						out.mouse = L["The player under my mouse, else my target, else me"]
+					end
+					return out
+				end,
+				sorting = function()
+					if ns.caps.conditionalTargeting then return { "me", "target", "mouse" } end
+					return { "me", "target" }
+				end,
+				get = function() return FK() and FK().WhoValue(slot) or "me" end,
+				set = function(_, value)
+					if not FK() then return end
+					FK().SetWho(slot, value)
+					Refresh()
+				end,
+			}
+		end
+		local args = tab.args
+		args.fightKeySpell = Slot("plain", L["In a fight, my key casts"],
+			L["The prompt's key buffs out of a fight. Pick a spell here and the same key casts it in a fight instead, for as long as the fight lasts; nothing extra appears on screen. Clicking the prompt still buffs. The list holds a few suggestions, then every spell you can cast, helpful ones first. It needs a key for the prompt, and the Manners macro on an action bar keeps to buffs. The cure button keeps its own key; its option to use the prompt's key stands aside while a spell is picked here. A change made in a fight counts from the next one."], 32.451)
+		args.fightKeyWho = Who("plain", 32.452)
+		args.fightKeyShift = Slot("shift", L["In a fight, Shift and my key casts"],
+			L["The same key with Shift held. Nothing: Shift does what the plain key does. Not used when the prompt's key already has Shift in it."], 32.453)
+		args.fightKeyShiftWho = Who("shift", 32.454)
+		args.fightKeyCtrl = Slot("ctrl", L["In a fight, Ctrl and my key casts"],
+			L["The same key with Ctrl held. Nothing: Ctrl does what the plain key does. Not used when the prompt's key already has Ctrl in it."], 32.455)
+		args.fightKeyCtrlWho = Who("ctrl", 32.456)
+	end
 	-- With the group open for the one button's sake, every other control
 	-- keeps the rule the group had: gone for a character with no prompt.
 	local function NoPrompt() return not HasPrompt() end

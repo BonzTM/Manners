@@ -15,6 +15,7 @@ Layout.lua
 BreakFree.lua
 MendPet.lua
 CureFight.lua
+FightKey.lua
 Wards.lua
 MomentsData.lua
 ImpairData.lua

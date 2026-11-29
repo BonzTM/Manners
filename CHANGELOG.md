@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Highlights
+- **My key casts a spell in a fight** (off; asked for on Discord): *In a fight, my key
+  casts* gives the prompt's key any spell you know, on yourself or your target, and
+  Shift and Ctrl each their own.
+- **Silence** joins the priest's interrupts on every client (off, asked for on Discord).
+
+### Changes
+- **In a fight, my key casts** (Combat module, asked for on Discord): pick a spell
+  (a few suggestions, then every spell you can cast, helpful ones first) and the
+  prompt's own key casts it for the whole fight instead of buffing, on yourself,
+  your target if it is a friend, or where the game allows the player under your
+  mouse. *Shift and my key* and *Ctrl and my key* take a spell of their own.
+  Nothing is picked by default, the choices are kept for each class, and your
+  cure keeps its own button and key: *its key casts my cure* stands aside while a
+  spell is picked here.
+- **Silence** (asked for on Discord): a priest who has learned it can switch it on
+  with the other interrupts on the Combat page (off).
+
 ## 1.15.1
 
 *29 November 2026*

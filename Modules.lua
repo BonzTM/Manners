@@ -142,6 +142,7 @@ local COMBAT_KEYS = {
 	CAST_SCHOOLS = true, CAST_SCHOOLS_BY_CLIENT = true, Setup = true,
 	IMPAIRING = true, IMPAIRING_BY_CLIENT = true,
 	BreakFreeLines = true, MendPetLines = true, CureFightLines = true,
+	FightKey = true, FightKeyLines = true,
 	OptionsPage = true, WindowLayout = true,
 	-- The combat prompt's move: the settings put away while it is moved, and
 	-- opened again on its page after; repainted as the preview starts and ends.
@@ -152,6 +153,7 @@ local COMBAT_KEYS = {
 }
 local COMBAT_WRITES = {
 	BreakFree = true, MendPet = true, CureFight = true, CureNeed = true,
+	FightKey = true, FightKeyLines = true,
 	CombatLayout = true, ReactiveWards = true,
 	CombatActions = true, Moments = true, Sense = true, MomentCard = true,
 	MOMENTS = true, MOMENT_KEYS = true, MOMENT_DEFAULTS = true, MOMENT_SETS = true,
