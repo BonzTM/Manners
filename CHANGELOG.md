@@ -5,6 +5,9 @@
 *29 November 2026*
 
 ### Highlights
+- **Thanks on WoW Forever:** a buff from someone you saw a moment before it
+  landed is no longer left unnamed.
+- **Your cure on the prompt's key** in a fight, if you want it (off).
 - **My own words** read [buff], (buff) or {Buff} as {buff}.
 
 ### Changes
@@ -16,7 +19,7 @@
   button.
 
 ### Fixes
-- My own words: [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.
+- **My own words:** [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.
 - **Combat page:** *How the cards are placed* no longer mentions a key the cards never had; in one spot only the top card takes a click.
 - **Buffs on WoW Forever:** a player you saw a moment before their buff landed is now named and owed, when they were the only one who could have cast it, and thanked while Manners can still see them.
 
