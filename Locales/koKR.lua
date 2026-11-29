@@ -5719,7 +5719,7 @@ L["Choose any Manners look for the combat prompt, or keep it the same as the nor
 L["Combat prompt size"] = "전투 버튼 크기"
 L["A percentage of the normal Manners prompt's size. Bigger is easier to notice and to click in a fight."] = "일반 Manners 버튼 크기에 대한 백분율입니다. 클수록 전투 중에 눈에 잘 띄고 누르기 쉽습니다."
 L["How the cards are placed"] = "카드 배치 방식"
-L["A row gives each action its own place, so a click always casts the card you see. One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action."] = "한 줄로 두면 각 행동이 자기 자리를 가져서, 클릭하면 항상 보이는 카드가 시전됩니다. 한 자리로 두면 모든 카드가 같은 자리에 놓이지만 맨 위 카드만 클릭을 받으므로, 행동이 하나일 때 알맞습니다."
+L["A row gives each action its own place, so a click always casts the card you see. One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight."] = "한 줄로 놓으면 행동마다 자리가 따로 있어, 클릭하면 언제나 보이는 카드가 시전됩니다. 한 자리는 행동 하나용입니다. 둘 이상 켜면 카드가 한 줄로 놓이는데, 다른 카드 아래에 있는 카드는 전투 중 클릭을 받을 수 없기 때문입니다."
 L["Each where I drag it: move the cards, then drag each one to its own place."] = "각각 끌어 놓은 곳: 카드를 옮긴 다음 각 카드를 원하는 자리로 끌어 놓으세요."
 L["In a row"] = "한 줄로"
 L["All in one spot"] = "모두 한 자리에"

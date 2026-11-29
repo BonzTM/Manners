@@ -357,7 +357,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 	}
 	args.combatActionLayout = {
 		type = "select", name = L["How the cards are placed"], order = 32.50362,
-		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action."]
+		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight."]
 			.. "\n\n" .. L["Each where I drag it: move the cards, then drag each one to its own place."],
 		values = { row = L["In a row"], stack = L["All in one spot"], free = L["Each where I drag it"] },
 		sorting = { "row", "stack", "free" },

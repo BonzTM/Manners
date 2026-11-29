@@ -5719,7 +5719,7 @@ L["Choose any Manners look for the combat prompt, or keep it the same as the nor
 L["Combat prompt size"] = "Taille du bouton de combat"
 L["A percentage of the normal Manners prompt's size. Bigger is easier to notice and to click in a fight."] = "Un pourcentage de la taille du bouton Manners normal. Plus grand, il se remarque et se clique plus facilement en combat."
 L["How the cards are placed"] = "Placement des cartes"
-L["A row gives each action its own place, so a click always casts the card you see. One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action."] = "Une rangée donne à chaque action sa propre place, donc un clic lance toujours la carte que vous voyez. Un seul emplacement met toutes les cartes au même endroit, mais seule la carte du dessus reçoit le clic ; il convient donc à une seule action."
+L["A row gives each action its own place, so a click always casts the card you see. One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight."] = "Une rangée donne à chaque action sa propre place, donc un clic lance toujours la carte que vous voyez. Un seul endroit sert à une seule action : avec deux ou plus, les cartes se mettent en rangée, car une carte sous une autre ne pourrait jamais recevoir de clic en combat."
 L["Each where I drag it: move the cards, then drag each one to its own place."] = "Chacune où je la place : déplacez les cartes, puis faites glisser chacune à sa place."
 L["In a row"] = "En rangée"
 L["All in one spot"] = "Toutes au même endroit"

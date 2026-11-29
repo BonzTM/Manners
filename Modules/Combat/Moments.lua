@@ -1220,8 +1220,12 @@ Place = function(p)
 		if pa ~= pb then return pa < pb end
 		return a.n < b.n
 	end)
-	-- "stack": every card on the one spot, the most urgent on top; only that one takes the click (no key: a level cannot change in a fight). Otherwise a row growing `grow`-wards.
-	local stack = moments.layout == "stack"
+	-- "stack": one spot, for a single card. A level cannot change in a fight, so on a
+	-- shared spot only the card on top at the pull could ever take a click: a lit card
+	-- under a dark one was dead (the owner's Blink under Counterspell, 29 November).
+	-- With two or more armed, they sit in a row like "row", so the lit one is always
+	-- clickable. Otherwise a row growing `grow`-wards.
+	local stack = moments.layout == "stack" and #order <= 1
 	local grow = free and "right" or moments.grow
 	local dx, dy = W + ROW_GAP, 0
 	if grow == "left" then dx = -dx

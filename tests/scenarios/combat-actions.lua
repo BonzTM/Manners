@@ -898,16 +898,16 @@ do
 		ns.db.profile.moments.layout = "stack"
 		rect(b, 600, 900, 600, 700)
 		ns.Moments.Place(ns.db.profile.prompt)
+		-- One spot with two cards armed: a card under another could never take a
+		-- click in a fight (a level cannot change there), so they sit in a row.
 		pa, pb = a.points[1], b.points[1]
-		if not (pa and pb and pa[4] == pb[4] and pa[5] == pb[5]) then
-			fail(scenario, "one spot left the cards in different places")
+		if not (pa and pb) or (pa[4] == pb[4] and pa[5] == pb[5]) then
+			fail(scenario, "one spot with two cards put one under the other, where it can never be clicked")
 		end
-		local sa, sb = ns.Moments:Slot(pummel.row.slot), ns.Moments:Slot(bash.row.slot)
-		local top, under = a, b
-		if sb.n < sa.n then top, under = b, a end
-		if top:GetFrameLevel() <= under:GetFrameLevel() or under:GetFrameLevel() < 500 then
-			fail(scenario, "on one spot the first card in the order is not the one on top")
+		if a:GetFrameLevel() ~= b:GetFrameLevel() then
+			fail(scenario, "one spot with two cards still raised one over the other")
 		end
+		local sa = ns.Moments:Slot(pummel.row.slot)
 		-- Each where I drag it: a card dragged by its own handle keeps its own
 		-- place; one never dragged stays where the row puts it.
 		do
@@ -1017,8 +1017,8 @@ do
 			if desc:find("key", 1, true) and not anyKey then
 				fail(scenario, "the layout text mentions a key no card has: " .. desc)
 			end
-			if not desc:find("only the card on top takes a click", 1, true) then
-				fail(scenario, "the layout text does not say only the top card takes a click")
+			if not desc:find("with two or more on, the cards sit in a row", 1, true) then
+				fail(scenario, "the layout text does not say two or more cards sit in a row")
 			end
 		end
 	end

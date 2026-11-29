@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Fixes
+- **Combat cards in one spot:** with two or more actions on, *All in one spot*
+  now lays the cards in a row, so the lit one always takes your click (a card
+  under another one could never be clicked in a fight).
+
 ## 1.15.3
 
 *29 November 2026*

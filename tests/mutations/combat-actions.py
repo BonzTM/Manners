@@ -304,7 +304,7 @@ mutate("Prompt/Macro.lua",
        expect="combat-actions: the combat prompt sits above the buff prompt, a place each, and a self row has a macro", script=S)
 
 mutate("Modules/Combat/Options.lua",
-       "One spot puts every card in the same place, but only the card on top takes a click, so it suits a single action.",
+       "One spot is for a single action: with two or more on, the cards sit in a row, since a card under another could never take a click in a fight.",
        "One spot shows every card in the same place; the most urgent one sits on top and takes the click, and each action's own key casts any of them.",
        "combat actions: the one-spot text promises a key the cards never had",
        expect=N + "one spot promises no key", script=S)
@@ -326,3 +326,9 @@ mutate("Modules/Combat/ActionsData.lua",
        "\"combat-interrupt-silence\", category = \"interrupt\", ranks = {15487}, needs = {\"fight\", \"ready\", \"enemy\", \"casting\"",
        "combat actions: Silence fires at a cast that cannot be interrupted",
        expect=N + "a priest's Silence is an interrupt", script=S)
+
+mutate("Modules/Combat/Moments.lua",
+       "local stack = moments.layout == \"stack\" and #order <= 1",
+       "local stack = moments.layout == \"stack\"",
+       "combat actions: one spot piles two cards, and the one under can never be clicked",
+       expect=N + "the combat prompt sits above the buff prompt, a place each", script=S)
