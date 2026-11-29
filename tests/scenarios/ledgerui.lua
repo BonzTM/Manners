@@ -735,3 +735,172 @@ do
 		end
 	end)
 end
+
+-- ------------------------------------------------------------------ ledgerui 9
+-- The scroll bar. The thumb takes the mouse: held and dragged it moves the list
+-- by the share of its length the thumb moves of its travel, a press on the track
+-- beside it jumps there, two buttons go to the top and the bottom, and the bar
+-- sits over the track so the press never starts the window's own drag. The mock
+-- has no cursor geometry: the scenario says where the bar is (its top) and
+-- where the cursor is (GetCursorPosition), as tests/scenarios/scrollbar.lua
+-- does for the options window.
+local BAR_TOP = 600
+
+local function longList(ns, n)
+	for i = 1, n do
+		ns.Ledger.Settled(("Walker Number%d"):format(i), nil, { inGroup = false, class = "MAGE" }, 1459)
+		Mock.advance(1)
+	end
+end
+
+-- Where in the list the window's first row is, or nil.
+local function firstShown(ns, window, filter)
+	local list = ns.Ledger.Entries(filter or "all")
+	for i, e in ipairs(list) do
+		if window.rows[1].entry == e then return i, #list end
+	end
+	return nil, #list
+end
+
+-- The ledger open on a long list, the cursor stubbed and the left button held.
+local function withBar(scenario, body)
+	withWindow(scenario, "enUS", function(ns)
+		longList(ns, 300)
+		local window = open(ns, "all")
+		if not (window and window:IsShown() and window.bar) then
+			fail(scenario, "SKIPPED -- the window or its scroll bar did not open")
+			return
+		end
+		local was = rawget(_G, "GetCursorPosition")
+		local cur = { y = 0 }
+		rawset(_G, "GetCursorPosition", function() return 100, cur.y end)
+		window.bar._top = BAR_TOP
+		Mock.buttonsDown.LeftButton = true
+		local ok, err = pcall(body, ns, window, cur)
+		rawset(_G, "GetCursorPosition", was)
+		Mock.buttonsDown.LeftButton = nil
+		if not ok then error(err, 0) end
+	end)
+end
+
+-- How far the thumb travels, and where its middle is, for a press on it.
+local function travelOf(window)
+	return 236 - window.thumb:GetHeight()
+end
+
+do
+	local scenario = "ledgerui: dragging the thumb to the middle shows the middle of the list"
+	withBar(scenario, function(ns, window, cur)
+		local bar = window.bar
+		local first, total = firstShown(ns, window)
+		if first ~= 1 then fail(scenario, "the list does not open at its top") return end
+		local range = total - 7
+		cur.y = BAR_TOP - window.thumb:GetHeight() / 2
+		Mock.mouseDown(bar)
+		if not bar.scripts.OnUpdate then fail(scenario, "nothing follows the cursor while the button is held") return end
+		cur.y = cur.y - travelOf(window) / 2
+		bar.scripts.OnUpdate(bar, 0.016)
+		local at = firstShown(ns, window)
+		if not at or math.abs((at - 1) - range / 2) > 3 then
+			fail(scenario, ("the thumb dragged half way shows the list from entry %s of %d, not about %d"):format(
+				tostring(at), total, math.floor(range / 2) + 1))
+		end
+		-- And on to the bottom, then back up past the top: held within the list.
+		cur.y = cur.y - travelOf(window)
+		bar.scripts.OnUpdate(bar, 0.016)
+		if firstShown(ns, window) ~= total - 6 then fail(scenario, "dragged past the bottom, the list does not rest on its last rows") end
+		cur.y = BAR_TOP + 500
+		bar.scripts.OnUpdate(bar, 0.016)
+		if firstShown(ns, window) ~= 1 then fail(scenario, "dragged above the top, the list does not rest on its first row") end
+		-- Letting go ends it: the cursor moving on moves nothing.
+		Mock.mouseUp(bar)
+		cur.y = BAR_TOP - 150
+		if bar.scripts.OnUpdate then bar.scripts.OnUpdate(bar, 0.016) end
+		if firstShown(ns, window) ~= 1 then fail(scenario, "the list follows the cursor after the button went up") end
+	end)
+end
+
+do
+	local scenario = "ledgerui: a click on the track jumps the list there"
+	withBar(scenario, function(ns, window, cur)
+		local bar = window.bar
+		local _, total = firstShown(ns, window)
+		cur.y = BAR_TOP - 190
+		Mock.mouseDown(bar)
+		Mock.mouseUp(bar)
+		local low = firstShown(ns, window)
+		if not (low and low > total / 2) then
+			fail(scenario, ("a click low on the track below the thumb shows entry %s of %d"):format(tostring(low), total))
+		end
+		cur.y = BAR_TOP - 5
+		Mock.mouseDown(bar)
+		Mock.mouseUp(bar)
+		local high = firstShown(ns, window)
+		if not (high and high < total / 4) then
+			fail(scenario, ("a click at the top of the track, above the thumb, shows entry %s of %d"):format(tostring(high), total))
+		end
+		-- On the thumb itself, a press and a release leave the list where it is.
+		local at = firstShown(ns, window)
+		cur.y = BAR_TOP - travelOf(window) * (at - 1) / (total - 7) - window.thumb:GetHeight() / 2
+		Mock.mouseDown(bar)
+		Mock.mouseUp(bar)
+		if firstShown(ns, window) ~= at then fail(scenario, "a click on the thumb moved the list") end
+	end)
+end
+
+do
+	local scenario = "ledgerui: the top and bottom buttons go to either end"
+	withBar(scenario, function(ns, window)
+		local top, bottom = window.top, window.bottom
+		if not (top and bottom and shown(top) and shown(bottom)) then
+			fail(scenario, "a list longer than the window has no top and bottom buttons")
+			return
+		end
+		if not (top.tip and bottom.tip and top.tip ~= bottom.tip) then
+			fail(scenario, "the top and bottom buttons have no tooltip, or the same one")
+		end
+		bottom.scripts.OnClick(bottom)
+		local at, total = firstShown(ns, window)
+		if at ~= total - 6 then fail(scenario, ("the bottom button shows the list from entry %s of %d"):format(tostring(at), total)) end
+		if not (window.rows[7].entry and window.rows[7].entry == ns.Ledger.Entries("all")[total]) then
+			fail(scenario, "the bottom button does not end on the last entry")
+		end
+		top.scripts.OnClick(top)
+		if firstShown(ns, window) ~= 1 then fail(scenario, "the top button does not show the first entry") end
+		-- A short list scrolls nowhere, and shows neither button nor bar.
+		ns.Ledger.Clear()
+		if shown(top) or shown(bottom) or shown(window.bar) then
+			fail(scenario, "an empty list still shows the scroll buttons or the bar")
+		end
+	end)
+end
+
+do
+	local scenario = "ledgerui: the bar takes the mouse, so the window does not move under it"
+	withBar(scenario, function(ns, window, cur)
+		local bar, thumb = window.bar, window.thumb
+		if not (bar:IsMouseEnabled() and bar:GetParent() == window) then
+			fail(scenario, "the scroll bar does not take the mouse, so a press on it moves the window")
+		end
+		local b, t = bar.points and bar.points[1], thumb.points and thumb.points[1]
+		local tr = window.track.points and window.track.points[1]
+		-- Over the track, wider than it, the whole of its height.
+		if not (b and tr and b[4] >= tr[4] and b[4] - bar:GetWidth() <= tr[4] - window.track:GetWidth()) then
+			fail(scenario, "the bar does not cover the track's width")
+		end
+		if bar:GetHeight() ~= window.track:GetHeight() then fail(scenario, "the bar is not as tall as the track") end
+		-- Dragged all the way, the window has not been given a new place.
+		local point, _, relPoint, x, y = window:GetPoint()
+		cur.y = BAR_TOP - 8
+		Mock.mouseDown(bar)
+		cur.y = cur.y - 100
+		bar.scripts.OnUpdate(bar, 0.016)
+		Mock.mouseUp(bar)
+		local point2, _, relPoint2, x2, y2 = window:GetPoint()
+		if point ~= point2 or relPoint ~= relPoint2 or x ~= x2 or y ~= y2 then
+			fail(scenario, "dragging the scroll bar moved the window")
+		end
+		if window._moving then fail(scenario, "dragging the scroll bar started the window's move") end
+		if not t then fail(scenario, "SKIPPED -- the thumb has no place") end
+	end)
+end

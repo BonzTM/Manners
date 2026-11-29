@@ -4137,6 +4137,8 @@ L["Nothing is recorded while the prompt has nothing to cast on this character."]
 L["Clear"] = "Vaciar"
 L["Click again to clear"] = "Haz clic otra vez para vaciar"
 L["Empties the list, and today's count with it. Favours you still owe stay, and the all-time totals are kept."] = "Vacía la lista, y con ella el recuento de hoy. Los favores pendientes se quedan, y los totales de siempre se conservan."
+L["Back to the top of the list"] = "Volver al principio de la lista"
+L["Down to the bottom of the list"] = "Ir al final de la lista"
 L["Still owed"] = "Pendiente"
 L["Returned"] = "Devuelto"
 L["Let go"] = "Descartado"

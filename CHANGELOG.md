@@ -4,6 +4,9 @@
 
 *29 November 2026*
 
+### Changes
+- **Favour Ledger scrollbar** (asked for on Discord): drag the bar, click above or below it, or use the top and bottom buttons.
+
 ### Fixes
 - **Combat cards in one spot:** with two or more actions on, *All in one spot*
   now lays the cards in a row, so the lit one always takes your click (a card

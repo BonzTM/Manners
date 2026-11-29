@@ -135,3 +135,46 @@ mutate("Ledger.lua",
        "",
        "ledgerui: a new entry never flashes",
        expect=FLASH_ONCE, script=S)
+
+# The scroll bar: the thumb takes the mouse and moves the list in proportion,
+# a press on the track jumps there, the two buttons go to the ends, and the bar
+# over the track takes the mouse so the window's own drag never starts from it.
+BAR_DRAG = "ledgerui: dragging the thumb to the middle shows the middle of the list"
+BAR_TRACK = "ledgerui: a click on the track jumps the list there"
+BAR_ENDS = "ledgerui: the top and bottom buttons go to either end"
+BAR_MOUSE = "ledgerui: the bar takes the mouse, so the window does not move under it"
+mutate("Ledger.lua",
+       "\tbar:EnableMouse(true)\n",
+       "",
+       "ledgerui: the scroll bar lets the press through to the window's drag",
+       expect=BAR_MOUSE, script=S)
+mutate("Ledger.lua",
+       "\tlocal moved = grab.cy - CursorY(bar)\n",
+       "\tlocal moved = CursorY(bar) - grab.cy\n",
+       "ledgerui: dragging the thumb down scrolls the list up",
+       expect=BAR_DRAG, script=S)
+mutate("Ledger.lua",
+       "\tLedger.ScrollTo(math.floor(grab.from + moved * grab.range / grab.travel + 0.5))\n",
+       "\tLedger.ScrollTo(math.floor(grab.from + moved + 0.5))\n",
+       "ledgerui: a drag moves the list a row a pixel, not by the thumb's share",
+       expect=BAR_DRAG, script=S)
+mutate("Ledger.lua",
+       "\tif cy > thumbTop or cy < thumbTop - thumbHeight then\n",
+       "\tif false then\n",
+       "ledgerui: a press on the track does nothing",
+       expect=BAR_TRACK, script=S)
+mutate("Ledger.lua",
+       "local function BottomClicked() Ledger.ScrollTo(BarRange()) end\n",
+       "local function BottomClicked() Ledger.ScrollTo(0) end\n",
+       "ledgerui: the bottom button goes nowhere",
+       expect=BAR_ENDS, script=S)
+mutate("Ledger.lua",
+       "local function TopClicked() Ledger.ScrollTo(0) end\n",
+       "local function TopClicked() Ledger.ScrollTo(1) end\n",
+       "ledgerui: the top button stops a row short",
+       expect=BAR_ENDS, script=S)
+mutate("Ledger.lua",
+       "\twindow.bar:SetShown(scrolls)\n",
+       "",
+       "ledgerui: the bar stays over a list too short to scroll",
+       expect=BAR_ENDS, script=S)

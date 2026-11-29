@@ -132,7 +132,9 @@ whose use gives a buff, under *Add a spell or an item*.
 ## The favour ledger
 
 Who buffed you, what you gave back, and who you buffed first: the last
-10,000 buffs you gave, and every favour.
+10,000 buffs you gave, and every favour. Drag the purple scroll bar, click
+beside it to jump there, or use the arrow buttons at the foot of the window to
+go to the top or the bottom of a long list.
 
 <img src=".github/media/manners-ledger.png" alt="The favour ledger: today's count and all-time totals, then rows of favours still owed, returned and let go, and buffs given to the group and to strangers" width="640">
 
