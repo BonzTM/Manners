@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Highlights
+- **My own words** read [buff], (buff) or {Buff} as {buff}.
+
+### Fixes
+- My own words: [buff], (buff) or {Buff} now work as {buff}, and the same for {name}.
+
 ## 1.15.0
 
 *28 November 2026*

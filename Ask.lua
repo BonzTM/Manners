@@ -71,13 +71,23 @@ function Ask.Choices()
 	return { moment = Ask.LINES.moment, may = Ask.LINES.may, mind = Ask.LINES.mind, own = L["My own words"] }
 end
 
--- The own words as they may go into a macro: one line, no |, trimmed. Only
+-- A token written loosely ([buff], {buff], (Buff), < name >) is read as the
+-- token: any of { [ ( < before it, any of } ] ) > after, any case, blanks
+-- inside. A bare word is left alone: "a buff" in a sentence is no token.
+local LOOSE_TOKENS = {
+	{ "[%{%[%(<] *[bB][uU][fF][fF] *[%}%]%)>]", "{buff}" },
+	{ "[%{%[%(<] *[nN][aA][mM][eE] *[%}%]%)>]", "{name}" },
+}
+
+-- The own words as they may go into a macro: one line, no |, trimmed, and a
+-- loosely written token read as {buff} or {name}. Only
 -- ASCII blanks count as space: a character whose last byte is 0xA0 (the
 -- Chinese for you, say) is no space, whatever a machine's locale says of
 -- that byte.
 function Ask.CleanOwn(text)
 	if type(text) ~= "string" then return "" end
 	text = text:gsub("|", ""):gsub("[\r\n]", " "):gsub("[ \t\f\v]+", " "):match("^ *(.-) *$")
+	for _, pair in ipairs(LOOSE_TOKENS) do text = text:gsub(pair[1], pair[2]) end
 	if #text > Ask.OWN_MAX then
 		text = text:sub(1, Ask.OWN_MAX)
 		-- Back up to a whole character: a cut in the middle of one would

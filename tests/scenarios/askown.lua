@@ -125,3 +125,38 @@ do
 		end
 	end)
 end
+
+-- ------------------------------------------------------------------ 5
+do
+	local scenario = "askown: a token written loosely is read as {buff} or {name}"
+	with(scenario, function(ns)
+		local spell = fortitude(ns)
+		local ask = ns.db.profile.ask
+		ask.line = "own"
+		ask.channel = "SAY"
+		ask.own = "Yo, could i get [buff] please?"
+		ns.AskClamp(ns.db.profile)
+		if ask.own ~= "Yo, could i get {buff} please?" then
+			fail(scenario, "the repair left |" .. tostring(ask.own) .. "|")
+		end
+		local want = "/" .. ns.CHANNEL_COMMANDS.SAY .. " Yo, could i get " .. spell .. " please?"
+		local got = macroFor(ns)
+		if got ~= want then fail(scenario, "the ask is |" .. tostring(got) .. "|, not |" .. want .. "|") end
+		local cases = {
+			{ "{buff]", "{buff}" }, { "(Buff)", "{buff}" }, { "{ BUFF }", "{buff}" },
+			{ "<buff>", "{buff}" }, { "[Name], hi", "{name}, hi" }, { "{name)", "{name}" },
+		}
+		for _, c in ipairs(cases) do
+			local out = ns.Ask.CleanOwn(c[1])
+			if out ~= c[2] then fail(scenario, "|" .. c[1] .. "| read as |" .. tostring(out) .. "|") end
+		end
+		if ns.Ask.CleanOwn("could I get a buff") ~= "could I get a buff" then
+			fail(scenario, "a bare word was taken for the token")
+		end
+		ask.channel = "WHISPER"
+		ask.own = "Hi [name], {buff] please"
+		want = "/w " .. anna() .. " Hi " .. anna() .. ", " .. spell .. " please"
+		got = macroFor(ns)
+		if got ~= want then fail(scenario, "the whisper is |" .. tostring(got) .. "|, not |" .. want .. "|") end
+	end)
+end

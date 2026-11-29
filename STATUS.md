@@ -21,6 +21,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 - **In 1.15.0:** *Hide the prompt in a fight* back, off (ambreikas); the
   ledger keeps 10,000 buffs given (gameusurper); a blessing order for asks and
   a second blessing from another paladin (eggz5844).
+- **Unreleased:** my own words read [buff], (buff) or {Buff} as {buff}, and the same for {name} (issue #76).
 - **Waiting on the owner:** posting the drafted CurseForge/Discord replies
   (luthietin2, Meta1337, unsolved0785, ambreikas, Twisted, eggz5844,
   gameusurper); pasting `.github/curseforge-description.md` and

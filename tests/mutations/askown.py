@@ -73,3 +73,15 @@ mutate("Ask.lua",
        "\treturn Ask.LINES\n",
        "askown: no choice for my own words",
        expect="What the ask says has no My own words", script=S)
+
+mutate("Ask.lua",
+       "\tfor _, pair in ipairs(LOOSE_TOKENS) do text = text:gsub(pair[1], pair[2]) end\n",
+       "",
+       "askown: a loose token said as written",
+       expect="askown: a token written loosely", script=S)
+
+mutate("Ask.lua",
+       "[%{%[%(<] *[bB][uU][fF][fF] *[%}%]%)>]",
+       "%{ *[bB][uU][fF][fF] *%}",
+       "askown: only curly brackets read",
+       expect="read as |", script=S)
