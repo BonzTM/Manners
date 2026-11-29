@@ -19,6 +19,16 @@ only, `.claude/docs/release.md`).*
   *By itself* sends on the next key press or click; Favour Ledger scrollbar.
   Only the game can say: `HasFullControl()` and Blink's lock read plainly under
   a hidden stun on Forever; real screen numbers for the wrap.
+- **Unreleased:** *Move the cards* is a move mode (`Modules/Combat/Placement.lua`,
+  `Moments.Move`): bar at the top (Grid, Snap, Reset all, Done), a light 32-point
+  grid from the screen's middle, an outline and name on each mover, snap within
+  8 points to other cards, the buff prompt, the screen's middle, then the grid,
+  with guide lines (Alt: free); arrow keys nudge 1 (Shift 10), a right-click
+  types X/Y, Escape or a fight's start ends it (`Moments:Take`). Places keep their
+  form (whole points from the buff prompt's centre); the save now converts a
+  scaled buff prompt's centre (`Moments.PromptCentre`). Options `moments.moveGrid`,
+  `moments.moveSnap` (on; only seen while moving). Only the game can say: keyboard
+  capture with `SetPropagateKeyboardInput` on Forever, the grid's look, the drag's feel.
 - **Waiting on the owner:** posting gameusurper's Discord reply; allowing
   @everyone to send in #suggestions (Chrome is signed out of Discord).
 - **Unreleased:** companion moments *By itself* no longer send chat from a scan

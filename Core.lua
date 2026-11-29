@@ -1063,7 +1063,9 @@ local defaults = {
 		-- Manners: Combat's one detected-action prompt. Every action is off until
 		-- the player enables its own switch.
 		moments = { health = 20, mana = 20, cardSize = 150, look = "same", alert = "pulse", alertSound = false,
-			layout = "row", grow = "right", perLine = 0 },
+			layout = "row", grow = "right", perLine = 0,
+			-- Move the cards: the grid drawn and the snap, only while the cards are moved.
+			moveGrid = true, moveSnap = true },
 	},
 }
 ns.defaults = defaults

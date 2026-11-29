@@ -32,6 +32,8 @@ local function Refresh()
 		end
 		if moments.alert ~= "none" and moments.alert ~= "strong" then moments.alert = "pulse" end
 		if type(moments.alertSound) ~= "boolean" then moments.alertSound = false end
+		if type(moments.moveGrid) ~= "boolean" then moments.moveGrid = true end
+		if type(moments.moveSnap) ~= "boolean" then moments.moveSnap = true end
 		for _, key in ipairs(ns.MOMENT_KEYS) do
 			if type(moments[key]) ~= "boolean" then moments[key] = false end
 			local defaults = ns.defaults and ns.defaults.profile and ns.defaults.profile.moments

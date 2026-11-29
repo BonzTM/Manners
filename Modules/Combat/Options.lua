@@ -235,7 +235,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 			if not ns.Moments.AnyArmed() then
 				return L["Turn on at least one action first: the preview shows the prompt as that action would light it."]
 			end
-			return L["Shows the combat prompt where it will appear. Drag it to move it, then press this button again or right-click the prompt. Nothing casts from the preview."]
+			return L["Shows the combat cards where they will appear, with a light grid and a bar of tools. Drag a card, nudge it with the arrow keys or right-click it to type its place; press Done or Escape when you are finished. Nothing casts from the preview."]
 		end,
 		disabled = function() return InCombatLockdown() or not ns.Moments.AnyArmed() end,
 		hidden = function() return Off() or #Learned() == 0 end,
@@ -254,6 +254,26 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		hidden = function() return Off() or #Learned() == 0 or not Moved() end,
 		func = function() ns.Guard("reset combat prompt place", ns.Moments.ResetPosition, ns.Moments) end,
 	}
+	-- How the move behaves: the bar while moving has the same two switches.
+	local function MoveTool(field, name, desc, order)
+		return {
+			type = "toggle", name = name, desc = desc, order = order, width = "full",
+			hidden = function() return Off() or #Learned() == 0 end,
+			get = function() return ns.db.profile.moments[field] ~= false end,
+			set = function(_, value)
+				ns.db.profile.moments[field] = value == true
+				if ns.Moments.Move and ns.Moments.Move.Open() and ns.Moments.Place then
+					ns.Guard("combat prompt move", ns.Moments.Place, ns.db.profile.prompt)
+				end
+			end,
+		}
+	end
+	args.combatActionMoveGrid = MoveTool("moveGrid", L["Grid while moving the cards"],
+		L["Draws a light grid on the screen while you move the combat cards. With Snap on, the cards snap to it."],
+		32.49965)
+	args.combatActionMoveSnap = MoveTool("moveSnap", L["Snap while moving the cards"],
+		L["A card you drag snaps to the other cards' edges and centres, to the buff prompt and to the middle of the screen, with a guide line drawn. Hold Alt while dragging to place one freely."],
+		32.49966)
 	local function SetEvery(value)
 		local switches = ns.db.profile.moments
 		for _, row in ipairs(Learned()) do switches[row.key] = value end
@@ -503,6 +523,8 @@ do
 			"appearance.combatActionPlaceHint",
 			{ "appearance.combatActionMove", buttons = true },
 			{ "appearance.combatActionReset", buttons = true },
+			{ "appearance.combatActionMoveGrid", indent = true },
+			{ "appearance.combatActionMoveSnap", indent = true },
 		} },
 		{ key = "combat.choose", title = L["Actions to offer"], items = {
 			{ "appearance.combatActionAllOn", buttons = true },
@@ -600,6 +622,7 @@ do
 		local list = {
 			"moments.health", "moments.mana", "moments.cardSize", "moments.look",
 			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow", "moments.perLine",
+			"moments.moveGrid", "moments.moveSnap",
 			-- What came here from In a fight: hiding the prompt, the rota and
 			-- the fight's buttons.
 			"prompt.hideInFight", "prompt.fightRota", "prompt.breakFree", "beast.fightMend", "prompt.cureFight",

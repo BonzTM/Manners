@@ -57,7 +57,7 @@ mutate("Modules/Combat/Moments.lua",
        "",
        "combat-actions: Reset keeps the cards' own places",
        expect=FREE, script=S)
-mutate("Modules/Combat/Moments.lua",
+mutate("Modules/Combat/Placement.lua",
        "\t\tb:SetPoint(\"CENTER\", self, \"CENTER\", 0, 0)\n",
        "",
        "combat-actions: the card does not follow its handle",

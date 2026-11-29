@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+- **Move the cards, made easy:** a light grid, a bar of tools, and cards that
+  snap into line with guide lines drawn as you drag.
+
+### Changes
+- **Move the cards** (Combat page): each card wears an outline and its name;
+  a drag snaps to the other cards, the buff prompt, the middle of the screen
+  and the grid (hold Alt to place freely); the arrow keys nudge the card you
+  clicked (Shift: ten); right-click a card to type its exact place or put it
+  back in the row; *Reset all*, *Done* or Escape on the bar. A fight's start
+  ends the move and keeps every place.
+- **Grid while moving the cards** and **Snap while moving the cards** (Combat
+  page, under *Move the cards*, also on the bar): both on, seen only while you
+  move the cards.
+
+### Fixes
+- **Combat cards beside a scaled buff prompt** land where you drop them.
+
 ## 1.15.4
 
 *29 November 2026*

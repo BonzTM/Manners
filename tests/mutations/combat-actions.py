@@ -39,9 +39,9 @@ mutate("Modules/Combat/Moments.lua",
        "combat actions: Done moving shows the preview again instead of ending it",
        expect="Done moving did not end the preview", script=S)
 
-mutate("Modules/Combat/Moments.lua",
-       'if button == "RightButton" and previewing and Moments.EndPreview then',
-       'if button == "MiddleButton" and previewing and Moments.EndPreview then',
+mutate("Modules/Combat/Placement.lua",
+       "\t\telseif Moments.Previewing() and Moments.EndPreview then\n",
+       "\t\telseif false then\n",
        "combat actions: a right-click does not finish the move preview",
        expect="a right-click on the preview did not finish it", script=S)
 
@@ -185,8 +185,8 @@ mutate("Modules/Combat/Moments.lua",
        expect="a look under the pointer was not shown on the combat prompt", script=S)
 
 mutate("Modules/Combat/Moments.lua",
-       "\tanchorLabel:SetShown(previewing == true and moving == true)",
-       "\tanchorLabel:SetShown(previewing == true)",
+       "\tif Moments.Move then Moments.Move.Show(previewing == true and moving == true, free) end",
+       "\tif Moments.Move then Moments.Move.Show(previewing == true, free) end",
        "combat actions: trying a look shows the move bar",
        expect="trying a look showed the move bar", script=S)
 mutate("Modules/Combat/Options.lua",
@@ -365,8 +365,8 @@ mutate("Modules/Combat/Moments.lua",
        "combat actions: a card dropped onto another or the buff prompt stays there",
        expect=PLACED, script=S)
 mutate("Modules/Combat/Moments.lua",
-       "\tlocal x, y, onto = JustClear(slot, hx - px, hy - py)\n",
-       "\tlocal x, y, onto = hx - px, hy - py, nil\n",
+       "\tx, y, onto = JustClear(slot, x, y)\n",
+       "\tonto = nil\n",
        "combat actions: a drop is saved on top of another card",
        expect=PLACED, script=S)
 mutate("Modules/Combat/Moments.lua",

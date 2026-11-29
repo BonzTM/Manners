@@ -54,6 +54,12 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 - **Combat prompt**: interrupts, defensives, dispels, heals and Blessing of
   Freedom on a slowed friend, each lit only when needed; one click casts. Cards
   sit in a row (right, left, up or down), on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row), or each where you drag it; *Cards per line* makes a grid, and a row too long for the screen wraps.
+  *Move the cards* shows them on a light grid with a bar of tools: a card
+  snaps to the others, the buff prompt and the middle of the screen as you
+  drag it (Alt places it freely), the arrow keys nudge it (Shift: ten), and a
+  right-click types its exact place; Escape or *Done* finishes, and a fight's
+  start ends the move with every place kept. No card can sit on another or
+  on the buff prompt.
 - **Spells and items of my own**: add any buff spell, or an item or trinket
   whose use gives a buff, and Manners reminds you of it.
 - **Achievements** that say what to do, with a goal count.

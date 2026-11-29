@@ -942,6 +942,8 @@ do
 		end
 		ns.db.profile.moments.layout = "free"
 		ns.db.profile.moments.places = nil
+		-- Dropped where it is let go: the snap has its own file (combat-placement.lua).
+		ns.db.profile.moments.moveSnap = false
 		if not ns.Moments.Preview(true, true) then fail(scenario, "SKIPPED -- the preview would not show") end
 		local handle = sa.handle
 		if not (handle and handle:IsShown() and handle:IsMouseEnabled()) then
@@ -1276,6 +1278,8 @@ do
 			-- Each where I drag it: every card has its own handle; one dropped on the
 			-- other, or on the buff prompt, lands just clear of it, and that is kept.
 			m.layout, m.places = "free", nil
+			-- Dropped where let go: the snap has its own file (combat-placement.lua).
+			m.moveSnap = false
 			prompt.GetCenter = function() return 683, 300 end
 			UIParent.GetHeight = function() return 768 end
 			if not ns.Moments.Preview(true, true) then fail(scenario, "SKIPPED -- the preview would not show") return end

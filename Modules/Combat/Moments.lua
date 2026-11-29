@@ -75,6 +75,7 @@ ns.Moments = Moments
 Moments.Sets = ns.MOMENT_SETS
 
 local MAX = 64
+Moments.MAX = MAX
 local STATE = "mannersmoments"
 local DRIVER = "[combat] fight; peace"
 local FADE = 0.2
@@ -111,7 +112,7 @@ for _, name in ipairs(TARGET_CAST) do ALL_EVENTS[#ALL_EVENTS + 1] = name end
 
 -- Made slots by number, the ones armed now, and what the last Refresh settled.
 local slots, byId = {}, {}
-local header, ev, fader, anchor, anchorLabel
+local header, ev, fader, anchor
 local Priority, SELECTED_LEVEL = nil, 500
 -- The layer the preview is drawn on: over the options window it is opened from
 -- (the drag frame is on TOOLTIP, over this).
@@ -1016,7 +1017,7 @@ local function SetMouse(slot)
 	slot.mouseOn = on
 end
 
-local Place, JustClear
+local Place, JustClear, Hitter
 local ROW_GAP = 6
 
 -- A slot's button and the frames on it, at `level`: out of a fight only.
@@ -1062,92 +1063,63 @@ function Moments.CardSize(p)
 	return w, h, scale
 end
 
-local function SaveMove()
-	local db, at = Profile(), R.button
-	if InCombatLockdown() or not (db and anchor and at) then return end
-	local ax, ay, px, py = anchor:GetCenter()
-	if type(ax) ~= "number" or type(ay) ~= "number" then return end
-	px, py = at:GetCenter()
-	if type(px) ~= "number" or type(py) ~= "number" then return end
-	db.moments.promptX, db.moments.promptY = ax - px, ay - py
+-- The buff prompt's centre in UIParent's units, the cards' own: a prompt with a
+-- scale of its own answers GetCenter in its scaled units, so a place worked out
+-- from it unconverted would land away from where it was dropped.
+local function PromptCentre()
+	local b = R.button
+	if not b then return nil end
+	local x, y = b:GetCenter()
+	if type(x) ~= "number" or type(y) ~= "number" then return nil end
+	local k, s, us = 1, b:GetEffectiveScale(), UIParent:GetEffectiveScale()
+	if type(s) == "number" and type(us) == "number" and s > 0 and us > 0 then k = s / us end
+	return x * k, y * k
+end
+Moments.PromptCentre = PromptCentre
+
+local function Round(v) return math.floor(v + 0.5) end
+
+-- Where the row starts (its drag frame), from the buff prompt's centre, in whole
+-- points: a drop, a nudge or a typed place. Out of a fight only.
+function Moments.SaveRowAt(x, y)
+	local db = Profile()
+	if InCombatLockdown() or not (db and type(db.moments) == "table") then return false end
+	if type(x) ~= "number" or type(y) ~= "number" then return false end
+	db.moments.promptX, db.moments.promptY = Round(x), Round(y)
 	Place(db.prompt)
+	return true
 end
 
+-- The row's drag frame (In a row, All in one spot); Modules/Combat/Placement.lua
+-- makes it a mover.
 local function Anchor()
 	if anchor then return anchor end
 	anchor = CreateFrame("Frame", "MannersCombatPromptAnchor", UIParent)
 	anchor:SetClampedToScreen(true)
 	anchor:SetMovable(true)
 	anchor:SetFrameStrata("TOOLTIP")
-	anchor:RegisterForDrag("LeftButton")
 	anchor:EnableMouse(false)
-	anchor:SetScript("OnDragStart", function(self)
-		if previewing and not InCombatLockdown() then self:StartMoving() end
-	end)
-	anchor:SetScript("OnDragStop", function(self)
-		if InCombatLockdown() then return end
-		self:StopMovingOrSizing()
-		SaveMove()
-	end)
-	-- A right-click on the preview is the way out that needs no trip to the window.
-	anchor:SetScript("OnMouseUp", function(_, button)
-		if button == "RightButton" and previewing and Moments.EndPreview then
-			ns.Guard("moments", Moments.EndPreview)
-		end
-	end)
-	-- The bar over the prompt while it is moved: what it is, how to move it, and
-	-- the two ways out, on a plate of its own so it reads over anything.
-	anchorLabel = CreateFrame("Frame", "MannersCombatPromptMover", anchor)
-	anchorLabel:SetPoint("BOTTOM", anchor, "TOP", 0, 6)
-	anchorLabel:SetSize(300, 50)
-	local plate = anchorLabel:CreateTexture(nil, "BACKGROUND")
-	plate:SetAllPoints()
-	plate:SetColorTexture(0.05, 0.04, 0.03, 0.92)
-	local rim = anchorLabel:CreateTexture(nil, "BORDER")
-	rim:SetPoint("TOPLEFT", anchorLabel, "TOPLEFT", 0, 0)
-	rim:SetPoint("TOPRIGHT", anchorLabel, "TOPRIGHT", 0, 0)
-	rim:SetHeight(2)
-	rim:SetColorTexture(1, 0.82, 0, 0.9)
-	local title = anchorLabel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", anchorLabel, "TOPLEFT", 10, -8)
-	title:SetText(L["Combat prompt"])
-	local how = anchorLabel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	how:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-	how:SetText(L["Drag it to move it."])
-	local done = CreateFrame("Button", nil, anchorLabel, "UIPanelButtonTemplate")
-	done:SetSize(70, 22)
-	done:SetPoint("RIGHT", anchorLabel, "RIGHT", -8, 0)
-	done:SetText(L["Done"])
-	done:SetScript("OnClick", function() ns.Guard("moments", Moments.EndPreview) end)
-	local reset = CreateFrame("Button", nil, anchorLabel, "UIPanelButtonTemplate")
-	reset:SetSize(70, 22)
-	reset:SetPoint("RIGHT", done, "LEFT", -6, 0)
-	reset:SetText(L["Reset"])
-	reset:SetScript("OnClick", function()
-		ns.Guard("moments", function()
-			if Moments:ResetPosition() then Moments.Preview(true, true) end
-		end)
-	end)
-	anchorLabel.done, anchorLabel.reset, anchorLabel.how = done, reset, how
-	anchorLabel:Hide()
+	if Moments.Move then Moments.Move.Dress(anchor, nil) end
 	return anchor
 end
 
--- "free": each card where the player dragged it, saved per action
--- (moments.places[key], from the buff prompt's centre). In the preview each
--- card wears a handle of its own; the card follows it, and the place is kept on
--- the drop. Out of a fight only, like every move.
-local function SaveCard(slot)
-	local db, at, handle = Profile(), R.button, slot.handle
-	if InCombatLockdown() or not (db and at and handle) then return end
-	local hx, hy = handle:GetCenter()
-	local px, py = at:GetCenter()
-	if type(hx) ~= "number" or type(hy) ~= "number" or type(px) ~= "number" or type(py) ~= "number" then return end
+-- "free": each card where the player put it, saved per action
+-- (moments.places[key], from the buff prompt's centre, in whole points). While
+-- the cards are moved each wears a handle of its own; the card follows it, and
+-- the place is kept on the drop, a nudge or a typed place. Out of a fight only.
+function Moments.SaveCardAt(slot, x, y)
+	local db = Profile()
+	if InCombatLockdown() or not (db and type(db.moments) == "table" and slot and slot.row) then return false end
+	if type(x) ~= "number" or type(y) ~= "number" then return false end
 	db.moments.places = type(db.moments.places) == "table" and db.moments.places or {}
 	-- Dropped on another card or on the buff prompt: put just clear of it, and that
 	-- is the place kept, said once. A level cannot change in a fight, so a card under
-	-- another could never be clicked there; the pull never moves a dragged card.
-	local x, y, onto = JustClear(slot, hx - px, hy - py)
+	-- another could never be clicked there; the pull never moves a placed card.
+	local onto
+	x, y, onto = JustClear(slot, x, y)
+	-- Whole points, unless rounding would tip it onto a card placed in fractions before.
+	local rx, ry = Round(x), Round(y)
+	if (Hitter(slot))(rx, ry) == nil then x, y = rx, ry end
 	db.moments.places[slot.row.key] = { x = x, y = y }
 	if onto then
 		local text = L["Moved just clear of %s: a card under another can't be clicked in a fight."]:format(onto)
@@ -1155,6 +1127,28 @@ local function SaveCard(slot)
 		if ns.addon and ns.addon.Print then ns.addon:Print(text) end
 	end
 	Place(db.prompt)
+	return true, onto
+end
+
+-- The row back on its default place, just above the buff prompt.
+function Moments.ForgetRow()
+	local db = Profile()
+	if InCombatLockdown() or not (db and type(db.moments) == "table") then return false end
+	db.moments.promptX, db.moments.promptY = nil, nil
+	Place(db.prompt)
+	return true
+end
+
+-- One card back in the row, its own place forgotten. Out of a fight only.
+function Moments.ForgetCard(slot)
+	local db = Profile()
+	if InCombatLockdown() or not (db and type(db.moments) == "table" and slot and slot.row) then return false end
+	if type(db.moments.places) == "table" then
+		db.moments.places[slot.row.key] = nil
+		if next(db.moments.places) == nil then db.moments.places = nil end
+	end
+	Place(db.prompt)
+	return true
 end
 
 local function Handle(slot)
@@ -1163,32 +1157,9 @@ local function Handle(slot)
 	h:SetClampedToScreen(true)
 	h:SetMovable(true)
 	h:SetFrameStrata("TOOLTIP")
-	h:RegisterForDrag("LeftButton")
-	local rim = h:CreateTexture(nil, "OVERLAY")
-	rim:SetAllPoints()
-	rim:SetColorTexture(1, 0.82, 0, 0.18)
-	h:SetScript("OnDragStart", function(self)
-		if not (previewing and not InCombatLockdown()) then return end
-		self:StartMoving()
-		self.dragging = true
-		-- The card follows the handle while it is dragged.
-		local b = slot.button
-		b:ClearAllPoints()
-		b:SetPoint("CENTER", self, "CENTER", 0, 0)
-	end)
-	h:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		self.dragging = nil
-		if InCombatLockdown() then return end
-		ns.Guard("moments", SaveCard, slot)
-	end)
-	h:SetScript("OnMouseUp", function(_, button)
-		if button == "RightButton" and previewing and Moments.EndPreview then
-			ns.Guard("moments", Moments.EndPreview)
-		end
-	end)
 	h:Hide()
 	slot.handle = h
+	if Moments.Move then Moments.Move.Dress(h, slot) end
 	return h
 end
 Moments.Handle = Handle
@@ -1232,6 +1203,8 @@ local function Around()
 	end
 	return w * k / 2, h * k / 2, { -cx * k, sw - cx * k, -cy * k, sh - cy * k }
 end
+
+Moments.Around = Around
 
 local function OffScreen(x, y, W, H, screen)
 	return screen ~= nil and (x - W / 2 < screen[1] or x + W / 2 > screen[2] or y - H / 2 < screen[3]
@@ -1322,7 +1295,10 @@ end
 -- few pixels off, on the screen and clear of everything else. Also the name of
 -- what it was dropped on. Out of a fight, on the drop (SaveCard).
 local DROP_GAP = 4
-JustClear = function(slot, x, y)
+-- What a card centred at cx, cy would sit on: the name of the buff prompt or of
+-- another card, false off the screen, nil where it shares nothing. Also the card's
+-- size and the boxes it keeps clear of. Built once for a drag (Placement.lua).
+Hitter = function(slot)
 	local size = slot.placedSize
 	local W, H = size and size[1], size and size[2]
 	if not (W and H) then W, H = Moments.CardSize(Profile().prompt) end
@@ -1342,6 +1318,12 @@ JustClear = function(slot, x, y)
 		if OffScreen(cx, cy, W, H, screen) then return false end
 		return nil
 	end
+	return Hit, W, H, hw, hh, others
+end
+Moments.Hitter = Hitter
+
+JustClear = function(slot, x, y)
+	local Hit, W, H, hw, hh, others = Hitter(slot)
 	local onto = Hit(x, y)
 	if onto == nil then return x, y, nil end
 	local best, bestD
@@ -1394,9 +1376,6 @@ Place = function(p)
 	-- other preview (a move, a setting changed) lets the cards be dragged.
 	local dragging = previewing == true and (moving == true or Moments.tried == nil)
 	at:EnableMouse(dragging and not free)
-	-- The bar only while the prompt is being moved, not while a look is tried.
-	anchorLabel:SetShown(previewing == true and moving == true)
-	anchorLabel.how:SetText(free and L["Drag each card to move it."] or L["Drag it to move it."])
 	-- A place each, in a row from the anchor, the most urgent first: the order is
 	-- fixed out of a fight, so a card always appears where it appeared before.
 	local order = {}
@@ -1473,6 +1452,10 @@ Place = function(p)
 			end
 		end
 	end
+	Moments.rowAt = { ax, ay }
+	-- The bar, the grid and a mover on each card only while the cards are being
+	-- moved, not while a look is tried (Modules/Combat/Placement.lua).
+	if Moments.Move then Moments.Move.Show(previewing == true and moving == true, free) end
 	Moments.placed = { side = free and "free" or stack and "stack" or (grow or "right"), w = W, h = H,
 		cols = stack and 1 or perLine, perCol = stack and 1 or lines, n = placedN, rightwards = grow ~= "left" }
 	return "prompt"
@@ -1675,7 +1658,7 @@ local function ClosePreview()
 	previewSerial = previewSerial + 1
 	if anchor then
 		anchor:EnableMouse(false)
-		if anchorLabel then anchorLabel:Hide() end
+		if Moments.Move then Moments.Move.Close() end
 	end
 	for n = 1, MAX do
 		local slot = slots[n]
@@ -1906,9 +1889,14 @@ function Moments.Previewing()
 	return previewing == true
 end
 
--- The bar over the prompt while it is moved (made with the drag frame).
+-- The bar of tools while the cards are moved (Placement.lua), nil before the first move.
 function Moments.Mover()
-	return anchorLabel
+	return Moments.Move and Moments.Move.Bar(true) or nil
+end
+
+-- Whether the preview is the move (Move the cards), not a look shown.
+function Moments.Moving()
+	return previewing == true and moving == true
 end
 
 -- Every card of the group in its own place, marked and pulsing, so the player
@@ -1975,7 +1963,8 @@ function Moments.Preview(quiet, move)
 		return false
 	end
 	if not quiet then
-		Say(L["Showing the combat prompt. Drag it to move it, and right-click it or press Done moving when you are finished. Nothing casts from the preview."])
+		Say(move and L["Moving the combat cards: drag them, nudge one with the arrow keys or right-click it to type its place. Press Done or Escape when you are finished. Nothing casts from the preview."]
+			or L["Showing the combat prompt. Drag it to move it, and right-click it or press Done moving when you are finished. Nothing casts from the preview."])
 	end
 	-- A move puts the settings away, so nothing covers the prompt, and the bar
 	-- over it says how to finish.
@@ -2001,8 +1990,9 @@ function Moments.Preview(quiet, move)
 	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
 	local timer = _G.C_Timer
 	if type(timer) ~= "table" or type(timer.After) ~= "function" then return true end
+	-- A look shown goes by itself; the move stays until Done, Escape or a fight.
 	timer.After(PREVIEW_SECONDS, function()
-		if serial == previewSerial and previewing then ns.Guard("moments", EndPreview) end
+		if serial == previewSerial and previewing and not moving then ns.Guard("moments", EndPreview) end
 	end)
 	return true
 end
@@ -2120,7 +2110,11 @@ function Moments:Take()
 	end
 	-- A fight starting in the middle of a preview: every macro is armed again and every
 	-- card dark before the lockdown, which would leave them as the preview left them.
-	if previewing then Moments:Refresh() end
+	-- A move ends with it (its keys let go before the lockdown); every place is kept.
+	if previewing then
+		if moving then Say(L["A fight began, so moving the cards stopped. Every place you set is kept."]) end
+		Moments:Refresh()
+	end
 	for n = 1, MAX do
 		local slot = slots[n]
 		if slot and slot.armed then
