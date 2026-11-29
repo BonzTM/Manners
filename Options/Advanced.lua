@@ -49,6 +49,7 @@ local RESET_MODULE_PATH = {
 	["prompt.cureFight"] = "combat",
 	["prompt.cureFightEach"] = "combat",
 	["prompt.cureFightMods"] = "combat",
+	["prompt.cureFightPromptKey"] = "combat",
 	["prompt.reactiveWards"] = "combat",
 	["prompt.fightButtons"] = "combat",
 	["supplies.size"] = "mybuffs",
@@ -74,6 +75,7 @@ Page.RESET = {
 		"sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.asked",
 		"sources.res", "sources.resStrangers",
 		"sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
+		"prompt.cureFightPromptKey",
 		"filters.proximity", "filters.restingOnly", "groupBuffs.use", "groupBuffs.atLeast", "filters.skipRaidGroups",
 		"buff.leaveBlessed",
 		"buff.detectPassers",
@@ -274,6 +276,7 @@ Page.RESET.fight = {
 	"prompt.hideInFight", "prompt.fightRota",
 	"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 	"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
+	"prompt.cureFightPromptKey",
 	keep = ModuleKeeps,
 	after = function()
 		restyleAndMacro()

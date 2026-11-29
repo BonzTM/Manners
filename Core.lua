@@ -872,6 +872,10 @@ local defaults = {
 			-- A cure assigned to Plain, Shift or Ctrl by the Combat module.
 			-- Kept per class because profiles are shared by every character.
 			cureFightMods = {},
+			-- The prompt's own key casts the cure button for a fight the pull left
+			-- the prompt holding nothing in (Modules/Combat/CureFight.lua,
+			-- ArmPromptKey). Off.
+			cureFightPromptKey = false,
 			-- Fire Ward or Frost Ward after a plain school-damage read in a
 			-- fight, on a Combat-module secure button. Off by default.
 			reactiveWards = false,
@@ -6563,6 +6567,7 @@ function ns.ClampSettings()
 		p[gone] = nil
 	end
 	if p.hideInFight ~= true then p.hideInFight = false end
+	if p.cureFightPromptKey ~= true then p.cureFightPromptKey = false end
 	oneOf(p, "thankEmoteToken", ns.THANK_EMOTE_SET, "THANK")
 	-- The others to pick from: a table of known tokens, each true; anything
 	-- else in it is dropped.
@@ -7255,6 +7260,9 @@ function addon:PLAYER_REGEN_DISABLED()
 	-- And, with the prompt left up, the rota its presses step through in the
 	-- fight (Prompt/Fight.lua): the queue as that repaint built it.
 	if ns.Prompt then ns.Guard("rota for the fight", ns.Prompt.ArmFightRota, ns.Prompt) end
+	-- With both verdicts in: a prompt that holds nothing lends its key to the
+	-- cure button (Modules/Combat/CureFight.lua, off by default).
+	if ns.CureFight then ns.Guard("cure on the prompt's key", ns.CureFight.ArmPromptKey, ns.CureFight) end
 	if ns.CombatActions then ns.Guard("combat actions at fight start", ns.CombatActions.Take, ns.CombatActions) end
 	-- Nothing of yours is used in a fight: the consumables button goes now,
 	-- before the lockdown, and its snippet makes sure of it at the lockdown.

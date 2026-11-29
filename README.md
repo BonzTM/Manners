@@ -105,6 +105,9 @@ slot shows its icon, cooldown and range.
 **In a fight** the game freezes secure buttons, so the prompt keeps what it
 held at the pull and casts nothing new. The fight's own buttons (cures, Will
 of the Forsaken, Mend Pet, the combat prompt) come with **Manners: Combat**.
+With *In a fight where the prompt holds nothing, its key casts my cure* on (off
+by default), the prompt's own key casts your cure in a fight that starts with
+nobody to buff.
 
 ## Your own buffs
 

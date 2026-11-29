@@ -104,6 +104,16 @@
 --
 -- A press here lets the prompt's waiting press go (the pending-click guard),
 -- as the break-free button does.
+--
+-- THE PROMPT'S KEY (off, prompt.cureFightPromptKey). For a fight the pull left
+-- the prompt holding nothing (no buff to cast, or the prompt hidden for the
+-- fight), the keys bound to the prompt are pointed at the first cure button
+-- with an override binding, set at the pull before the lockdown (ArmPromptKey,
+-- Core.lua's PLAYER_REGEN_DISABLED) and lifted at the release. Nothing more is
+-- shown: the button still appears only while somebody needs a cure. Where the
+-- prompt holds a cast at the pull its key stays the prompt's, the rota and the
+-- bar macro untouched: the override takes only keys bound to MannersPrompt, and
+-- the bar slot casts by its own lines.
 
 local ns = assert(MannersAPI:ModuleContext("combat"), "Manners module API is missing")
 local L = ns.L
@@ -166,8 +176,23 @@ local header, armedList, armedTwo, armedKinds
 -- The spells the first button's macro holds on Shift and on Ctrl (nil: none),
 -- the modifier of each spell of its list ([spell] = "shift", "ctrl" or false),
 -- and the choice they were armed from.
-local armedShift, armedCtrl, placedChoice
+local armedShift, armedCtrl, placedChoice, placedPromptKey
 local modOf = {}
+-- The prompt's key onto the cure (ArmPromptKey): the prompt's command, and a
+-- plain frame that owns the override bindings, made out of a fight.
+local PROMPT_COMMAND = "CLICK MannersPrompt:LeftButton"
+local keyOwner
+local function PromptKeyOn(db)
+	return db ~= nil and db.prompt ~= nil and db.prompt.cureFightPromptKey == true
+end
+-- Out of a fight only: a binding is never set or cleared under the lockdown.
+local function ClearPromptKey()
+	if InCombatLockdown() then return end
+	slots[1].routedKey = nil
+	if keyOwner and type(_G.ClearOverrideBindings) == "function" then
+		_G.ClearOverrideBindings(keyOwner)
+	end
+end
 local placedBeside, placedEach = false, false
 local dirtyRefresh, settledOn, placedIcon, placedScale = true, nil, nil, nil
 -- In a fight: the tokens read, those waiting for a read, and who needs a cure
@@ -678,7 +703,7 @@ local function KeyLine(slot, unit, spell)
 	local friendTarget = canAssist and not (caps.conditionalTargeting and plain(UnitIsDeadOrGhost("target")) == true)
 	local hostileTarget = plain(UnitExists("target")) == true and not canAssist
 	local mine = unit == "player" or plain(UnitIsUnit(unit, "player")) == true
-	local keyLabel = slot.keyLabel
+	local keyLabel = slot.keyLabel or slot.routedKey
 	local key = keyLabel and (ctrl and L["Ctrl-%s"]:format(keyLabel) or shift and L["Shift-%s"]:format(keyLabel) or keyLabel)
 	if unit == "target" or plain(UnitIsUnit(unit, "target")) == true then
 		if key then return L["press %s to cure your target"]:format(key) end
@@ -716,7 +741,7 @@ local function PaintSlot(slot, fighting, now)
 	local mana = id ~= nil and OutOfMana(id)
 	local ready = left <= 0 and not mana
 	local key = unit .. ":" .. tostring(rec.kind) .. ":" .. tostring(ready) .. ":" .. count .. ":" .. tostring(slot.keyLabel)
-		.. ":" .. tostring(plain(UnitGUID("target")))
+		.. ":" .. tostring(slot.routedKey) .. ":" .. tostring(plain(UnitGUID("target")))
 	if key ~= slot.paintedKey then
 		slot.paintedKey = key
 		slot.icon:SetTexture(spell.cure.info and spell.cure.info.icon or FALLBACK_ICON)
@@ -766,7 +791,7 @@ local function PreClick(slot, mouse)
 	waitUntil = GetTime() + SUCCEED_SECONDS
 	-- A click that reached the button while the cover stood over it, with no key
 	-- bound (so no key can have pressed it): the cover let it through.
-	if slot.keyLabel == nil and slot.cover and slot.cover:IsShown() then
+	if slot.keyLabel == nil and slot.routedKey == nil and slot.cover and slot.cover:IsShown() then
 		last.leaks = last.leaks + 1
 		local db = ns.db and ns.db.global
 		if db then db.cureCoverLeaks = (db.cureCoverLeaks or 0) + 1 end
@@ -977,6 +1002,15 @@ local function ReadKey(slot)
 		if type(keys[i]) == "string" and keys[i]:upper():find("SHIFT%-") then slot.shiftKey = true end
 		if type(keys[i]) == "string" and keys[i]:upper():find("CTRL%-") then slot.ctrlKey = true end
 	end
+	-- The prompt's own keys may carry the cure for a fight (ArmPromptKey): one
+	-- with Shift or Ctrl in it would hold that modifier on every press.
+	if slot.index == 1 and PromptKeyOn(Profile()) and type(GetBindingKey) == "function" then
+		local pkeys = { GetBindingKey(PROMPT_COMMAND) }
+		for i = 1, #pkeys do
+			if type(pkeys[i]) == "string" and pkeys[i]:upper():find("SHIFT%-") then slot.shiftKey = true end
+			if type(pkeys[i]) == "string" and pkeys[i]:upper():find("CTRL%-") then slot.ctrlKey = true end
+		end
+	end
 end
 
 -- Whether a button takes a click: only when no key is bound (then a click is
@@ -998,6 +1032,7 @@ function CureFight:Refresh()
 	if not db then return end
 	local first, second = slots[1], slots[2]
 	if not CureFight.Applies(db) then
+		ClearPromptKey()
 		for index = 1, 2 do
 			local slot = slots[index]
 			if slot.button then
@@ -1011,7 +1046,7 @@ function CureFight:Refresh()
 			if header:GetAttribute("manners-two") then header:SetAttribute("manners-two", false) end
 		end
 		armedList, armedTwo, armedKinds, placedEach = nil, false, nil, false
-		armedShift, armedCtrl, placedChoice = nil, nil, nil
+		armedShift, armedCtrl, placedChoice, placedPromptKey = nil, nil, nil, nil
 		settledOn, dirtyRefresh = false, false
 		return
 	end
@@ -1058,6 +1093,7 @@ function CureFight:Refresh()
 	if second.button then SetMouse(second, each) end
 	armedList, armedTwo, placedEach = list, two, each
 	armedShift, armedCtrl, placedChoice = shiftOn, ctrlOn, ChoiceKey(db)
+	placedPromptKey = PromptKeyOn(db)
 	-- The kinds a press can cast: Shift's and Ctrl's only while they are free,
 	-- or while Shift's cure has a button of its own.
 	armedKinds = {}
@@ -1116,7 +1152,8 @@ function CureFight:Wanted()
 		elseif on then
 			local p = db.prompt
 			if ns.CureFightSpells() ~= armedList or p.iconSize ~= placedIcon or p.scale ~= placedScale
-				or EachCure(db) ~= placedEach or ChoiceKey(db) ~= placedChoice then
+				or EachCure(db) ~= placedEach or ChoiceKey(db) ~= placedChoice
+					or PromptKeyOn(db) ~= placedPromptKey then
 				changed = true
 			else
 				-- `or nil`: Applies answers false, which is not nil.
@@ -1161,6 +1198,41 @@ local function Pull()
 	Schedule()
 end
 
+-- THE PROMPT'S KEY (off: prompt.cureFightPromptKey). At the pull, after the
+-- hide and rota verdicts (Core.lua, PLAYER_REGEN_DISABLED), and still out of the
+-- lockdown: when the pull left the prompt holding nothing (its macro empty, or
+-- the fight's header hiding it), the keys bound to the prompt are pointed at the
+-- cure button for this fight. An override binding set before the lockdown is
+-- the one route the client allows, and ClearPromptKey (the release) lifts it.
+-- A prompt that holds a buff keeps its key.
+function CureFight:ArmPromptKey()
+	if InCombatLockdown() then return end
+	ClearPromptKey()
+	local db = Profile()
+	if not (settledOn and slots[1].button and slots[1].armedMacro ~= nil) then return end
+	if not (db and CureFight.Applies(db) and PromptKeyOn(db)) then return end
+	if ns.Prompt.state and ns.Prompt.state.testMode then return end
+	if type(_G.SetOverrideBindingClick) ~= "function" or type(GetBindingKey) ~= "function" then return end
+	local fh = ns.Prompt:FightHeader()
+	local hid = fh ~= nil and fh:GetAttribute("manners-hide") == true
+	local armed = R.button and R.button:GetAttribute("macrotext1")
+	local holdsNothing = hid or not (type(armed) == "string" and armed ~= "")
+	if not holdsNothing then return end
+	keyOwner = keyOwner or CreateFrame("Frame")
+	local keys = { GetBindingKey(PROMPT_COMMAND) }
+	for i = 1, #keys do
+		local key = keys[i]
+		if type(key) == "string" and key ~= "" then
+			_G.SetOverrideBindingClick(keyOwner, true, key, "MannersCureFight", "LeftButton")
+			slots[1].routedKey = slots[1].routedKey or key
+		end
+	end
+	if slots[1].routedKey then
+		slots[1].paintedKey = nil
+		ns.Trail("fight", "cure in a fight: the prompt's key casts the cure this fight")
+	end
+end
+
 -- The game's display follows the units watched (the group changing in a fight).
 local function Rewatch()
 	for index = 1, 2 do
@@ -1172,6 +1244,7 @@ end
 -- down and armed again.
 function CureFight:Release()
 	fightOn = false
+	ClearPromptKey()
 	local frame = CureFight.frame
 	for _, event in ipairs(FIGHT_EVENTS) do frame:UnregisterEvent(event) end
 	wipe(needy)
@@ -1280,6 +1353,9 @@ function ns.CureFightLines()
 		tostring(first.keyLabel or (type(GetBindingKey) == "function" and GetBindingKey(CureFight.COMMAND)) or "none"),
 		tostring(header and header:GetAttribute("state-" .. STATE) or "none"),
 		tostring(first.button ~= nil and first.button:IsShown()))
+	out[1] = out[1] .. ("; the prompt's key: %s"):format(
+		(db and db.prompt.cureFightPromptKey ~= true) and "off"
+		or first.routedKey and ("casts the cure this fight (" .. first.routedKey .. ")") or "keeps to buffs")
 	if second.armedMacro ~= nil then
 		out[1] = out[1] .. ("; second %s key %s"):format(tostring(second.list and second.list[1] and second.list[1].name),
 			tostring(second.keyLabel or (type(GetBindingKey) == "function" and GetBindingKey(CureFight.COMMAND2)) or "none"))

@@ -81,7 +81,12 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   or hides the second by the same newstate test); each shows only for the
   kinds its own cure removes, and Lua shows, hides, moves or arms neither in a
   fight. With the switch off, or one cure, there is one button and the second
-  cure is on Shift. Where the client withholds auras (Forever, retail) the
+  cure is on Shift. The cure's optional route of the prompt's key
+  (`prompt.cureFightPromptKey`, off): an override binding of the keys bound to
+  `MannersPrompt` onto MannersCureFight, set at the pull (`CureFight:ArmPromptKey`,
+  from `PLAYER_REGEN_DISABLED` after the hide and rota verdicts) only when the
+  prompt holds nothing, and cleared at the release; never set or cleared under
+  the lockdown. Where the client withholds auras (Forever, retail) the
   contents of every aura are passed over, but the game's own list of the
   harmful auras you can remove (`C_UnitAuras.GetUnitAuraInstanceIDs(unit,
   "HARMFUL|RAID")`, plain: `AuraUtil.AuraFilters.Raid`) says somebody carries

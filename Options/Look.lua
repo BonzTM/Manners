@@ -727,6 +727,23 @@ function Page.BuildLookTab()
 					if ns.CureFight then ns.Guard("cure in a fight", ns.CureFight.Refresh, ns.CureFight) end
 				end,
 			},
+			cureFightPromptKey = {
+				type = "toggle",
+				name = L["In a fight where the prompt holds nothing, its key casts my cure"],
+				desc = L["As a fight starts, if the Manners prompt has nobody to buff, its key casts your cure for that fight, as Key for my cure in a fight does. Nothing more is shown: the cure button still appears only while somebody needs it. If the prompt holds a buff as the fight starts, its key keeps to buffs. A change made in a fight counts from the next one."],
+				order = 32.4921,
+				width = "full",
+				hidden = function()
+					return not ns.CureFight or not (ns.ClassHasCures() and ns.CureLearned())
+						or P().cureFight ~= true or not ns.Setup.CanBind()
+				end,
+				disabled = function() return InCombatLockdown() end,
+				get = pGet,
+				set = function(info, value)
+					pSet(info, value)
+					if ns.CureFight then ns.Guard("cure in a fight", ns.CureFight.Refresh, ns.CureFight) end
+				end,
+			},
 			cureFightKey2 = {
 				type = "keybinding",
 				name = L["Key for my second cure in a fight"],

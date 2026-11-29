@@ -720,6 +720,7 @@ ns.WindowLayout = {
 					"appearance.fightButtons",
 					"appearance.cureFight",
 					{ "appearance.cureFightKey", indent = true },
+					{ "appearance.cureFightPromptKey", indent = true },
 					{ "appearance.cureFightEach", indent = true },
 					{ "appearance.cureFightKey2", indent = true },
 					{ "appearance.cureFightPlain", indent = true },
@@ -1167,6 +1168,7 @@ ns.WindowLayout = {
 		-- Asked for as no thanks "in a group or raid".
 		["click.thankNotInGroup"] = L["group party raid quiet thank silent"],
 		["appearance.cureFight"] = L["cure dispel decurse cleanse fight combat button key"],
+		["appearance.cureFightPromptKey"] = L["cure prompt same key fight dispel decurse"],
 		["appearance.cureFightEach"] = L["cure each second button druid poison curse fight"],
 		["appearance.cureFightPlain"] = L["cure plain press modifier fight"],
 		["appearance.cureFightShift"] = L["cure shift press modifier fight"],
@@ -1249,6 +1251,7 @@ ns.WindowLayout = {
 		["appearance.breakFreeKey"] = "appearance.breakFree",
 		["appearance.mendInFightKey"] = "appearance.mendInFight",
 		["appearance.cureFightKey"] = "appearance.cureFight",
+		["appearance.cureFightPromptKey"] = "appearance.cureFight",
 		["appearance.cureFightEach"] = "appearance.cureFight",
 		["appearance.cureFightKey2"] = "appearance.cureFightEach",
 		["appearance.cureFightPlain"] = "appearance.cureFight",
@@ -1264,6 +1267,9 @@ ns.WindowLayout = {
 		-- Only for a character with the ability: the switch shows nothing else.
 		["appearance.breakFreeKey"] = function() return ns.caps.breakFree ~= nil end,
 		["appearance.cureFightKey"] = function()
+			return ns.CureLearned and ns.CureLearned()
+		end,
+		["appearance.cureFightPromptKey"] = function()
 			return ns.CureLearned and ns.CureLearned()
 		end,
 		["appearance.cureFightEach"] = function()

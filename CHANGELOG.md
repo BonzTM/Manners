@@ -8,6 +8,9 @@
 - **My own words** read [buff], (buff) or {Buff} as {buff}.
 
 ### Changes
+- **Cure on the prompt's key** (asked for on CurseForge): *In a fight where the prompt
+  holds nothing, its key casts my cure* (off) lets the prompt's own key cast your cure
+  in a fight that starts with nobody to buff.
 - **Show the item's name under the consumables button** (asked for on CurseForge):
   turn it off for the icon alone. The name still shows while you move the
   button.

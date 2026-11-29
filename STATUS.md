@@ -26,6 +26,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   a second blessing from another paladin (eggz5844).
 - **Unreleased:** my own words read [buff], (buff) or {Buff} as {buff}, and the same for {name} (issue #76).
 - **Unreleased:** the Combat page text for *How the cards are placed* no longer promises a key; in one spot only the top card takes a click (Dr Kief, Power Word: Shield).
+- **Unreleased:** *In a fight where the prompt holds nothing, its key casts my cure* (`prompt.cureFightPromptKey`, off; snugglerays): an override binding of the prompt's keys onto the cure button, set at the pull only when the prompt holds nothing, cleared at the release. Dr Kief's Power Word: Shield is a Combat page action with no key of its own (noted).
 - **Waiting on the owner:** posting the drafted CurseForge/Discord replies
   (luthietin2, Meta1337, unsolved0785, ambreikas, Twisted, eggz5844,
   gameusurper); pasting `.github/curseforge-description.md` and
