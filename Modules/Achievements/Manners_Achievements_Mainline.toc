@@ -4,7 +4,7 @@
 ## Title: Manners: Achievements
 ## Notes: Optional quiet manners achievements for Manners.
 ## Author: Sacha
-## Version: 1.15.1
+## Version: 1.15.2
 ## Dependencies: Manners
 ## DefaultState: enabled
 ## SavedVariables: MannersAchievementsDB

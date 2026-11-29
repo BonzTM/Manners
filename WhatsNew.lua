@@ -5,6 +5,16 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.2", date = "29 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100My key casts a spell in a fight|r (off; asked for on Discord): |cffffffffIn a fight, my key casts|r gives the prompt's key any spell you know, on yourself or your target, and Shift and Ctrl each their own.",
+			"|cffffd100Silence|r joins the priest's interrupts on every client (off, asked for on Discord).",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffIn a fight, my key casts|r (Combat module, asked for on Discord): pick a spell (a few suggestions, then every spell you can cast, helpful ones first) and the prompt's own key casts it for the whole fight instead of buffing, on yourself, your...",
+			"|cff7cc4ffSilence|r (asked for on Discord): a priest who has learned it can switch it on with the other interrupts on the Combat page (off).",
+		} },
+	} },
 	{ version = "1.15.1", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Thanks on WoW Forever:|r a buff from someone you saw a moment before it landed is no longer left unnamed.",
@@ -57,24 +67,6 @@ ns.WhatsNew = {
 			"|cff7cc4ffLinks to copy.|r A small |cffffffffManners links|r button at the foot of the window opens the Discord server, the CurseForge page and GitHub, ready to copy.",
 			"|cff7cc4ffWhat I say explains its quick choice.|r It is now |cffffffffQuick choice for what I say|r, says it is a shortcut over the switches under it, and |cffffffffOnly /thank people who buff me|r says who the /thank is for.",
 			"|cff7cc4ffThe footer buttons line up.|r On a page with no |cffffffffReset this page|r, the two small buttons move to the left edge.",
-		} },
-	} },
-	{ version = "1.13.1", date = "28 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Items of my own|r and |cffffffffBlessing of Freedom|r on a slowed friend, both off until you turn them on.",
-			"The prompt works again with the Battle Shout switches on.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Battle Shout switches broke the prompt.|r With |cffffffffOnly for melee and tanks|r or |cffffffffOnly in dungeon and raid fights|r on, every scan threw an error and the prompt stayed empty (#74).",
-			"|cffff9a52Undermine Clam Chowder|r gives Well Fed on WoW Forever and is offered as food (#73).",
-		} },
-		{ title = "New", accent = "7cc4ff", entries = {
-			"|cff7cc4ffItems of my own.|r |cffffffffAdd a spell or an item|r (My own buffs) takes an item from your bags or an equipped trinket whose use gives a buff, such as an Elemental Attractor (#72).",
-			"|cff7cc4ffBlessing of Freedom|r on a slowed or rooted friendly target, a paladin's combat action (Manners: Combat, off until you switch it on) (#71).",
-			"|cff7cc4ffSleeping bag before food and elixirs|r (Well-Rested on My own buffs, off): food, flasks, elixirs and scrolls wait while the bag is due or you lie in it.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"The README and the store pages are much shorter.",
 		} },
 	} },
 }
