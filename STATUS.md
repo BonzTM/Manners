@@ -8,9 +8,19 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*29 November 2026. Last release: 1.15.3. Next release: 1.15.4 (patch numbers
+*29 November 2026. Last release: 1.15.4. Next release: 1.15.5 (patch numbers
 only, `.claude/docs/release.md`).*
 
+- **In 1.15.4:** combat cards: *All in one spot* holds one card (Blizzard's
+  restricted code cannot read an addon frame in a fight, RestrictedFrames.lua
+  line 81, so a card under another is dead); rows wrap to the screen, *Cards per
+  line*, drops nudged clear; Blink lights only on a real loss of control
+  (`BreakFree.ReadLoss` re-exported, no `blind = "weak"` on Blink); companion
+  *By itself* sends on the next key press or click; Favour Ledger scrollbar.
+  Only the game can say: `HasFullControl()` and Blink's lock read plainly under
+  a hidden stun on Forever; real screen numbers for the wrap.
+- **Waiting on the owner:** posting gameusurper's Discord reply; allowing
+  @everyone to send in #suggestions (Chrome is signed out of Discord).
 - **Unreleased:** companion moments *By itself* no longer send chat from a scan
   (Forever blocks `SendChatMessage` outside a hardware event, ADDON_ACTION_BLOCKED
   from a player's error): the moment is parked and goes out on the next key press
@@ -62,7 +72,7 @@ only, `.claude/docs/release.md`).*
 
 ## State
 
-- **Released:** 1.15.3 (29 November 2026), on all five clients through
+- **Released:** 1.15.4 (29 November 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with
