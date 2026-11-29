@@ -2,6 +2,8 @@
 
 ## 1.15.5
 
+*29 November 2026*
+
 ### Highlights
 - **Move the cards, made easy:** a light grid, a bar of tools, and cards that
   snap into line with guide lines drawn as you drag.

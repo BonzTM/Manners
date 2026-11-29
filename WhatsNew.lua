@@ -5,7 +5,7 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.5", date = nil, sections = {
+	{ version = "1.15.5", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Move the cards, made easy:|r a light grid, a bar of tools, and cards that snap into line with guide lines drawn as you drag.",
 		} },
