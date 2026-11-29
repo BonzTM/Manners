@@ -143,19 +143,47 @@ mutate(
     script="runscenarios.py",
 )
 
-AUTO = "companion: by itself, a moment is an /emote with no press"
+KEY = "companion: by itself, the scan sends nothing and a key press sends the emote"
+CLICK = "companion: by itself, a click in the world sends the emote"
+FIGHT = "companion: by itself, nothing is sent or touched in a fight"
+BLOCK = "companion: by itself, a blocked send turns the session to the prompt"
 mutate("Modules/Pets/Companion.lua",
-       "\tif Auto() then\n\t\tDoItself(now)\n\t\treturn queue, verdicts\n\tend\n",
-       "",
-       "companion: by itself still waits on the prompt",
-       expect=AUTO, script="runscenarios.py")
+       "\tif Auto() then\n\t\tPark()\n",
+       "\tif Auto() then\n\t\tDoItself(now)\n",
+       "companion: by itself sends from the scan",
+       expect="the scan sent the emote by itself", script="runscenarios.py")
 mutate("Modules/Pets/Companion.lua",
        "\tif char then char.companionBondAt = time() end\n\tns.Trail(\"pet\", \"a moment with the companion, by itself\"",
        "\tns.Trail(\"pet\", \"a moment with the companion, by itself\"",
        "companion: by itself, the gap never starts",
-       expect=AUTO, script="runscenarios.py")
+       expect="a second moment was parked inside the gap", script="runscenarios.py")
 mutate("Modules/Pets/Companion.lua",
-       "\tif not pcall(send, gesture, \"EMOTE\") then return end\n",
-       "\tif not pcall(send, gesture, \"SAY\") then return end\n",
+       "\tlocal sent = pcall(send, gesture, \"EMOTE\")\n",
+       "\tlocal sent = pcall(send, gesture, \"SAY\")\n",
        "companion: by itself, it speaks in /say",
-       expect=AUTO, script="runscenarios.py")
+       expect="it said", script="runscenarios.py")
+mutate("Modules/Pets/Companion.lua",
+       "\t\tworld:HookScript(\"OnMouseDown\", function()",
+       "\t\tworld:HookScript(\"OnMouseUp\", function()",
+       "companion: by itself, a click in the world sends nothing",
+       expect="went out on the click", script="runscenarios.py")
+mutate("Modules/Pets/Companion.lua",
+       "keys:SetPropagateKeyboardInput(true) end",
+       "local _ = keys end",
+       "companion: by itself, the key frame eats the player's keys",
+       expect="passing keys on to the game", script="runscenarios.py")
+mutate("Modules/Pets/Companion.lua",
+       "\t\tRelease()\n\t\tclock.pullAt, clock.outAtPull",
+       "\t\tclock.pullAt, clock.outAtPull",
+       "companion: by itself, the key frame stays up into a fight",
+       expect="still up when the fight starts", script="runscenarios.py")
+mutate("Modules/Pets/Companion.lua",
+       "\tif Held(now) then return end\n\tif Lapsed(now) or Out()",
+       "\tif Lapsed(now) or Out()",
+       "companion: by itself, a key press in a fight sends",
+       expect="an emote went out in a fight", script="runscenarios.py")
+mutate("Modules/Pets/Companion.lua",
+       "\t\t\tsession.blocked = true\n",
+       "\t\t\tsession.blocked = false\n",
+       "companion: by itself, a blocked send is forgotten",
+       expect="did not go on the prompt after the block", script="runscenarios.py")

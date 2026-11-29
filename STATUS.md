@@ -11,6 +11,11 @@ stands now. Keep it short: what ships goes to the history file or away.
 *29 November 2026. Last release: 1.15.3. Next release: 1.15.4 (patch numbers
 only, `.claude/docs/release.md`).*
 
+- **Unreleased:** companion moments *By itself* no longer send chat from a scan
+  (Forever blocks `SendChatMessage` outside a hardware event, ADDON_ACTION_BLOCKED
+  from a player's error): the moment is parked and goes out on the next key press
+  or world click out of a fight (`Modules/Pets/Companion.lua`, `Park`/`SendParked`);
+  a block turns the session to the prompt. Needs a real-client check by players.
 - **Unreleased:** the fight key and the cure's prompt-key route also take the
   key of an action bar button holding the Manners macro (`ns.PromptKeys`,
   Clicks.lua; bonz on Discord). Slot to command table in its head comment.

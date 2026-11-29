@@ -307,14 +307,27 @@ local function Insert(queue, made)
 	table.insert(queue, at, made)
 end
 
--- By itself (beast.companionMode "auto"): the gesture and its answer in /emote
--- as the moment comes, with no press. The game allows an addon's /emote; only a
--- press may target the companion or speak in /say, so those stay the prompt's.
+-- By itself (beast.companionMode "auto"): the gesture and its answer in /emote,
+-- with no press on the prompt. Chat sending is a restricted call (the game
+-- blocks it, with an ADDON_ACTION_BLOCKED popup, outside a hardware event), so a
+-- scan or a timer never sends: the moment is parked, and the player's next key
+-- press or click in the world sends it. Only a press of the prompt may target the
+-- companion or speak in /say, so those stay the prompt's.
+-- blocked: the game refused a send this session, moments go on the prompt.
+local session = { blocked = false, sentAt = nil }
 local function Auto()
 	local beast = Switches()
-	return beast ~= nil and beast.companionMode == "auto"
+	return beast ~= nil and beast.companionMode == "auto" and not session.blocked
 end
 Companion.Auto = Auto
+
+local keys, worldHooked
+-- The key frame is only shown while a moment is parked. Hiding is allowed in a
+-- fight; keyboard propagation is set once at its making, out of one, and never
+-- touched again (it is protected in a fight).
+local function Release()
+	if keys and keys:IsShown() then keys:Hide() end
+end
 
 local function DoItself(now)
 	local m = moment
@@ -326,14 +339,57 @@ local function DoItself(now)
 	local gesture = pool[math.random(#pool)]:format(m.name)
 	local beast = Switches()
 	if beast and beast.companionAnswer ~= false then gesture = gesture .. " " .. ANSWER[math.random(#ANSWER)]:format(m.name) end
-	if not pcall(send, gesture, "EMOTE") then return end
+	session.sentAt = GetTime()
+	local sent = pcall(send, gesture, "EMOTE")
+	if session.blocked then
+		-- The game refused: the moment goes on the prompt instead.
+		moment, m.parked = m, nil
+		After(0, RepaintNow)
+		return
+	end
+	if not sent then return end
 	clock.quietSince = now
 	local char = Char()
 	if char then char.companionBondAt = time() end
 	ns.Trail("pet", "a moment with the companion, by itself", m.name)
 end
 
-local function Offer(queue, verdicts, now)
+-- Inside a key press or a click in the world: the parked moment goes out.
+local function SendParked()
+	local m = moment
+	Release()
+	if not (m and m.parked) then return end
+	local now = GetTime()
+	if Held(now) then return end
+	if Lapsed(now) or Out() ~= m.name then moment = nil return end
+	if not Auto() then m.parked = nil return end
+	DoItself(now)
+end
+
+local function Park()
+	if moment.parked and keys then
+		if not keys:IsShown() then keys:Show() end
+		return
+	end
+	moment.parked = true
+	ns.Trail("pet", "a moment with the companion, waiting for your next key press or click", moment.name)
+	if not keys then
+		keys = CreateFrame("Frame")
+		keys:EnableKeyboard(true)
+		if type(keys.SetPropagateKeyboardInput) == "function" then keys:SetPropagateKeyboardInput(true) end
+		keys:SetScript("OnKeyDown", function() ns.Guard("companion key", SendParked) end)
+	end
+	keys:Show()
+	local world = _G.WorldFrame
+	if not worldHooked and type(world) == "table" and type(world.HookScript) == "function" then
+		worldHooked = true
+		world:HookScript("OnMouseDown", function()
+			if moment and moment.parked then ns.Guard("companion click", SendParked) end
+		end)
+	end
+end
+
+local function OfferNow(queue, verdicts, now)
 	if type(queue) ~= "table" then return queue, verdicts end
 	if not Wanted() then moment = nil return queue, verdicts end
 	if ns.SnoozeLeft and ns.SnoozeLeft(now) then return queue, verdicts end
@@ -348,11 +404,19 @@ local function Offer(queue, verdicts, now)
 	-- Put away, or another one out, since the moment came: it is gone.
 	if Out() ~= moment.name then moment = nil return queue, verdicts end
 	if Auto() then
-		DoItself(now)
+		Park()
 		return queue, verdicts
 	end
+	moment.parked = nil
 	Insert(queue, Entry())
 	if type(verdicts) ~= "table" then verdicts = {} end
+	return queue, verdicts
+end
+
+local function Offer(queue, verdicts, now)
+	queue, verdicts = OfferNow(queue, verdicts, now)
+	-- Nothing parked (none, dropped, in a fight, held): the key frame goes.
+	if keys and not (moment and moment.parked) then Release() end
 	return queue, verdicts
 end
 Companion.Offer = Offer
@@ -545,10 +609,19 @@ end
 ---------------------------------------------------------------------------
 
 local frame
-local function OnEvent(_, event, first)
+local function OnEvent(_, event, first, second)
 	local now = GetTime()
 	if event == "PLAYER_REGEN_DISABLED" then
+		Release()
 		clock.pullAt, clock.outAtPull, clock.quietSince = now, Out(), nil
+	elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+		-- Our own send, just made: the game will not take it by itself.
+		if (first == "Manners" or first == "Manners_Pets") and session.sentAt and now - session.sentAt < 2
+			and not session.blocked then
+			session.blocked = true
+			ns.Trail("pet", "the game blocked the /emote by itself (" .. tostring(second)
+				.. "): moments go on the prompt this session")
+		end
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		clock.afterFight, clock.quietSince = now + C.AFTER_FIGHT, now
 		local was = clock.outAtPull
@@ -598,6 +671,8 @@ local function Listen(on)
 	frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 	frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 	frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+	frame:RegisterEvent("ADDON_ACTION_BLOCKED")
+	frame:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 	for _, event in ipairs({ "PLAYER_LEVEL_UP", "QUEST_TURNED_IN", "PLAYER_UPDATE_RESTING", "PLAYER_DEAD",
 		"PLAYER_UNGHOST", "PLAYER_ALIVE" }) do
 		frame:RegisterEvent(event)
@@ -608,6 +683,7 @@ After(1, function() ns.Guard("companion start", Listen, true) end)
 function Companion.Suspend()
 	Listen(false)
 	moment = nil
+	Release()
 end
 
 function Companion.Resume() Listen(true) end
@@ -638,6 +714,11 @@ do
 		end
 		local gap = GapLeft()
 		if gap > 0 then out[#out + 1] = L["next moment with your companion in %s"]:format(ns.TimeText(gap)) end
+		if session.blocked then
+			out[#out + 1] = "by itself: the game blocked the /emote, so moments go on the prompt this session"
+		elseif moment and moment.parked then
+			out[#out + 1] = "by itself: a moment waits for your next key press or click out of a fight"
+		end
 		return out
 	end
 end

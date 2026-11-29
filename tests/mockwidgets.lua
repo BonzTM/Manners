@@ -1232,6 +1232,8 @@ local function install()
 		if type(root) == "table" then root._kids = nil end
 	end
 	ColorPickerFrame = newColourPicker()
+	-- The world the player clicks on: a fresh one each scenario, so no hook outlives it.
+	WorldFrame = Mock.newFrame()
 end
 
 local reset = Mock.reset

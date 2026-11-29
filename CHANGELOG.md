@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Fixes
+- **Companion moments By itself:** no more "Interface action blocked" error;
+  the gesture now goes out with your next key press or click.
+
 ## 1.15.3
 
 *29 November 2026*
