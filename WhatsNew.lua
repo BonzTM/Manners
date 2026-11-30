@@ -5,6 +5,22 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.6", date = "29 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100One move for everything:|r the buff prompt and the combat cards move together on one grid, with snapping, arrow keys and typed places.",
+			"|cffffd100Neon alarm card:|r a new square combat card, the spell's icon in a glowing red neon frame.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffOptions window:|r the Combat and Look pages are a few short tabs each, with no \"All\" tab, and every on/off setting is a small switch.",
+			"|cff7cc4ffNeon alarm card|r (Combat page, Look and alerts): the spell's icon in a red neon frame that pulses while lit; |cffffffffShow the name beside the icon|r adds the name and reason.",
+			"|cff7cc4ffMove|r (Look page, or Combat page): the buff prompt and the combat cards show together, each outlined and named; the bar holds Grid, Snap, |cffffffffEach where I drag it|r and the place of the box you clicked; |cffffffffDone|r or Escape locks the...",
+			"|cff7cc4ffAsking for a buff:|r three settings under |cffffffffAsk people for a buff I'm missing|r: |cffffffffWait between asks|r (two minutes as before, 0 for none), |cffffffffSomeone I target can be asked at once|r (off) and |cffffffffLowest level to ask|r (anybody).",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52In a fight, my key casts:|r Shift with your key casts its Shift spell again when a bar button with the Manners macro sits on a Shift key, and wins over your own binding on that Shift combination for the fight.",
+			"|cffff9a52Combat cards:|r with no clear place left on the screen for a card, the cards no longer stop with an error (\"Something keeps failing in combat actions\").",
+		} },
+	} },
 	{ version = "1.15.5", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Move the cards, made easy:|r a light grid, a bar of tools, and cards that snap into line with guide lines drawn as you drag.",
@@ -39,16 +55,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Changes", accent = "7cc4ff", entries = {
 			"|cff7cc4ffThe bar button's key|r (asked for on Discord): the fight key and the cure key also take the key of an action bar button holding the Manners macro, so a player who dragged the macro to a bar and bound no key to the prompt gets the same in a...",
-		} },
-	} },
-	{ version = "1.15.2", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100My key casts a spell in a fight|r (off; asked for on Discord): |cffffffffIn a fight, my key casts|r gives the prompt's key any spell you know, on yourself or your target, and Shift and Ctrl each their own.",
-			"|cffffd100Silence|r joins the priest's interrupts on every client (off, asked for on Discord).",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffIn a fight, my key casts|r (Combat module, asked for on Discord): pick a spell (a few suggestions, then every spell you can cast, helpful ones first) and the prompt's own key casts it for the whole fight instead of buffing, on yourself, your...",
-			"|cff7cc4ffSilence|r (asked for on Discord): a priest who has learned it can switch it on with the other interrupts on the Combat page (off).",
 		} },
 	} },
 }

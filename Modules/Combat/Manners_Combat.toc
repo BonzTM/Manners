@@ -2,7 +2,7 @@
 ## Title: Manners: Combat
 ## Notes: Optional detected class actions, ward, cure, break-free and Mend Pet buttons in a fight.
 ## Author: Sacha
-## Version: 1.15.5
+## Version: 1.15.6
 ## Dependencies: Manners
 ## DefaultState: enabled
 ## X-License: MIT
