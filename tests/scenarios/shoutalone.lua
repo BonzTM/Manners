@@ -96,6 +96,56 @@ do
 	end)
 end
 
+-- GitHub issue 77: out of a fight a warrior has no rage, and the game says the
+-- shout cannot be paid for (usable false, for want of power true). Affordable
+-- left it out of every scan, so the reminder never came up for a warrior alone.
+-- Runs `body` with the client answering so for every rank of the shout.
+local function noRage(ns, body)
+	local ranks = {}
+	for _, id in ipairs(ns.FindBuff("WARRIOR", "battleshout").ranks) do ranks[id] = true end
+	local realUsable, realSpells = rawget(_G, "IsUsableSpell"), rawget(_G, "C_Spell")
+	local function usable(id)
+		if ranks[id] then return false, true end
+		return true, false
+	end
+	rawset(_G, "IsUsableSpell", usable)
+	rawset(_G, "C_Spell", setmetatable({ IsSpellUsable = usable }, { __index = realSpells or {} }))
+	local ok, err = pcall(body)
+	rawset(_G, "IsUsableSpell", realUsable)
+	rawset(_G, "C_Spell", realSpells)
+	if not ok then error(err, 0) end
+end
+
+do
+	local scenario = "shoutalone: on, a warrior alone with no rage is still reminded of his shout"
+	warrior(scenario, false, true, function(ns)
+		noRage(ns, function()
+			local entry = offersShout(ns)
+			if not entry then
+				fail(scenario, "with no rage the shout was not offered to a warrior alone")
+				return
+			end
+			local first = ns.SelfBuffFirst(ns.db.profile, GetTime())
+			if not (first and first.key == "battleshout") then
+				fail(scenario, "/manners debug does not name the shout: " .. tostring(first and first.key))
+			end
+			-- And the switch still decides it.
+			ns.db.profile.ownBuffs.shoutAlone = false
+			if offersShout(ns) then fail(scenario, "with the switch off and no rage the shout was offered") end
+		end)
+	end)
+end
+
+do
+	local scenario = "shoutalone: with no rage, in a group the shout is not offered to him through Myself"
+	warrior(scenario, true, true, function(ns)
+		ns.db.profile.sources.group = true
+		noRage(ns, function()
+			if offersShout(ns) then fail(scenario, "a warrior in a group with no rage was offered his shout through Myself") end
+		end)
+	end)
+end
+
 do
 	local scenario = "shoutalone: the switch is shown to a warrior and to nobody else"
 	warrior(scenario, false, false, function(ns)
