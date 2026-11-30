@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.7
 
 ### Changes
 - **Hide the prompt while I'm fishing** (Quiet times, off): with a fishing pole

@@ -4,7 +4,7 @@
 ## Title: Manners: Services
 ## Notes: Optional class services for clear, secure requests across all five clients.
 ## Author: Sacha
-## Version: 1.15.6
+## Version: 1.15.7
 ## Dependencies: Manners
 ## DefaultState: enabled
 ## X-License: MIT

@@ -2,7 +2,7 @@
 ## Title: Manners: Pets
 ## Notes: Optional hunter pet care, hints, lines and moments, and moments with a companion pet, for Manners.
 ## Author: Sacha
-## Version: 1.15.6
+## Version: 1.15.7
 ## Dependencies: Manners
 ## DefaultState: enabled
 ## X-License: MIT

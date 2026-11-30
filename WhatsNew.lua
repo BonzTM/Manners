@@ -5,6 +5,15 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.7", date = nil, sections = {
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffHide the prompt while I'm fishing|r (Quiet times, off): with a fishing pole in your main hand nobody is offered a buff, so a press never ends your cast; a fishing lure for the pole still comes up.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52A dungeon pull no longer offers buffs people already have|r : when the game hides your party's buffs as a fight starts or ends, or on someone still fighting, nobody is offered \"unverified\"; Manners reads them again a moment later.",
+			"|cffff9a52Remind me of my shout when I'm alone|r (My own buffs): a warrior on their own is reminded of Battle Shout with no rage too, so it is on the prompt when the fight starts.",
+		} },
+	} },
 	{ version = "1.15.6", date = "29 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100One move for everything:|r the buff prompt and the combat cards move together on one grid, with snapping, arrow keys and typed places.",
@@ -47,14 +56,6 @@ ns.WhatsNew = {
 			"|cffff9a52Blink no longer lights for nothing:|r it lights on a stun or root, or where the game hides the kind, only when you lost control and Blink can be cast.",
 			"|cffff9a52Combat cards stay clickable:|r a row too long for the screen wraps into a second line instead of running off the edge; a card is never put on the buff prompt or on another card, and one dropped there (|cffffffffEach where I drag it|r) lands just clear of it.",
 			"|cffff9a52Companion moments By itself:|r no more \"Interface action blocked\" error; the gesture now goes out with your next key press or click.",
-		} },
-	} },
-	{ version = "1.15.3", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Your bar key works too|r (asked for on Discord): a key pressing an action button that holds the Manners macro now casts your fight key and your cure.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffThe bar button's key|r (asked for on Discord): the fight key and the cure key also take the key of an action bar button holding the Manners macro, so a player who dragged the macro to a bar and bound no key to the prompt gets the same in a...",
 		} },
 	} },
 }
