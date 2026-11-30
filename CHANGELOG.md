@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Remind me of my shout when I'm alone** (My own buffs): a warrior on his
+  own is reminded of Battle Shout with no rage too, so it is on the prompt
+  when the fight starts.
+
 ## 1.15.5
 
 *29 November 2026*
