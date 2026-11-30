@@ -3783,10 +3783,12 @@ function ns.BuildQueue(watch)
 
 		-- A reading the client refused, for somebody offered on it alone: never
 		-- with "Only offer people whose buffs can be read" on, and not in the
-		-- first seconds after a fight (Core.lua, UNVERIFIED_SECONDS) when the
-		-- client may answer a moment on ("withheld"): a fight refuses every
-		-- reading and the client may go on refusing for a moment after it, and
-		-- the first scans after a pull offered people already wearing the buff.
+		-- first seconds after a fight, at the pull's own repaint, or while you
+		-- or they are in a fight ahead of the lockdown or after it (Core.lua,
+		-- AtFightEdge) when the client may answer a moment on ("withheld"): a
+		-- fight refuses every reading and the client may go on refusing for a
+		-- moment around it, and the scans there offered people already wearing
+		-- the buff.
 		-- Nor a top-up off what was last read worn ("kept"), which only holds an
 		-- offer back: their timer may have been renewed, or the buff lost, since.
 		-- Not a verdict on them, "unread": the next scan asks again, and what is
@@ -3796,7 +3798,7 @@ function ns.BuildQueue(watch)
 		local src = checked and ns.ReadingSource(guid, buff.key) or nil
 		if checked and reason ~= "owed" and reason ~= "asked"
 			and ((has and src == "kept")
-				or (has == nil and (f.verifiedOnly or (src == "withheld" and ns.JustAfterFight(now))))) then
+				or (has == nil and (f.verifiedOnly or (src == "withheld" and ns.AtFightEdge(now, unit))))) then
 			rejected[full] = "unread"
 			return
 		end

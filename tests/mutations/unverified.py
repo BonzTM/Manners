@@ -107,7 +107,7 @@ mutate("Core.lua",
 
 # ------------------------------------------------ the wait and the switch
 mutate("Queue.lua",
-       "(f.verifiedOnly or (src == \"withheld\" and ns.JustAfterFight(now)))",
+       "(f.verifiedOnly or (src == \"withheld\" and ns.AtFightEdge(now, unit)))",
        "(f.verifiedOnly or false)",
        "unverified: no wait after a fight",
        expect="was offered unverified as the fight ended", script=S)
@@ -220,8 +220,8 @@ mutate("Queue.lua",
        expect="offering whatever they wear, Anna was not offered", script=S)
 
 mutate("Queue.lua",
-       "(src == \"withheld\" and ns.JustAfterFight(now))",
-       "(ns.JustAfterFight(now))",
+       "(src == \"withheld\" and ns.AtFightEdge(now, unit))",
+       "(ns.AtFightEdge(now, unit))",
        "unverified: a refusal for good waits after a fight",
        expect="refused for good, was not offered unverified as the fight ended", script=S)
 

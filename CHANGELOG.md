@@ -8,6 +8,9 @@
   a fishing lure for the pole still comes up.
 
 ### Fixes
+- **A dungeon pull no longer offers buffs people already have**: when the game
+  hides your party's buffs as a fight starts or ends, or on someone still
+  fighting, nobody is offered "unverified"; Manners reads them again a moment later.
 - **Remind me of my shout when I'm alone** (My own buffs): a warrior on their
   own is reminded of Battle Shout with no rage too, so it is on the prompt
   when the fight starts.

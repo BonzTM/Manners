@@ -25,6 +25,9 @@ stands now. Keep it short: what ships goes to the history file or away.
   weapon subclass 20): BuildQueue offers nobody and, of your own buffs, only a lure
   (`SelfEntry`/`OwnPick` `onlyKind`). Resurrect, thank press and pet care wait too.
   Scenarios `fishingquiet.lua`.
+  Also there: GitHub issue 79, a withheld aura read offers nobody "unverified" at a
+  fight's edges (`ns.AtFightEdge`: after, the pull's repaint, a unit or you already
+  fighting); scenarios `fight-edge.lua`, mutations `fight-edge.py`.
 - **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
   `Supplies:Move`). Label-left option rows were left for later (two to three days,
   they touch every geometry test).

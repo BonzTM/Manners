@@ -5167,7 +5167,24 @@ local function JustAfterFight(now)
 	local ended = ns.fightEndedAt
 	return ended ~= nil and now - ended < ns.UNVERIFIED_SECONDS
 end
-ns.JustAfterFight = JustAfterFight
+
+-- A refusal at the edge of a fight (Queue.lua): the seconds after one
+-- (Core.lua JustAfterFight), the pull's own repaint (PLAYER_REGEN_DISABLED, before the
+-- lockdown: what it arms is frozen for the fight), or you or the one read
+-- already in a fight the client marks, ahead of the lockdown or after it: a
+-- hunter pulls first and leaves last. The client withholds other people's
+-- auras there and answers again a moment on, so nobody is offered on it. In
+-- the lockdown itself nothing built is armed, and the walk is left as it was.
+function ns.AtFightEdge(now, unit)
+	if JustAfterFight(now) then return true end
+	if InCombatLockdown() then return false end
+	local P = ns.Prompt
+	if P and P.armedForFight == true then return true end
+	local fighting = _G.UnitAffectingCombat
+	if type(fighting) ~= "function" then return false end
+	if plain(fighting("player")) == true then return true end
+	return type(unit) == "string" and plain(fighting(unit)) == true
+end
 
 -- lastWorn[guid][buffKey] = { id, expires, mine, over }: the last time somebody's
 -- buff was read on them with its timer, and which of its ids, outliving the cache

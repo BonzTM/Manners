@@ -114,6 +114,12 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   withholds is never compared or boolean-tested: a withheld debuff is passed
   over, and where the client withholds them (Forever, retail) with no list of
   what you can remove, only you and your target are read.
+  A withheld aura read offers nobody "unverified" at the edge of a fight
+  (`ns.AtFightEdge(now, unit)`, Core.lua, asked by Queue.lua): the
+  `UNVERIFIED_SECONDS` after one (Core.lua's `JustAfterFight`), the pull's own repaint
+  (`Prompt.armedForFight`, before the lockdown), or you or that unit marked in a
+  fight by `UnitAffectingCombat`. Inside the lockdown the walk is as it was, and
+  a plain nil read is a real missing. Scenarios `fight-edge.lua`.
   Reactive ward buttons (`Modules/Combat/Wards.lua`, Manners: Combat) pre-arm
   a known Fire Ward and Frost Ward out of combat. They reveal one macro only
   after `UNIT_COMBAT` supplies a plain player `DAMAGE` amount and an
