@@ -202,8 +202,9 @@ do
 		-- When to offer is a short page now (the place rules went to Quiet
 		-- times) and fits the window whole, so Look, long and folded, takes
 		-- its place: the page must outrun the window for "the page scrolls
-		-- to its end" to mean anything.
-		for _, id in ipairs({ "who", "appearance" }) do
+		-- to its end" to mean anything. (Look and Combat are tabs now, with
+		-- no All and no folds under columns: What I say takes their place.)
+		for _, id in ipairs({ "who" }) do
 			ns.OpenOptions(id)
 			local bottoms, foldTop, last = {}, nil, 0
 			for _, sec in ipairs(drawn(UI)) do
@@ -403,6 +404,7 @@ do
 	with(scenario, { page = "appearance" }, function(ns, UI)
 		local db = ns.db.profile
 		db.sound.enabled = false
+		UI.Reveal("appearance.soundEnabled")
 		ns.RefreshOptionsDisplay()
 		if not UI.RowShown("appearance.soundEnabled") then fail(scenario, "SKIPPED -- no Play a sound on Look") return end
 		if UI.RowShown("appearance.soundFile") or UI.RowShown("appearance.soundOwedOnly") then
@@ -727,6 +729,7 @@ do
 				diagnostics = { "diagnostics.reportBug" } }) do
 				ns.OpenOptions(page)
 				for _, path in ipairs(paths) do
+					if page == "appearance" then UI.Reveal(path) end
 					if not UI.RowShown(path) then fail(scenario, class .. ": " .. path .. " is off the simple view") end
 				end
 			end

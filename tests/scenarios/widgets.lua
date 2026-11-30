@@ -170,12 +170,12 @@ run("widgets: clicking a toggle changes the profile", function(scenario)
 	if row then
 		local F = ns.db.profile.filters
 		local was = F.skipPvP == true
-		if row.box.check:IsShown() ~= was then fail(scenario, "the check does not show the setting") end
+		if row.box.isOn ~= was then fail(scenario, "the check does not show the setting") end
 		row.hit:Click()
 		if F.skipPvP ~= not was then
 			fail(scenario, "Skip players flagged for PvP did not change: " .. tostring(F.skipPvP))
 		end
-		if row.box.check:IsShown() == was then fail(scenario, "the check did not follow the click") end
+		if row.box.isOn == was then fail(scenario, "the check did not follow the click") end
 		if not changed(ctx, "who.skipPvP") then fail(scenario, "the window was not told of the change") end
 		row.hit:Click()
 		if F.skipPvP ~= was then fail(scenario, "a second click did not put it back") end
@@ -559,7 +559,7 @@ run("widgets: a grid of checkboxes ticks and unticks one group", function(scenar
 			fail(scenario, "group 5 does not start the grid's second row of four")
 		end
 		row.boxes[3]:Click()
-		if F.skipRaidGroups[3] ~= true or row.boxes[3].box.check:IsShown() then
+		if F.skipRaidGroups[3] ~= true or row.boxes[3].box.isOn then
 			fail(scenario, "unticking group 3 did not stop buffing it")
 		end
 		row.boxes[3]:Click()

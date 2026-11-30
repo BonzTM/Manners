@@ -229,7 +229,7 @@ do
 				fail(scenario, "changing the look closed the preview instead of showing the change")
 			end
 			move.func()
-			if ns.Moments.Previewing() or move.name() ~= "Move the cards" then
+			if ns.Moments.Previewing() or move.name() ~= "Move" then
 				fail(scenario, "Done moving did not end the preview")
 			end
 			if strata[#strata] ~= "MEDIUM" then
@@ -922,7 +922,13 @@ do
 			for _, item in ipairs(start and start.items or {}) do
 				if item == "appearance.combatActionLayout" then inStart = true end
 			end
-			if not inStart then fail(scenario, "How the cards are placed is not beside Move the cards") end
+			if not inStart then fail(scenario, "How the cards are placed is not on the Combat page's first tab") end
+			for _, item in ipairs(start and start.items or {}) do
+				local path = type(item) == "table" and item[1] or item
+				if path == "appearance.combatActionReset" or path == "appearance.combatActionPlaceHint" then
+					fail(scenario, "the Combat page still draws " .. tostring(path) .. ", which the move bar holds")
+				end
+			end
 			if not (hint and reset) then
 				fail(scenario, "the Combat page has no hint for the drag or no reset")
 			else

@@ -256,6 +256,7 @@ do
 			fail(scenario, "the waiting list's section is not titled Waiting list")
 		end
 		ns.db.profile.prompt.showQueue = true
+		UI.Reveal("appearance.clickRows")
 		ns.RefreshOptionsDisplay()
 		if not UI.RowShown("appearance.clickRows") then
 			fail(scenario, "Click a name in the list is not drawn with every fold shut")

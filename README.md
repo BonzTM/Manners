@@ -55,7 +55,8 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
   Freedom on a slowed friend, each lit only when needed; one click casts. Cards
   sit in a row (right, left, up or down), on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row), or each where you drag it; *Cards per line* makes a grid, and a row too long for the screen wraps.
   *Neon alarm card* (Combat, Look and alerts) makes each card a square: the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words.
-  *Move the cards* shows them on a light grid with a bar of tools: a card
+  The Combat page is a few short tabs (the prompt and *Move*, the actions to offer, Look and alerts, *In a fight*, *Fight buttons*), with no all-in-one page.
+  *Move* shows the cards on a light grid with a bar of tools: a card
   snaps to the others, the buff prompt and the middle of the screen as you
   drag it (Alt places it freely), the arrow keys nudge it (Shift: ten), and a
   right-click types its exact place; Escape or *Done* finishes, and a fight's
@@ -192,7 +193,10 @@ takes it and its list off the screen until the fight ends; nothing casts from
 it meanwhile.
 
 ### Look
-The look, size, colours, sounds and the exact position.
+Four short tabs: *Panel style* (the look, its own settings, the icon), *Position*
+(move the prompt, size, the exact position), *Getting my attention* (flash,
+sound, the waiting list) and *Text* (font, wording, the hover tooltip). Every
+on/off setting in the window is a small switch.
 
 ### Profiles
 Profiles that switch by themselves, and the profile manager with *Undo*.

@@ -59,6 +59,7 @@ do
 	with(scenario, "appearance", function(ns, UI)
 		-- The fade is a switch since 1.11.20, off by default: on for this one.
 		ns.db.profile.prompt.peekOnChange = true
+		UI.Reveal("appearance.scale")
 		local slider = UI.RowFor("appearance.scale")
 		if not (slider and slider.slider and UI.RowShown("appearance.scale")) then
 			fail(scenario, "SKIPPED -- no Scale slider on Look")
@@ -73,7 +74,7 @@ do
 		if settle(ns, 0.3) ~= 1 then fail(scenario, "letting go of Scale left the window at " .. ns.OptionsWindow:GetAlpha()) end
 
 		-- The colours stand with the chosen look's own settings, open.
-		UI.Refresh()
+		UI.Reveal("appearance.bgColor")
 		local colour = UI.RowFor("appearance.bgColor")
 		if not (colour and colour.hit and UI.RowShown("appearance.bgColor")) then
 			fail(scenario, "SKIPPED -- no Panel colour on Look")
@@ -89,6 +90,7 @@ do
 		end
 		-- A slider pressed and let go with the picker still up ends its own
 		-- hold, not the picker's.
+		UI.Reveal("appearance.scale")
 		Mock.mouseDown(slider.slider)
 		Mock.mouseUp(slider.slider)
 		if math.abs(settle(ns, 0.3) - 0.25) > 0.001 then
@@ -167,7 +169,7 @@ do
 		press(m and m.yes)
 		if f.skipSameClass ~= default then fail(scenario, "Yes left Skip my own class as it was") end
 		local row = UI.RowFor("who.skipSameClass")
-		if row and row.box and (row.box.check:IsShown() == true) ~= (default == true) then
+		if row and row.box and (row.box.isOn == true) ~= (default == true) then
 			fail(scenario, "the page still shows Skip my own class as it was before the reset")
 		end
 	end)

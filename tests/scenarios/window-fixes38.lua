@@ -202,6 +202,7 @@ do
 		local p = ns.db.profile.prompt
 		p.style, p.accentMode, p.showIcon, p.effects = "glass", "icon", false, "calm"
 		ns.RefreshOptionsDisplay()
+		UI.Reveal("appearance.flashStyle")
 		local row = UI.RowFor("appearance.flashStyle")
 		if not (row and UI.RowShown("appearance.flashStyle") and row.off) then
 			fail(scenario, "SKIPPED -- Flash when someone buffs me is not drawn greyed")

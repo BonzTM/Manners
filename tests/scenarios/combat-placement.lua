@@ -316,7 +316,13 @@ do
 				local path = type(item) == "table" and item[1] or item
 				if path == "appearance.combatActionMoveGrid" or path == "appearance.combatActionMoveSnap" then found = found + 1 end
 			end
-			if found ~= 2 then fail(scenario, "Grid and Snap are not beside Move the cards") end
+			-- Short page: Grid and Snap are off it (unplaced), on the move bar.
+			if found ~= 0 then fail(scenario, "Grid and Snap are still on the Combat page") end
+			local unplaced = ns.WindowLayout.unplaced or {}
+			if not (unplaced["appearance.combatActionMoveGrid"] and unplaced["appearance.combatActionMoveSnap"]) then
+				fail(scenario, "Grid and Snap are placed nowhere and not listed as unplaced")
+			end
+			if not (bar.grid and bar.snap) then fail(scenario, "Grid and Snap are not on the move bar") end
 			ns.Moments.EndPreview()
 		end
 	end

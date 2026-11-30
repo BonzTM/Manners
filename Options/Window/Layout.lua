@@ -66,7 +66,9 @@
 -- sidebar lists them under the open page, All first, while two or more have
 -- something to show (WindowPage.lua, UI.SubsShown); one chosen draws only its
 -- sections, at the top of the page with their folds open, and a section no
--- entry names (the line a page opens with) is drawn with every one. Nothing
+-- entry names (the line a page opens with) is drawn with every one. A page
+-- marked `noAll = true` (Look, Combat) has no All: it opens on its first tab,
+-- and every one of its sections must sit in exactly one tab. Nothing
 -- moves between pages: they are only a way to look at one.
 --
 -- `units` names the sliders whose box shows a unit (WidgetsEntry.lua,
@@ -780,7 +782,7 @@ ns.WindowLayout = {
 				-- ready-made places beside it. Lock position is not drawn (see
 				-- unplaced): the button reads and sets the same lock.
 				{ key = "appearance.where", title = L["Position"], items = {
-					{ "appearance.move", pair = true, big = true },
+					{ "appearance.move", big = true },
 					"appearance.posPreset",
 					"appearance.moveInEditMode",
 				} },
@@ -864,16 +866,14 @@ ns.WindowLayout = {
 					"appearance.peekOnChange",
 				} },
 			},
-			-- The folds join the section they fine-tune: the look's own settings
-			-- and the window stepping aside while one is changed the gallery, the
-			-- numbers the position, the icon the waiting list it heads.
+			-- Four short tabs, no All; each section in exactly one. The folds
+			-- (fold = true) draw open, with no caption, inside a tab.
+			noAll = true,
 			subpages = {
-				{ "appearance.themes", "appearance.lookOwn", "appearance.window" },
+				{ "appearance.themes", "appearance.lookOwn", "appearance.icon", "appearance.window" },
 				{ "appearance.where", "appearance.size", "appearance.exactPos" },
-				{ "appearance.attention" },
-				{ "appearance.queue", "appearance.icon" },
-				{ "appearance.text", "appearance.wording" },
-				{ "appearance.hover" },
+				{ "appearance.attention", "appearance.queue" },
+				{ "appearance.text", "appearance.wording", "appearance.hover" },
 			},
 		},
 

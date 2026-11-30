@@ -315,6 +315,7 @@ do
 			fail(scenario, "Lock position is drawn nowhere and is not said to be")
 		end
 		ns.OpenOptions("appearance", true)
+		UI.Reveal("appearance.move")
 		local move, places = UI.Where("appearance.move"), UI.Where("appearance.posPreset")
 		if not (UI.RowShown("appearance.move") and UI.RowShown("appearance.posPreset")) then
 			fail(scenario, "the button or the places are not shown on Look")
@@ -325,8 +326,9 @@ do
 		if move.sec ~= UI.Model("appearance").sections[3] or places.sec ~= move.sec then
 			fail(scenario, "the button and the places are not the page's first section")
 		end
-		if not (places.e.x > move.e.x and math.abs(places.e.y - move.e.y) < move.e.h) then
-			fail(scenario, "the places are not beside the button")
+		-- The big button has a row of its own (the Position tab is short), the places under it.
+		if not (places.e.y >= move.e.y + move.e.h or (places.e.x > move.e.x and math.abs(places.e.y - move.e.y) < move.e.h)) then
+			fail(scenario, "the places are not under or beside the button")
 		end
 		local button = move.e.row.button
 		if not (button and button:GetHeight() >= 30) then

@@ -630,7 +630,7 @@ function UI.PaintSubBar(top)
 			end
 			x = x + w + CHIP_GAP
 		end
-		Add(nil, L["All"], current == nil, false)
+		if not UI.NoAll(id) then Add(nil, L["All"], current == nil, false) end
 		for _, sub in ipairs(subs) do
 			Add(sub.key, UI.Plain(UI.SubLabel(sub)), current == sub, warned[sub] == true)
 		end

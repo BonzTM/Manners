@@ -1071,13 +1071,24 @@ end
 
 -- The sub-division chosen on a page while it has something to show; nil for
 -- All. One that has nothing now (the simple view on) shows All and is kept.
+-- A page with no All (`noAll` in its layout) shows its first tab instead
+-- whenever the choice is nil or no longer shown.
 function UI.SubInView(id)
 	local key = UI.subOf[id]
-	if key == nil then return nil end
-	for _, sub in ipairs(UI.SubsShown(id)) do
-		if sub.key == key then return sub end
+	local shown = UI.SubsShown(id)
+	if key ~= nil then
+		for _, sub in ipairs(shown) do
+			if sub.key == key then return sub end
+		end
 	end
+	if shown[1] and UI.NoAll(id) then return shown[1] end
 	return nil
+end
+
+-- Whether the page has tabs only, never All (Layout.lua, `noAll`).
+function UI.NoAll(id)
+	local m = models[id]
+	return m ~= nil and m.page ~= nil and m.page.noAll == true
 end
 
 -- What the sidebar calls a sub-division: its title, or the title of its first

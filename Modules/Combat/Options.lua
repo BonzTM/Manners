@@ -229,7 +229,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		type = "execute", order = 32.4996,
 		name = function()
 			if ns.Moments.Previewing() then return L["Done moving"] end
-			return L["Move the cards"]
+			return L["Move"]
 		end,
 		desc = function()
 			if not ns.Moments.AnyArmed() then
@@ -546,14 +546,10 @@ do
 	local sections = {
 		{ key = "combat.start", title = L["Combat prompt"], items = {
 			"appearance.combatActionStatus",
+			{ "appearance.combatActionMove", big = true },
 			"appearance.combatActionLayout",
 			{ "appearance.combatActionGrow", indent = true },
 			{ "appearance.combatActionPerLine", indent = true },
-			"appearance.combatActionPlaceHint",
-			{ "appearance.combatActionMove", buttons = true },
-			{ "appearance.combatActionReset", buttons = true },
-			{ "appearance.combatActionMoveGrid", indent = true },
-			{ "appearance.combatActionMoveSnap", indent = true },
 		} },
 		{ key = "combat.choose", title = L["Actions to offer"], items = {
 			{ "appearance.combatActionAllOn", buttons = true },
@@ -573,6 +569,7 @@ do
 		sections[#sections + 1] = { key = definition.key, title = definition.title, items = {}, home = true }
 		actions[#actions + 1] = definition.key
 	end
+	actions[#actions + 1] = "combat.thresholds"
 	-- Everything In a fight held comes here, so every choice about a fight is on
 	-- one page (and In a fight, left with nothing, leaves the sidebar): what the
 	-- prompt does once a fight starts, first, and the buttons a fight brings up
@@ -590,12 +587,10 @@ do
 		if moved["fight.prompt"] then
 			sections[#sections + 1] = { key = "combat.rota", title = L["The prompt in a fight"],
 				items = moved["fight.prompt"] }
-			actions[#actions + 1] = "combat.rota"
 		end
 		if moved["fight.buttons"] then
 			sections[#sections + 1] = { key = "combat.buttons", title = L["Fight buttons beside the prompt"],
 				items = moved["fight.buttons"] }
-			actions[#actions + 1] = "combat.buttons"
 		end
 	end
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
@@ -613,10 +608,26 @@ do
 		blurb = L["One prompt that lights up in a fight when an action you picked is needed."],
 		icon = "Interface\\Icons\\Ability_Warrior_OffensiveStance",
 		sections = sections,
-		subpages = { actions, { "combat.look", "combat.thresholds" } },
+		subpages = {
+			{ "combat.start" },
+			actions,
+			{ "combat.look" },
+			{ "combat.rota", title = L["In a fight"] },
+			{ "combat.buttons", title = L["Fight buttons"] },
+		},
+		-- Short tabs, no All: every section sits in exactly one.
+		noAll = true,
 	}, "modules")
 	local layout = ns.WindowLayout
 	if layout then
+		-- The card placement tools live on the move bar (Reset all, Grid, Snap):
+		-- the page keeps only the Move button.
+		if type(layout.unplaced) == "table" then
+			for _, name in ipairs({ "combatActionReset", "combatActionMoveGrid", "combatActionMoveSnap",
+				"combatActionPlaceHint" }) do
+				layout.unplaced["appearance." .. name] = true
+			end
+		end
 		-- The simple view keeps what sets the page up: how many are on, the
 		-- switches for all of them, and moving the prompt.
 		if layout.simple and type(layout.simple.items) == "table" then

@@ -5,6 +5,8 @@
 *29 November 2026*
 
 ### Changes
+- **Options window:** the Combat and Look pages are a few short tabs each, with
+  no "All" tab, and every on/off setting is a small switch. Nothing else changes.
 - **Combat cards:** a new look, *Neon alarm card* (Look and alerts on the Combat
   page): a square card, just the spell's icon in a glowing red neon frame
   that pulses while lit. *Show the name beside the icon* adds the name and

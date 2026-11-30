@@ -68,6 +68,10 @@ local T = {
 	boxTop = { 0.078, 0.078, 0.094 },
 	boxEdge = { 0.435, 0.384, 0.286 },
 	boxOff = { 0.231, 0.224, 0.204 },
+	-- The switch: a dark track off, the gold on, a knob lighter than either.
+	switchOff = { 0.18, 0.176, 0.208 },
+	switchKnobOff = { 0.62, 0.6, 0.57 },
+	switchKnobOn = { 0.07, 0.065, 0.06 },
 	btnTop = { 0.525, 0.102, 0.067 },
 	btnBottom = { 0.263, 0.035, 0.020 },
 	btnEdge = { 0.114, 0.016, 0.008 },
@@ -935,27 +939,56 @@ KIND.execute = {
 	Natural = function(row) return row.button:GetWidth() end,
 }
 
--- toggle: an 18 px box with the game's gold check, the label to its right,
--- wrapping when long. The box and the label are one click target.
+-- toggle: a small switch, 22 x 12 px in an 18 px row: a rounded track (dark
+-- when off, the window's gold when on) and a round knob that sits left when
+-- off and right when on. The label is to its right (text at 25 px), wrapping
+-- when long. The switch and the label are one click target.
+local SWITCH_W, SWITCH_H, KNOB = 22, 12, 8
+local ROUND_PIECE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+
+local function Piece(parent, layer, round, c)
+	local t = parent:CreateTexture(nil, layer, nil, 1)
+	t:SetTexture(round and ROUND_PIECE or WHITE)
+	if c then Colour(t, c) end
+	return t
+end
+
 function W.CheckBox(parent)
 	local box = CreateFrame("Frame", nil, parent)
-	box:SetSize(18, 18)
-	local fill = W.Solid(box, "BACKGROUND", 1)
-	fill:SetAllPoints(box)
-	W.Gradient(fill, "VERTICAL", T.field, T.boxTop)
-	box.edges = W.Border(box, T.boxEdge)
-	box.check = box:CreateTexture(nil, "ARTWORK")
-	box.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-	box.check:SetSize(24, 24)
-	box.check:SetPoint("CENTER", box, "CENTER", 1, 0)
+	box:SetSize(SWITCH_W, 18)
+	local top = -(18 - SWITCH_H) / 2
+	box.capL = Piece(box, "BACKGROUND", true, T.switchOff)
+	box.capL:SetSize(SWITCH_H, SWITCH_H)
+	box.capL:SetPoint("TOPLEFT", box, "TOPLEFT", 0, top)
+	box.capR = Piece(box, "BACKGROUND", true, T.switchOff)
+	box.capR:SetSize(SWITCH_H, SWITCH_H)
+	box.capR:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, top)
+	box.track = Piece(box, "BACKGROUND", false, T.switchOff)
+	box.track:SetPoint("TOPLEFT", box, "TOPLEFT", SWITCH_H / 2, top)
+	box.track:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -SWITCH_H / 2, top - SWITCH_H)
+	box.knob = Piece(box, "ARTWORK", true, T.switchKnobOff)
+	box.knob:SetSize(KNOB, KNOB)
+	box.knob:SetPoint("TOPLEFT", box, "TOPLEFT", (SWITCH_H - KNOB) / 2, top - (SWITCH_H - KNOB) / 2)
+	box.isOn = false
 	return box
 end
 
+-- on: the knob to the right on a gold track; off: to the left on a dark one.
+-- `off` (the row is greyed) dims all of it.
 function W.CheckLook(box, on, off)
-	box.check:SetShown(on and true or false)
-	box.check:SetDesaturated(off and true or false)
-	box.check:SetAlpha(off and 0.55 or 1)
-	W.BorderColour(box.edges, off and T.boxOff or T.boxEdge)
+	on = on and true or false
+	box.isOn = on
+	local track, knob = on and T.gold or T.switchOff, on and T.switchKnobOn or T.switchKnobOff
+	for _, t in ipairs({ box.capL, box.capR, box.track }) do Colour(t, track) end
+	Colour(box.knob, knob)
+	local top = -(18 - SWITCH_H) / 2 - (SWITCH_H - KNOB) / 2
+	box.knob:ClearAllPoints()
+	if on then
+		box.knob:SetPoint("TOPRIGHT", box, "TOPRIGHT", -(SWITCH_H - KNOB) / 2, top)
+	else
+		box.knob:SetPoint("TOPLEFT", box, "TOPLEFT", (SWITCH_H - KNOB) / 2, top)
+	end
+	box:SetAlpha(off and 0.4 or 1)
 end
 
 -- A switch that names a spell wears the spell's icon between the box and the

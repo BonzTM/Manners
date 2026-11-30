@@ -81,6 +81,8 @@ local function unfold(ns, path)
 	local UI = ns.WindowUI
 	local w = UI.Where(path)
 	if w and w.sec.fold then UI.State().open[w.sec.key] = true end
+	-- Look and Combat are tabs: the one holding the path comes up.
+	UI.Reveal(path)
 	ns.RefreshOptionsDisplay()
 end
 
@@ -319,15 +321,16 @@ do
 	end)
 end
 
--- Two side by side line up their controls, not their tops: Move the prompt's
--- button level with the dropdown beside it rather than with that dropdown's
--- label (Panel colour's swatch beside Panel style goes the same way).
+-- Two side by side line up their controls, not their tops: a colour
+-- control level with the dropdown beside it rather than with that dropdown's
+-- label (Text colour beside Class colour).
 do
 	local scenario = "window: a switch or a swatch beside a dropdown sits level with the dropdown"
 	with(scenario, "MAGE", nil, function(ns, UI)
 		ns.OpenOptions("appearance")
 		local function middle(e) return e.y + (e.row.fieldTop or 0) + (e.row.fieldHeight or 0) / 2 end
-		for _, pair in ipairs({ { "appearance.posPreset", "appearance.move" } }) do
+		UI.Reveal("appearance.fontColor")
+		for _, pair in ipairs({ { "appearance.fontColor", "appearance.classColor" } }) do
 			local field, beside = UI.Where(pair[1]), UI.Where(pair[2])
 			if not (UI.RowShown(pair[1]) and UI.RowShown(pair[2])) then
 				fail(scenario, "SKIPPED -- " .. pair[1] .. " or " .. pair[2] .. " is not shown")

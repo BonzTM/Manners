@@ -167,7 +167,7 @@ mutate("Options/Window/WindowChrome.lua",
 # ------------------------------------------------ Look
 # Lock position back on the page, ahead of the button.
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t\t{ \"appearance.move\", pair = true, big = true },\n\t\t\t\t\t\"appearance.posPreset\",\n",
+       "\t\t\t\t\t{ \"appearance.move\", big = true },\n\t\t\t\t\t\"appearance.posPreset\",\n",
        "\t\t\t\t\t{ \"appearance.posPreset\", pair = true },\n\t\t\t\t\t\"appearance.move\",\n",
        "hunt30-move: Look does not lead with the button",
        expect=LOOK,
@@ -175,8 +175,8 @@ mutate("Options/Window/Layout.lua",
 
 # A button as small as any other.
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t\t{ \"appearance.move\", pair = true, big = true },\n",
-       "\t\t\t\t\t{ \"appearance.move\", pair = true },\n",
+       "\t\t\t\t\t{ \"appearance.move\", big = true },\n",
+       "\t\t\t\t\t{ \"appearance.move\" },\n",
        "hunt30-move: the button on Look is not big",
        expect=LOOK,
        script=S)

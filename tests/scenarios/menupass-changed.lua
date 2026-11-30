@@ -62,6 +62,7 @@ local function showing(ns, UI, path)
 	UI.ShowPage(UI.PageOf(path))
 	local at = UI.Where(path)
 	if at and at.sec.fold then UI.State().open[at.sec.key] = true end
+	UI.Reveal(path)
 	ns.RefreshOptionsDisplay()
 end
 

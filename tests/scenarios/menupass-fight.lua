@@ -21,6 +21,12 @@ local FIGHT = {
 	"appearance.fightButtons", "appearance.cureFight", "appearance.cureFightKey",
 }
 
+-- Whether a row is drawn, on the tab of the Combat page that holds it.
+local function Shown(UI, path)
+	UI.Reveal(path)
+	return UI.RowShown(path)
+end
+
 local function noErrors(scenario, ns)
 	for _, e in ipairs(ns.errors or {}) do
 		fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err))
@@ -101,15 +107,15 @@ do
 		ns.db.profile.prompt.breakFree = true
 		ns.OpenOptions("combat")
 		ns.RefreshOptionsDisplay()
-		if not UI.RowShown("appearance.breakFree") then
+		if not Shown(UI, "appearance.breakFree") then
 			fail(scenario, "a Scourge priest's Combat page has no Will of the Forsaken row")
 			return
 		end
-		if not UI.RowShown("appearance.breakFreeKey") then fail(scenario, "its key row is not drawn while it is on") end
+		if not Shown(UI, "appearance.breakFreeKey") then fail(scenario, "its key row is not drawn while it is on") end
 		ns.db.profile.prompt.breakFree = false
 		ns.RefreshOptionsDisplay()
-		if UI.RowShown("appearance.breakFreeKey") then fail(scenario, "its key row is drawn with the switch off") end
-		if not UI.RowShown("appearance.breakFree") then fail(scenario, "the switch went with itself") end
+		if Shown(UI, "appearance.breakFreeKey") then fail(scenario, "its key row is drawn with the switch off") end
+		if not Shown(UI, "appearance.breakFree") then fail(scenario, "the switch went with itself") end
 		local button = _G.MannersBreakFree
 		if button and shown(button) and button:GetAlpha() ~= 0 then
 			fail(scenario, "the button stayed up with the switch off")
@@ -201,9 +207,9 @@ do
 		ns.OpenOptions("combat")
 		if not (UI.visiblePages or {}).combat then fail(scenario, "Combat is not in the sidebar") end
 		if (UI.visiblePages or {}).appearance then fail(scenario, "Look is in the sidebar for a character with no prompt") end
-		if not UI.RowShown("appearance.breakFree") then fail(scenario, "the Will of the Forsaken switch is not shown") end
+		if not Shown(UI, "appearance.breakFree") then fail(scenario, "the Will of the Forsaken switch is not shown") end
 		for _, path in ipairs({ "appearance.hideInFight", "appearance.fightButtons" }) do
-			if UI.RowShown(path) then fail(scenario, path .. " is shown with no prompt") end
+			if Shown(UI, path) then fail(scenario, path .. " is shown with no prompt") end
 		end
 		local lines = {}
 		local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }
@@ -217,13 +223,13 @@ do
 	rawset(_G, "UnitIsDead", function() return true end)
 	with(scenario, { class = "HUNTER", race = "Human", known = { [883] = true, [982] = true, [136] = true } }, function(ns, UI)
 		ns.OpenOptions("combat")
-		if not UI.RowShown("appearance.mendInFight") then fail(scenario, "the Mend Pet switch is not shown") end
+		if not Shown(UI, "appearance.mendInFight") then fail(scenario, "the Mend Pet switch is not shown") end
 		ns.OpenOptions("fight")
 		-- Call, Revive and Mend Pet are on the prompt (Options/Shared.lua's HasPrompt
 		-- counts pet care since the retail hunter's window was found cut down), so
 		-- hiding the prompt in a fight and the rota are real choices for this hunter.
-		if not UI.RowShown("appearance.hideInFight") then fail(scenario, "Hide the prompt is not shown for a hunter whose prompt is pet care") end
-		if not UI.RowShown("appearance.fightRota") then fail(scenario, "the rota's switch is not shown for a hunter whose prompt is pet care") end
+		if not Shown(UI, "appearance.hideInFight") then fail(scenario, "Hide the prompt is not shown for a hunter whose prompt is pet care") end
+		if not Shown(UI, "appearance.fightRota") then fail(scenario, "the rota's switch is not shown for a hunter whose prompt is pet care") end
 		local lines = {}
 		local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }
 		ns.AddSettingsLine(tip, "appearance.mendInFight")

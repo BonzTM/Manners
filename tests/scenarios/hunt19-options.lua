@@ -111,6 +111,7 @@ end
 do
 	local scenario = "hunt19-options: a box left with the keyboard as the page changes leaves nothing of its page behind"
 	with(scenario, "appearance", function(ns, UI)
+		UI.Reveal("appearance.scale")
 		local scale = UI.RowFor("appearance.scale")
 		if not (scale and scale.box and UI.RowShown("appearance.scale")) then
 			fail(scenario, "SKIPPED -- no Scale box on Look")
@@ -145,6 +146,7 @@ do
 		click(UI.side.buttons.appearance)
 		UI.State().open["appearance.wording"] = true
 		UI.Refresh()
+		UI.Reveal("advanced.reasonTarget")
 		local reason = UI.RowFor("advanced.reasonTarget")
 		if not (reason and reason.box and UI.RowShown("advanced.reasonTarget")) then
 			fail(scenario, "SKIPPED -- no reason box under Prompt wording")
@@ -170,6 +172,7 @@ end
 do
 	local scenario = "hunt19-options: a drag or a nudge beside a box that had the keyboard is what stays"
 	with(scenario, "appearance", function(ns, UI)
+		UI.Reveal("appearance.scale")
 		local scale, alpha = UI.RowFor("appearance.scale"), UI.RowFor("appearance.alpha")
 		if not (scale and scale.slider and alpha and alpha.box and UI.RowShown("appearance.scale")) then
 			fail(scenario, "SKIPPED -- no Scale slider or Opacity box on Look")
@@ -192,6 +195,7 @@ do
 
 		UI.State().open["appearance.exactPos"] = true
 		UI.Refresh()
+		UI.Reveal("advanced.x")
 		local x = UI.RowFor("advanced.x")
 		if not (x and x.up and x.box and UI.RowShown("advanced.x")) then
 			fail(scenario, "SKIPPED -- no Left / right box under the exact position")
@@ -225,6 +229,7 @@ do
 	with(scenario, "appearance", function(ns, UI)
 		-- The fade is a switch since 1.11.20, off by default: on for this one.
 		ns.db.profile.prompt.peekOnChange = true
+		UI.Reveal("appearance.scale")
 		local scale = UI.RowFor("appearance.scale")
 		if not (scale and scale.slider and UI.RowShown("appearance.scale")) then
 			fail(scenario, "SKIPPED -- no Scale slider on Look")
@@ -302,6 +307,7 @@ do
 		Mock.useMenu()
 		UI.State().open["appearance.text"] = true
 		UI.Refresh()
+		UI.Reveal("appearance.font")
 		local row = UI.RowFor("appearance.font")
 		if not (row and row.field and UI.RowShown("appearance.font")) then
 			fail(scenario, "SKIPPED -- no Font dropdown on Look")

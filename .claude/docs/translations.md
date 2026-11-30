@@ -44,7 +44,10 @@ fold marked `plain = true` holds no setting and gets no fine-print caption
 over it (What's new). A page of more than three titled sections
 names its sub-divisions in `subpages` (lists of its section keys, seven at
 most, an optional `title`; `tests/scenarios/subpages.lua` holds the shape):
-a section named in none (the line a page opens with) is drawn with each. They live
+a section named in none (the line a page opens with) is drawn with each. A page
+marked `noAll = true` (Look, and Combat as it registers itself) has no All chip:
+it opens on its first tab, every section sits in exactly one tab, and
+`UI.SubInView` falls back to the first tab for a nil or stale choice. They live
 in the layout, not the AceConfig definition, which rejects unknown keys.
 
 The pages, in the sidebar's order: `general` (Start here); `who`, `skip`,

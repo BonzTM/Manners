@@ -151,7 +151,10 @@ local function CheckBar(scenario, ns, UI, id)
 	ns.OpenOptions(id)
 	if UI.page ~= id then fail(scenario, "SKIPPED -- " .. id .. " is not in the sidebar") return end
 	local m = UI.Model(id)
+	-- A page marked noAll has no All chip: its tabs only.
+	local noAll = ns.WindowLayout.pages[id].noAll == true
 	local want = { "nil" }
+	if noAll then want = {} end
 	for _, def in ipairs(ns.WindowLayout.pages[id].subpages or {}) do
 		local shown = false
 		for _, key in ipairs(def) do
@@ -161,15 +164,15 @@ local function CheckBar(scenario, ns, UI, id)
 		end
 		if shown then want[#want + 1] = def[1] end
 	end
-	if #want < 3 then want = {} end
+	if #want < (noAll and 2 or 3) then want = {} end
 	local got = chips(UI)
 	if keysOf(got) ~= table.concat(want, ",") then
 		fail(scenario, ("%s's bar shows %s, not %s"):format(id, keysOf(got), table.concat(want, ",")))
 		return
 	end
 	for i, c in ipairs(got) do
-		if i > 1 then
-			local sub = UI.SubsShown(id)[i - 1]
+		if i > (noAll and 0 or 1) then
+			local sub = UI.SubsShown(id)[i - (noAll and 0 or 1)]
 			local text = UI.Plain(UI.SubLabel(sub))
 			if c.label ~= text or text == "" then
 				fail(scenario, ("%s's chip %s reads %q, not %q"):format(id, tostring(c.key), tostring(c.label), text))

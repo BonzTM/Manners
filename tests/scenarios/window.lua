@@ -454,29 +454,29 @@ end
 do
 	local scenario = "window: a fold remembers being open, across a reopen and a profile switch"
 	with(scenario, {}, function(ns, UI)
-		ns.OpenOptions("appearance")
+		ns.OpenOptions("when")
 		ns.Prompt:ExitTest()
-		local w = UI.Where("advanced.x")
+		local w = UI.Where("advanced.retryCooldown")
 		if not (w and w.sec.fold and w.sec.button) then
-			fail(scenario, "SKIPPED -- Left / right is not in a fold on Look")
+			fail(scenario, "SKIPPED -- Retry cooldown is not in a fold on When to offer")
 			return
 		end
-		if UI.RowShown("advanced.x") then fail(scenario, "Exact position starts open") end
+		if UI.RowShown("advanced.retryCooldown") then fail(scenario, "Timing starts open") end
 		press(w.sec.button)
-		if not UI.RowShown("advanced.x") then fail(scenario, "opening Exact position did not show Left / right") end
+		if not UI.RowShown("advanced.retryCooldown") then fail(scenario, "opening Timing did not show Retry cooldown") end
 		local saved = Mock.sv.global and Mock.sv.global.window
 		if not (saved and saved.open and saved.open[w.sec.key]) then
 			fail(scenario, "the open fold is not kept in ns.db.global.window.open")
 		end
 		shut(ns)
-		ns.OpenOptions("appearance")
-		if not UI.RowShown("advanced.x") then fail(scenario, "Exact position shut itself when the window was reopened") end
+		ns.OpenOptions("when")
+		if not UI.RowShown("advanced.retryCooldown") then fail(scenario, "Timing shut itself when the window was reopened") end
 		ns.db:SetProfile("Somebody Else")
 		ns.RefreshOptionsDisplay()
-		if not UI.RowShown("advanced.x") then fail(scenario, "switching profile shut Exact position") end
+		if not UI.RowShown("advanced.retryCooldown") then fail(scenario, "switching profile shut Timing") end
 		if Mock.sv.profile.window ~= nil then fail(scenario, "the window's state went into the profile") end
 		press(w.sec.button)
-		if UI.RowShown("advanced.x") or UI.State().open[w.sec.key] then fail(scenario, "Exact position would not shut") end
+		if UI.RowShown("advanced.retryCooldown") or UI.State().open[w.sec.key] then fail(scenario, "Timing would not shut") end
 		ns.Prompt:ExitTest()
 	end)
 end
@@ -926,7 +926,7 @@ do
 		Mock.geometry = { width = 1365, height = 768 }
 		-- Set up already, as above.
 		ns.db.profile.firstRun = "answered"
-		ns.OpenOptions("appearance")
+		ns.OpenOptions("when")
 		ns.Prompt:ExitTest()
 		local f = ns.OptionsWindow
 		local header = UI.header.frame
@@ -934,7 +934,7 @@ do
 		f:ClearAllPoints()
 		f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 100, -50)
 		header:GetScript("OnDragStop")(header)
-		local w = UI.Where("appearance.font")
+		local w = UI.Where("advanced.retryCooldown")
 		if w and w.sec.button then press(w.sec.button) end
 		local saved = Mock.sv.global and Mock.sv.global.window
 		if not saved then
@@ -944,7 +944,7 @@ do
 		if saved.point ~= "TOPLEFT" or saved.x ~= 100 or saved.y ~= -50 then
 			fail(scenario, ("kept the place as %s %s %s"):format(tostring(saved.point), tostring(saved.x), tostring(saved.y)))
 		end
-		if saved.page ~= "appearance" then fail(scenario, "kept the page as " .. tostring(saved.page)) end
+		if saved.page ~= "when" then fail(scenario, "kept the page as " .. tostring(saved.page)) end
 		if not saved.previewShown then fail(scenario, "previewShown was not kept") end
 		for key in pairs(Mock.sv.profile) do
 			if key == "window" then fail(scenario, "the profile holds the window's state") end
@@ -960,8 +960,8 @@ do
 		if not (point and point[1] == "TOPLEFT" and point[4] == 100 and point[5] == -50) then
 			fail(scenario, "after a reload the window is not where it was left")
 		end
-		if again.OptionsTab() ~= "appearance" then fail(scenario, "after a reload it opened on " .. tostring(again.OptionsTab())) end
-		if w and not again.WindowUI.RowShown("appearance.font") then fail(scenario, "after a reload the Text fold is shut") end
+		if again.OptionsTab() ~= "when" then fail(scenario, "after a reload it opened on " .. tostring(again.OptionsTab())) end
+		if w and not again.WindowUI.RowShown("advanced.retryCooldown") then fail(scenario, "after a reload the Timing fold is shut") end
 		again.Prompt:ExitTest()
 		noErrors(scenario, again)
 	end)
