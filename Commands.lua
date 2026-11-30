@@ -966,6 +966,9 @@ do
 		-- My own words: free text, so kept as the player has it too.
 		["ask.own"] = true,
 		["ask.inTowns"] = true,
+		["ask.rest"] = true,
+		["ask.targetNow"] = true,
+		["ask.minLevel"] = true,
 	}
 
 	-- Defaults that are not a constant: the phrase box is filled from the chosen

@@ -17,6 +17,11 @@
   clicked; arrow keys and a right-click type a place; *Done* or Escape locks
   the prompt. Grid and Snap keep their settings.
 
+- **Asking for a buff:** three settings under *Ask people for a buff I'm
+  missing*: *Wait between asks* (two minutes as before, 0 for none),
+  *Someone I target can be asked at once* (off) and *Lowest level to ask*
+  (anybody).
+
 ### Fixes
 - **In a fight, my key casts:** Shift with your key casts its Shift spell
   again when a bar button with the Manners macro sits on a Shift key, and

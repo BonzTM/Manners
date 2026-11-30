@@ -693,6 +693,9 @@ ns.WindowLayout = {
 					} },
 					{ "who.askOwn", indent = true },
 					{ "who.askInTowns", indent = true },
+					{ "who.askRest", indent = true },
+					{ "who.askTargetNow", indent = true },
+					{ "who.askMinLevel", indent = true },
 				} },
 			},
 			subpages = {
@@ -1140,6 +1143,7 @@ ns.WindowLayout = {
 		["advanced.retryCooldown"] = { kind = "seconds" },
 		["advanced.scanInterval"] = { kind = "seconds" },
 		["who.cureSeconds"] = { kind = "seconds" },
+		["who.askRest"] = { kind = "seconds", zero = L["No wait"] },
 		["when.refreshUnder"] = { kind = "minutes" },
 		["who.quietShortMinutes"] = { kind = "minutes" },
 		["when.selfLead"] = { kind = "minutes", zero = L["Automatic"] },
@@ -1239,6 +1243,9 @@ ns.WindowLayout = {
 		["who.askOrderReset"] = "who.ask",
 		["who.askOwn"] = "who.ask",
 		["who.askInTowns"] = "who.ask",
+		["who.askRest"] = "who.ask",
+		["who.askTargetNow"] = "who.ask",
+		["who.askMinLevel"] = "who.ask",
 		-- Share the group with other Manners users, the same.
 		["who.share"] = "who.group",
 		-- Detect Invisibility to passers-by too, shown only once the buff is ticked.

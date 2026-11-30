@@ -558,6 +558,12 @@ local defaults = {
 			-- My own words (Ask.lua, line "own"): empty until written.
 			own = "",
 			inTowns = false,
+			-- Pace (Ask.lua): the wait after any ask in seconds (Ask.REST_SECONDS),
+			-- whether somebody you target is asked through it, and the lowest
+			-- level asked (0 is anybody).
+			rest = 120,
+			targetNow = false,
+			minLevel = 0,
 			-- The order a paladin's blessings are asked for (Ask.lua,
 			-- ask.blessingOrder): none here, which is Automatic.
 		},
@@ -6033,6 +6039,8 @@ local LIMITS = {
 	{ "timing", "ownSkipMinutes", 0, 240 },
 	{ "timing", "graceSeconds", 10, 180 },
 	{ "filters", "minLevel", 1, ns.MaxPlayerLevel },
+	{ "ask", "rest", 0, 600 },
+	{ "ask", "minLevel", 0, ns.MaxPlayerLevel },
 	{ "filters", "refreshUnder", 1, 60 },
 	{ "filters", "refreshRaid", 1, 4 },
 	{ "filters", "manaFloor", 0, 90 },

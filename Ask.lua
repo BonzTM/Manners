@@ -381,7 +381,9 @@ end
 
 -- nil when an ask may be offered now, else why not: "off", "fight", "battle",
 -- "town" or "rest". The scan, the arming and /manners debug ask it alike.
-function Ask.HeldBack(db, now)
+-- `pointed`: the entry is somebody you targeted yourself, who is offered
+-- through the rest wait when "Someone I target can be asked at once" is on.
+function Ask.HeldBack(db, now, pointed)
 	if not (db and type(db.sources) == "table" and db.sources.ask == true) then return "off" end
 	local prompt = ns.Prompt
 	if InCombatLockdown() or (prompt and prompt.armedForFight == true) then return "fight" end
@@ -391,7 +393,10 @@ function Ask.HeldBack(db, now)
 	-- Only a plain "not resting" is the world: a client that will not say is
 	-- taken for a city, as every other spoken line takes a silence for a no.
 	if not (type(db.ask) == "table" and db.ask.inTowns == true) and ns.Resting() ~= false then return "town" end
-	if Ask.lastAt and now - Ask.lastAt < Ask.REST_SECONDS then return "rest" end
+	local ask = type(db.ask) == "table" and db.ask or nil
+	local rest = ask and type(ask.rest) == "number" and ask.rest or Ask.REST_SECONDS
+	if pointed == true and ask and ask.targetNow == true then return nil end
+	if Ask.lastAt and now - Ask.lastAt < rest then return "rest" end
 	return nil
 end
 
@@ -555,7 +560,7 @@ local function Want(name, class, unit, grouped, level, me, now)
 			for i, key in ipairs(Ask.BlessingOrder(me.hasMana == true)) do
 				local buff = ns.FindBuff(class, key)
 				if buff and Suits(buff, me, unit, grouped, level, own and i == 1)
-					and Wearing(buff, now) == false and not AskedByOtherPaladin(name, key, now)
+					and Wearing(buff, now) == false and (me.bypass or not AskedByOtherPaladin(name, key, now))
 					and not AskedLately(name, class, buff, now) then
 					return buff
 				end
@@ -566,7 +571,7 @@ local function Want(name, class, unit, grouped, level, me, now)
 		local preferred = auto and (me.hasMana and auto.mana or auto.other)
 		local first = preferred and ns.FindBuff(class, preferred)
 		if first and Suits(first, me, unit, grouped, level) and Wearing(first, now) == false
-			and not AskedByOtherPaladin(name, first.key, now)
+			and (me.bypass or not AskedByOtherPaladin(name, first.key, now))
 			and not AskedLately(name, class, first, now) then
 			return first
 		end
@@ -738,6 +743,12 @@ local function Consider(unit, grouped, pointed, taken, db, now)
 
 	local level = plain(UnitLevel(unit))
 	if type(level) ~= "number" or level < 1 then level = nil end
+	-- Lowest level to ask: a level the client withholds never blocks them.
+	local ask = type(db.ask) == "table" and db.ask or nil
+	local lowest = ask and ask.minLevel
+	if type(lowest) == "number" and lowest > 0 and level and level < lowest then return nil end
+	-- Somebody you target, with that switch on, is not held by an ask of another of their class.
+	me.bypass = pointed == true and ask ~= nil and ask.targetNow == true
 	local buff = Want(full, class, unit, grouped, level, me, now)
 	local mine = buff and Wrap(class, buff)
 	if not mine then return nil end
@@ -754,6 +765,7 @@ local function Consider(unit, grouped, pointed, taken, db, now)
 		buff = mine,
 		reason = "ask",
 		ask = true,
+		pointed = pointed == true,
 		inGroup = grouped == true,
 		priority = Ask.PRIORITY,
 		ranged = true,
@@ -770,7 +782,10 @@ end
 -- Somebody to ask, or nil. `queue` is what BuildQueue offers this scan:
 -- nobody on it is asked for anything, since they have a buff coming.
 function Ask.Find(queue, db, now)
-	if Ask.HeldBack(db, now) then return nil end
+	-- The rest wait may be passed by the person you target (HeldBack): the
+	-- others are held to it below.
+	local resting = Ask.HeldBack(db, now) == "rest"
+	if Ask.HeldBack(db, now, true) then return nil end
 	local class = ns.caps and ns.caps.class
 	if type(class) ~= "string" then return nil end
 	me.class = class
@@ -790,6 +805,7 @@ function Ask.Find(queue, db, now)
 	-- True once the walk can stop: the one asked last scan, or with none to
 	-- prefer, the first found.
 	local function Take(unit, grouped, pointed)
+		if resting and not pointed then return false end
 		local entry = Consider(unit, grouped, pointed, taken, db, now)
 		if not entry then return false end
 		taken[entry.name] = true
@@ -858,7 +874,7 @@ function ns.AskArm(R, S, entry)
 	local macro, line, source
 	local name, key = entry.name, entry.buff.key
 	local wanted = entry.buff.wanted
-	if db and not Ask.HeldBack(db, now) and not ns.IsBlocked(name, key, now)
+	if db and not Ask.HeldBack(db, now, entry.pointed) and not ns.IsBlocked(name, key, now)
 		and not (wanted and entry.class and AskedLately(name, entry.class, wanted, now))
 		-- Landed on you since the scan that found them: nothing left to ask for.
 		and not (wanted and Wearing(wanted, now) ~= false) then
@@ -931,7 +947,7 @@ function Ask.Summary(entry, slot)
 	local out = {}
 	local db = Profile()
 	local macro, line = nil, nil
-	if db and not Ask.HeldBack(db, GetTime()) then macro, line = Ask.MacroFor(entry, slot) end
+	if db and not Ask.HeldBack(db, GetTime(), entry.pointed) then macro, line = Ask.MacroFor(entry, slot) end
 	if not macro then
 		out[#out + 1] = L["|cffffcc66Does nothing:|r %s."]:format(L["nobody can be asked just now"])
 		return out

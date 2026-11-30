@@ -598,6 +598,40 @@ function Page.AddAskControls(args)
 		get = function() return ns.db.profile.ask.inTowns == true end,
 		set = function(_, v) ns.db.profile.ask.inTowns = v == true end,
 	}
+	args.askRest = {
+		type = "range",
+		name = L["Wait between asks"],
+		desc = L["After you ask somebody, nobody else is asked for this long. 0 is no wait. The same person is still asked for a buff only once in ten minutes."],
+		order = 14.82,
+		min = 0,
+		max = 600,
+		step = 10,
+		hidden = off,
+		get = function() return ns.db.profile.ask.rest end,
+		set = function(_, v) ns.db.profile.ask.rest = v end,
+	}
+	args.askTargetNow = {
+		type = "toggle",
+		name = L["Someone I target can be asked at once"],
+		desc = L["On: the person you target yourself is offered even while the wait between asks runs, and at once after you asked another of their class. The same person is still not asked twice in ten minutes, and nobody is asked in a fight."],
+		order = 14.84,
+		width = "full",
+		hidden = off,
+		get = function() return ns.db.profile.ask.targetNow == true end,
+		set = function(_, v) ns.db.profile.ask.targetNow = v == true end,
+	}
+	args.askMinLevel = {
+		type = "range",
+		name = L["Lowest level to ask"],
+		desc = L["Nobody below this level is asked. 0 asks anybody. Somebody whose level the game does not tell is still asked."],
+		order = 14.86,
+		min = 0,
+		max = ns.MaxPlayerLevel(),
+		step = 1,
+		hidden = off,
+		get = function() return ns.db.profile.ask.minLevel end,
+		set = function(_, v) ns.db.profile.ask.minLevel = v end,
+	}
 end
 
 -- A hunter's pet (HunterPet.lua): care, a switch each, held to Myself, and the

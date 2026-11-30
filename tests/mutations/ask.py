@@ -66,7 +66,7 @@ mutate("Ask.lua",
        expect=RESTS, script=S)
 
 mutate("Ask.lua",
-       "\tif Ask.lastAt and now - Ask.lastAt < Ask.REST_SECONDS then return \"rest\" end\n",
+       "\tif Ask.lastAt and now - Ask.lastAt < rest then return \"rest\" end\n",
        "",
        "ask: no rest between two asks",
        expect=RESTS, script=S)
@@ -112,7 +112,7 @@ mutate("Ask.lua",
 # The scan holds an ask back in a city; the arming of a name the prompt kept
 # has to as well.
 mutate("Ask.lua",
-       "\tif db and not Ask.HeldBack(db, now) and not ns.IsBlocked(name, key, now)\n",
+       "\tif db and not Ask.HeldBack(db, now, entry.pointed) and not ns.IsBlocked(name, key, now)\n",
        "\tif db and not ns.IsBlocked(name, key, now)\n",
        "ask: a kept name armed whatever holds asking back",
        expect=TOWN, script=S)
