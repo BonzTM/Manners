@@ -119,6 +119,8 @@ local FALLBACK_ICON = "Interface\\Icons\\Spell_Shadow_RaiseDead"
 local GLOW = "Interface\\AddOns\\Manners\\Textures\\RingSq"
 
 local button, header, icon, glow, pulse, nameText, keyText, cooldown, fader
+-- Where the move mode keeps this button (moments.places), with the cards' places.
+local KEY = "@breakfree"
 local armedMacro, placedKey, paintedKey
 -- Whether the last paint was bright, and how often it turned bright this fight
 -- (the fight summary on the trail).
@@ -436,10 +438,18 @@ end
 local function Place(p)
 	placedIcon, placedScale = p.iconSize, p.scale
 	local size = Layout.Size(p)
-	local key = tostring(size)
+	local sx, sy = Layout.Spot(KEY)
+	local key = size .. ":" .. tostring(sx) .. ":" .. tostring(sy)
 	if key == placedKey then return end
 	placedKey = key
-	Layout.PlaceRight(button, R.button, p)
+	Layout.PlaceRight(button, R.button, p, KEY)
+end
+
+-- Put again where the player's move left it. Out of a fight only.
+function BreakFree.Replace()
+	placedKey = nil
+	local db = Profile()
+	if button and db and not InCombatLockdown() then Place(db.prompt) end
 end
 
 -- A press, by its key or a left click: in a fight too (an insecure PreClick
@@ -870,6 +880,8 @@ function BreakFree.State()
 end
 
 function BreakFree:Button() return button end
+-- The spell it casts, for the move mode's label.
+function BreakFree.Name() local info = Known() return info and info.name or nil end
 function BreakFree:Header() return header end
 -- What it shows: the spell's name over it, the key under it, the glow.
 function BreakFree:Look()

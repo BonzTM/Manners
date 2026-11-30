@@ -210,8 +210,9 @@ do
 					if realStrata then return realStrata(self, s, ...) end
 				end
 			end
-			if not ns.Moments.Preview(nil, true) or not ns.Moments.Anchor():IsMouseEnabled() then
-				fail(scenario, "the safe combat prompt preview could not be dragged")
+			local movedSlot = ns.Moments:Slot(ns.caps.moments.byKey[key].row.slot)
+			if not ns.Moments.Preview(nil, true) or not (movedSlot.handle and movedSlot.handle:IsMouseEnabled()) then
+				fail(scenario, "the safe combat prompt move could not be dragged")
 			end
 			if strata[#strata] ~= "FULLSCREEN_DIALOG" then
 				fail(scenario, "the preview is drawn under the options window: " .. tostring(strata[#strata]))
@@ -239,13 +240,13 @@ do
 			if not ns.Moments.Previewing() then
 				fail(scenario, "changing the look did not show the combat prompt to see the change")
 			end
+			-- A preview that is no move only shows: nothing in it takes a drag or a click.
 			ns.Moments.Preview()
 			local anchorFrame = ns.Moments.Anchor()
-			local up = anchorFrame:GetScript("OnMouseUp")
-			if up then up(anchorFrame, "RightButton") end
-			if ns.Moments.Previewing() then
-				fail(scenario, "a right-click on the preview did not finish it")
+			if anchorFrame:IsMouseEnabled() or (movedSlot.handle and movedSlot.handle:IsMouseEnabled()) then
+				fail(scenario, "a preview that is no move can be dragged")
 			end
+			ns.Moments.EndPreview()
 			local allOff = H.findOption(ns.optionsTable, "combatActionAllOff")
 			local status = H.findOption(ns.optionsTable, "combatActionStatus")
 			if not (allOff and status) then
@@ -936,8 +937,7 @@ do
 				local stackLine = hint.name()
 				ns.db.profile.moments.layout = "row"
 				local rowLine = hint.name()
-				ns.db.profile.moments.layout = "free"
-				if stackLine == hint.name() or stackLine == rowLine or rowLine == hint.name() then
+				if stackLine == rowLine then
 					fail(scenario, "the line under the choice does not say what a drag does for each choice")
 				end
 				ns.db.profile.moments.promptX, ns.db.profile.moments.promptY, ns.db.profile.moments.places = nil, nil, nil
@@ -946,7 +946,7 @@ do
 				if reset.hidden() then fail(scenario, "Reset position is hidden after a card was moved") end
 			end
 		end
-		ns.db.profile.moments.layout = "free"
+		ns.db.profile.moments.layout = "row"
 		ns.db.profile.moments.places = nil
 		-- Dropped where it is let go: the snap has its own file (combat-placement.lua).
 		ns.db.profile.moments.moveSnap = false
@@ -1268,7 +1268,7 @@ do
 			-- Where a card's centre sits, from the buff prompt's.
 			local function centre(button)
 				local p = button.points[#button.points]
-				if p[2] == prompt then return p[4], p[5] end
+				if p[2] == prompt or p[2] == ns.PromptMove.Anchor() then return p[4], p[5] end
 				local q = at.points[#at.points]
 				return q[4] + p[4], q[5] + p[5]
 			end
@@ -1283,7 +1283,7 @@ do
 			end
 			-- Each where I drag it: every card has its own handle; one dropped on the
 			-- other, or on the buff prompt, lands just clear of it, and that is kept.
-			m.layout, m.places = "free", nil
+			m.layout, m.places = "row", nil
 			-- Dropped where let go: the snap has its own file (combat-placement.lua).
 			m.moveSnap = false
 			prompt.GetCenter = function() return 683, 300 end

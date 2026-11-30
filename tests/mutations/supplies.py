@@ -41,14 +41,14 @@ mutate("Modules/MyBuffs/Supplies.lua",
        expect="supplies: a right-click skips it for the skip time", script=S)
 
 mutate("Modules/MyBuffs/Supplies.lua",
-       "\tif moving or not db.prompt.locked then\n\t\tDisarm()\n",
-       "\tif moving or not db.prompt.locked then\n",
+       "\tif not db.prompt.locked then\n\t\tDisarm()\n",
+       "\tif not db.prompt.locked then\n",
        "supplies: armed while unlocked",
        expect="supplies: unlocked it shows, arms nothing, and a drag keeps its place", script=S)
 
 mutate("Modules/MyBuffs/Supplies.lua",
-       "\t\tself:StopMovingOrSizing()\n\t\tSavePosition()\n",
-       "\t\tself:StopMovingOrSizing()\n",
+       "\ts.point, s.relPoint, s.x, s.y = \"CENTER\", \"CENTER\", Round(x), Round(y)\n",
+       "",
        "supplies: a drag is not kept",
        expect="supplies: unlocked it shows, arms nothing, and a drag keeps its place", script=S)
 
@@ -94,24 +94,19 @@ mutate("Modules/MyBuffs/Supplies.lua",
        "supplies: nothing under the button says what it is",
        expect="supplies: the button is named and moved from My own buffs", script=S)
 mutate("Modules/MyBuffs/Supplies.lua",
-       "if db and (moving or not db.prompt.locked) and not InCombatLockdown()",
-       "if db and (not db.prompt.locked) and not InCombatLockdown()",
-       "supplies: the mover cannot drag it with the prompt locked",
+       "function SPEC.canDrag() return Mover.IsOpen(PromptMove.host) and not InCombatLockdown() end",
+       "function SPEC.canDrag() return false end",
+       "supplies: the mover cannot drag it in the move mode",
+       expect="supplies: unlocked it shows, arms nothing, and a drag keeps its place", script=S)
+mutate("Modules/MyBuffs/Supplies.lua",
+       "\thandle.moverArt.name:SetText(SPEC.name())\n",
+       "",
+       "supplies: the mover shows no outline naming the button",
        expect="supplies: the button is named and moved from My own buffs", script=S)
 mutate("Modules/MyBuffs/Supplies.lua",
-       "\tplate:SetShown(moving)",
-       "\tplate:SetShown(false)",
-       "supplies: the mover shows no plate naming the button",
-       expect="supplies: the button is named and moved from My own buffs", script=S)
-mutate("Modules/MyBuffs/Supplies.lua",
-       "function Supplies:Pull()\n\tmoving = false",
-       "function Supplies:Pull()\n\tmoving = moving",
+       "function Supplies:Pull()\n\tSupplies.Stop()",
+       "function Supplies:Pull()\n\tlocal _ = Supplies.Stop",
        "supplies: a fight leaves the button in the mover",
-       expect="supplies: the button is named and moved from My own buffs", script=S)
-mutate("Modules/MyBuffs/Supplies.lua",
-       "\tif moving or not db.prompt.locked then",
-       "\tif not db.prompt.locked then",
-       "supplies: the button stays armed while it is moved",
        expect="supplies: the button is named and moved from My own buffs", script=S)
 mutate("Core.lua",
        "x = -170, y = 300, size = 48 },",

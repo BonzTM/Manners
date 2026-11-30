@@ -237,11 +237,12 @@ do
 		prompt.SetPoint, prompt.ClearAllPoints = setPoint, clear
 		-- Nothing waits for the end of the fight but the end itself.
 		ns.Prompt.pendingStyle = nil
-		-- The fight ends with the prompt still unlocked: it can be moved again.
+		-- The fight ended the move cleanly: the prompt was locked, so nothing comes back
+		-- when it is over.
 		Mock.inCombat = false
 		ns.addon:PLAYER_REGEN_ENABLED()
-		if not Mover.IsOpen(PM.host) then fail(scenario, "the move did not come back after the fight") end
-		ns.addon:HandleSlash("lock")
+		if Mover.IsOpen(PM.host) then fail(scenario, "the move came back after the fight") end
+		if p.locked ~= true then fail(scenario, "a fight left the prompt unlocked") end
 	end
 	done()
 end
@@ -280,7 +281,7 @@ local function warrior(scenario)
 	local pummel, bash = ns.caps.moments.byKey["combat-interrupt-pummel"], ns.caps.moments.byKey["combat-interrupt-shield-bash"]
 	if not (pummel and bash) then fail(scenario, "SKIPPED -- both interrupts were not learned") return nil end
 	ns.db.profile.moments["combat-interrupt-pummel"], ns.db.profile.moments["combat-interrupt-shield-bash"] = true, true
-	ns.db.profile.moments.layout = "free"
+	ns.db.profile.moments.layout = "row"
 	ns.db.profile.moments.places, ns.db.profile.moments.promptX, ns.db.profile.moments.promptY = nil, nil, nil
 	local prompt, p = ns.Prompt:GetButton(), ns.db.profile.prompt
 	prompt.GetCenter = function()
@@ -309,8 +310,9 @@ do
 		a.handle:GetScript("OnMouseDown")(a.handle, "LeftButton")
 		local bar = Mover.Bar(true)
 		if not ((bar.coords:GetText() or ""):find(",", 1, true)) then fail(scenario, "no coordinates for the picked box") end
-		local layout = bar.extras and bar.extras.layout
-		if not (layout and layout:IsShown()) then fail(scenario, "no Each where I drag it on the shared bar") end
+		local reset = bar.extras and bar.extras.reset
+		if not (reset and reset:IsShown()) then fail(scenario, "no Reset all on the shared bar") end
+		if bar.extras.layout then fail(scenario, "Each where I drag it is still on the bar") end
 		bar.done:GetScript("OnClick")(bar.done)
 		if p.locked ~= true or Mover.IsOpen() or ns.Moments.Previewing() then fail(scenario, "Done left the prompt unlocked or the cards up") end
 		-- The cards' button unlocks the prompt into the same move.

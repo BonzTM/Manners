@@ -166,6 +166,8 @@ for i = 1, 4 do PARTY[i] = "party" .. i end
 -- it is fading to. paintedKey, keyLabel, armedMacro, placedKey: what was last
 -- painted, the key it is bound to, the macro on it and where it was put. list:
 -- the cures it casts, in order; spells: the same as a set.
+-- Where the move mode keeps the first cure button (moments.places).
+local KEY = "@cure"
 local slots = {}
 for index = 1, 2 do
 	slots[index] = { index = index, visible = false, fadeFrom = 0, fadeTo = 0, fadeAt = 0,
@@ -386,15 +388,27 @@ local function Place(p)
 	local beside = bf and bf.Applies() and bf:Button() or nil
 	placedBeside = beside ~= nil
 	local first, second = slots[1], slots[2]
-	local key = size .. ":" .. tostring(placedBeside)
+	local sx, sy = Layout.Spot(KEY)
+	local key = size .. ":" .. tostring(placedBeside) .. ":" .. tostring(sx) .. ":" .. tostring(sy)
 	if key ~= first.placedKey then
 		first.placedKey = key
-		Layout.PlaceRight(first.button, beside or R.button, p)
+		Layout.PlaceRight(first.button, beside or R.button, p, KEY)
 	end
 	if second.button and tostring(size) ~= second.placedKey then
 		second.placedKey = tostring(size)
 		Layout.PlaceBelow(second.button, first.button, p)
 	end
+end
+
+-- Put again where the player's move left it (the second button hangs below the first).
+-- Out of a fight only.
+function CureFight.Replace()
+	local db = Profile()
+	local first = slots[1]
+	if not (first.button and db) or InCombatLockdown() then return end
+	first.placedKey = nil
+	if slots[2].button then slots[2].placedKey = nil end
+	Place(db.prompt)
 end
 
 -- Where only the game knows (slot.gameOn): inside the moment the first of two

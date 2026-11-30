@@ -76,10 +76,10 @@ do
 		ns.OpenOptions("who", true)
 		local move = UI.header.move
 		if not move then return end
-		if label(move) ~= "Move the prompt" then
+		if label(move) ~= "Move" then
 			fail(scenario, "locked, the header's button reads " .. tostring(label(move)))
 		end
-		if not (move:IsEnabled()) then fail(scenario, "Move the prompt is greyed out while no fight is on") end
+		if not (move:IsEnabled()) then fail(scenario, "Move is greyed out while no fight is on") end
 
 		press(move)
 		if p.locked ~= false then fail(scenario, "pressing Move the prompt left the prompt locked") end
@@ -90,26 +90,21 @@ do
 			fail(scenario, "the options window stayed up over the prompt it was asked to move")
 		end
 
-		-- Reopened while it is still unlocked: the same button, now Lock it.
-		ns.OpenOptions("who", true)
-		if label(UI.header.move) ~= "Lock it" then
-			fail(scenario, "unlocked, the header's button reads " .. tostring(label(UI.header.move)))
+		-- Done ends the move: locked, and the window back on the page it was opened from.
+		if not ns.PromptMove.Active() then fail(scenario, "pressing Move opened no move mode") end
+		ns.Mover.Bar(true).done:GetScript("OnClick")(ns.Mover.Bar(true).done)
+		if p.locked ~= true then fail(scenario, "Done left the prompt unlocked") end
+		if not (ns.OptionsOpen() and UI.page == "who") then
+			fail(scenario, "Done did not bring the options back on the page the move was opened from: " .. tostring(UI.page))
 		end
-		Mock.printed = {}
-		press(UI.header.move)
-		if p.locked ~= true then fail(scenario, "pressing Lock it left the prompt unlocked") end
-		if not said():find("locked.", 1, true) or said():find("unlocked", 1, true) then
-			fail(scenario, "Lock it said " .. said())
-		end
-		if not ns.OptionsOpen() then fail(scenario, "locking took the window away") end
-		if label(UI.header.move) ~= "Move the prompt" then
-			fail(scenario, "locked again, the header's button reads " .. tostring(label(UI.header.move)))
+		if label(UI.header.move) ~= "Move" then
+			fail(scenario, "after Done, the header's button reads " .. tostring(label(UI.header.move)))
 		end
 
-		-- And the setting every other place reads is the one it wrote.
+		-- Look's old Lock position switch is a Move button now.
 		local locked = ns.optionsTable.args.appearance.args.locked
-		if not (locked and locked.get({ "locked" }) == true) then
-			fail(scenario, "profile.prompt.locked, the saved setting, is not what Lock position reads")
+		if not (locked and locked.type == "execute" and locked.name == "Move") then
+			fail(scenario, "Look's Unlock switch is not a Move button")
 		end
 	end)
 end
@@ -136,7 +131,7 @@ do
 		elseif a0 < 130 then
 			fail(scenario, "the buttons crowd the title: the first starts at " .. a0)
 		end
-		for _, text in ipairs({ ns.L["Move the prompt"], ns.L["Lock it"] }) do
+		for _, text in ipairs({ ns.L["Move"] }) do
 			if UI.Measure(text) + 12 > UI.header.move:GetWidth() then
 				fail(scenario, ("the button is %d wide, too narrow for %q"):format(UI.header.move:GetWidth(), text))
 			end
@@ -234,16 +229,6 @@ do
 			if not option.disabled({}) then fail(scenario, "the model's button is live in a fight") end
 		end
 
-		-- Lock it is a flag the prompt reads, and works in a fight.
-		Mock.inCombat = false
-		ns.addon:HandleSlash("unlock")
-		Mock.inCombat = true
-		ns.RefreshOptionsDisplay()
-		if not move:IsEnabled() then
-			fail(scenario, "Lock it is greyed out in a fight, where a locked prompt is the one that casts")
-		end
-		press(move)
-		if p.locked ~= true then fail(scenario, "Lock it did nothing in a fight") end
 		Mock.inCombat = false
 		ns.RefreshOptionsDisplay()
 		if not move:IsEnabled() then fail(scenario, "Move the prompt stayed greyed out after the fight") end
@@ -334,7 +319,7 @@ do
 		if not (button and button:GetHeight() >= 30) then
 			fail(scenario, "the button is not big: " .. tostring(button and button:GetHeight()))
 		end
-		if label(button) ~= "Move the prompt" then fail(scenario, "the button reads " .. tostring(label(button))) end
+		if label(button) ~= "Move" then fail(scenario, "the button reads " .. tostring(label(button))) end
 		for _, path in ipairs(list) do
 			local where = UI.Where(path)
 			if where and UI.RowShown(path) and where.e.y + (where.e.row.fieldTop or 0) < move.e.y then
@@ -342,15 +327,14 @@ do
 			end
 		end
 
-		-- It is the same control as the header's: pressed, it unlocks, and the
-		-- window steps aside; reopened, it reads Lock it and locks.
+		-- It is the same control as the header's: pressed, it opens the one move mode and
+		-- the window steps aside; Done locks and brings the window back on Look.
 		press(button)
 		if ns.db.profile.prompt.locked ~= false then fail(scenario, "pressing the button did not unlock") end
-		ns.OpenOptions("appearance", true)
-		local again = UI.Where("appearance.move").e.row.button
-		if label(again) ~= "Lock it" then fail(scenario, "unlocked, the button reads " .. tostring(label(again))) end
-		press(again)
-		if ns.db.profile.prompt.locked ~= true then fail(scenario, "Lock it did not lock") end
+		if not ns.PromptMove.Active() then fail(scenario, "pressing the button opened no move mode") end
+		ns.Mover.Bar(true).done:GetScript("OnClick")(ns.Mover.Bar(true).done)
+		if ns.db.profile.prompt.locked ~= true then fail(scenario, "Done did not lock") end
+		if not (ns.OptionsOpen() and UI.page == "appearance") then fail(scenario, "Done did not come back to Look") end
 		ns.Prompt:ExitTest()
 	end)
 end
@@ -369,18 +353,13 @@ do
 				return
 			end
 			p.locked = true
-			if option.name({}) ~= "Move the prompt" then fail(scenario, "locked, it reads " .. tostring(option.name({}))) end
+			if option.name ~= "Move" then fail(scenario, "it reads " .. tostring(option.name)) end
 			option.func({})
-			if p.locked ~= false then fail(scenario, "the button did not unlock") end
-			if option.name({}) ~= "Lock it" then fail(scenario, "unlocked, it reads " .. tostring(option.name({}))) end
-			if not option.desc({}):find("does not buff anyone", 1, true) then
-				fail(scenario, "unlocked, its tooltip reads " .. option.desc({}))
+			if p.locked ~= false then fail(scenario, "the button did not open the move") end
+			if not option.desc({}):find("Done or Escape ends the move", 1, true) then
+				fail(scenario, "its tooltip reads " .. option.desc({}))
 			end
-			option.func({})
-			if p.locked ~= true then fail(scenario, "Lock it did not lock") end
-			if not option.desc({}):find("Done locks it again", 1, true) then
-				fail(scenario, "locked, its tooltip reads " .. option.desc({}))
-			end
+			ns.addon:HandleSlash("lock")
 			if option.hidden({}) then fail(scenario, "the control is hidden for a class with a prompt") end
 		end
 	end)
@@ -430,8 +409,8 @@ do
 		if said() ~= viaUnlock or viaUnlock == "" then
 			fail(scenario, ("/manners move said %q where /manners unlock says %q"):format(said(), viaUnlock))
 		end
-		if label(UI.header.move) ~= "Lock it" then
-			fail(scenario, "the open window's button still reads " .. tostring(label(UI.header.move)))
+		if label(UI.header.move) ~= "Move" then
+			fail(scenario, "the open window's button reads " .. tostring(label(UI.header.move)))
 		end
 		-- In a fight too: the same line, the setting written, nothing moved.
 		ns.addon:HandleSlash("lock")
@@ -475,7 +454,7 @@ for _, look in ipairs(LOOKS) do
 		if not name:find("Drag to move", 1, true) then fail(scenario, "the first line reads " .. name) end
 		-- Read as the eye does: a look that sets its second line in capitals,
 		-- letter-spaced or not, still says it.
-		if not sub:lower():gsub("%s+", ""):find("letgoanditlocksitself", 1, true) then
+		if not sub:lower():gsub("%s+", ""):find("doneorescapelocksit", 1, true) then
 			fail(scenario, "the second line reads " .. sub)
 		end
 		if sub:find("not buffing", 1, true) or sub:lower():find("|cffff8080", 1, true) then
@@ -484,7 +463,7 @@ for _, look in ipairs(LOOKS) do
 		-- Locked again, the person comes back and the line goes.
 		ns.addon:HandleSlash("lock")
 		ns.addon:Tick()
-		if tostring(R.subText:GetText()):find("Let go", 1, true) then
+		if tostring(R.subText:GetText()):find("Done or Escape", 1, true) then
 			fail(scenario, "the second line stayed after locking")
 		end
 	end)
@@ -511,7 +490,7 @@ do
 			ns.addon:HandleSlash("unlock")
 			ns.addon:Tick()
 			button.scripts.OnEnter(button)
-			for _, want in ipairs({ "Drag to move", "Let go and it locks itself", "not buffing while unlocked" }) do
+			for _, want in ipairs({ "Drag to move", "Done or Escape locks it", "not buffing while unlocked" }) do
 				if not tip():find(want, 1, true) then
 					fail(scenario, ("the tooltip does not say %q: %s"):format(want, (tip():gsub("\n", " / "))))
 				end

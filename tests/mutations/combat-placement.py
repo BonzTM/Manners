@@ -115,11 +115,6 @@ mutate("Prompt/Move.lua",
        "function Mover.Cancel()\n\tlocal d = drag\n",
        "combat-placement: a fight's start leaves the drag going",
        expect="combat-placement.lua: threw", script=S)
-mutate("Prompt/Move.lua",
-       "\tif grid then grid:Hide() end\n\tif panel then panel:Hide() end\n",
-       "\tif panel then panel:Hide() end\n",
-       "combat-placement: the grid stays up after the move",
-       expect=END, script=S)
 mutate("Modules/Combat/Moments.lua",
        "\tlocal k, s, us = 1, b:GetEffectiveScale(), UIParent:GetEffectiveScale()\n",
        "\tlocal k, s, us = 1, nil, nil\n",
@@ -152,23 +147,24 @@ mutate("Modules/Combat/Moments.lua",
        expect=TIMER, script=S)
 
 LAYOUT = N + "Each where I drag it on the bar seeds every card where it sits and goes back to the layout before"
-mutate("Modules/Combat/Placement.lua",
-       "\t\t\t\tmoments.places[key] = { x = slot.placedAt[1], y = slot.placedAt[2] }\n",
-       "\t\t\t\tmoments.places[key] = { x = slot.placedAt[1] + 40, y = slot.placedAt[2] }\n",
-       "combat-placement: the layout switch moves every card off where it sat",
-       expect=LAYOUT, script=S)
-mutate("Modules/Combat/Placement.lua",
-       "\t\tmoments.layout = (before == \"stack\") and \"stack\" or \"row\"\n",
-       "\t\tmoments.layout = \"row\"\n",
-       "combat-placement: the layout switch off forgets the layout before",
-       expect=LAYOUT, script=S)
-mutate("Modules/Combat/Placement.lua",
-       "\tif InCombatLockdown() or type(moments) ~= \"table\" then return end\n\tif on then\n",
-       "\tif type(moments) ~= \"table\" then return end\n\tif on then\n",
-       "combat-placement: the layout switch works in a fight",
-       expect=LAYOUT, script=S)
-mutate("Modules/Combat/Placement.lua",
-       "\t\t\tif moments.places and moments.places[key] == at then moments.places[key] = nil end\n",
+mutate("Modules/Combat/Init.lua",
+       "\t\tif moments.layout == \"free\" then moments.layout = \"row\" end\n",
        "",
-       "combat-placement: the layout switch off keeps the places it only seeded",
-       expect=LAYOUT, script=S)
+       "combat-placement: a save that chose Each where I drag it stays on a layout that is gone",
+       expect="a save with Each where I drag it was not made a row", script=S)
+mutate("Modules/Combat/Options.lua",
+       "values = { row = L[\"In a row\"], stack = L[\"All in one spot\"] },",
+       "values = { row = L[\"In a row\"], stack = L[\"All in one spot\"], free = \"Each where I drag it\" },",
+       "combat-placement: the placement choice still offers Each where I drag it",
+       expect="the placement choice still offers Each where I drag it", script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t(not stacked) and tonumber(moments.perLine) or nil)",
+       "\t\ttonumber(moments.perLine) or nil)",
+       "combat-placement: one spot lines its cards up in columns by Cards per line",
+       expect="the cards are not one after another in a line in one spot", script=S)
+
+mutate("Modules/Combat/Moments.lua",
+       "\tlocal fits, perLine, lines = Fit(order, free, places, ax, ay, dx, dy, W, H,\n",
+       "\tlocal fits, perLine, lines = Fit(order, false, places, ax, ay, dx, dy, W, H,\n",
+       "combat-placement: a row ignores the places cards were dragged to",
+       expect="the row lost the place a card was dragged to", script=S)

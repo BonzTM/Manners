@@ -126,13 +126,14 @@ do
 		registry:TriggerEvent("EditMode.Exit")
 		if p.locked ~= true then fail(scenario, "Edit Mode closed after a drag and the prompt stayed unlocked") end
 
-		-- Outside Edit Mode a drag locks as it always did.
+		-- Outside Edit Mode the button itself is not dragged (the move mode drags through
+		-- its own handle) and nothing locks on a release.
 		ns.addon:HandleSlash("unlock")
 		ns.Prompt:Refresh()
 		Mock.printed = {}
 		drag(ns)
-		if p.locked ~= true or not said():find("moved and locked", 1, true) then
-			fail(scenario, "after Edit Mode an ordinary drag no longer locks: " .. said())
+		if p.locked ~= false or said():find("locked", 1, true) then
+			fail(scenario, "after Edit Mode a release of the button itself locked the prompt: " .. said())
 		end
 	end)
 end

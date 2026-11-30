@@ -659,7 +659,7 @@ local function AddSelfControls(args)
 			ownApart = {
 				type = "toggle",
 				name = L["Put consumables on a button of their own"],
-				desc = L["Food, flasks, elixirs, scrolls and your weapon's oils, stones and poisons come up on a button of their own instead of on the prompt, with the item's name under it. Show and move the consumables button, just below, puts it where you want it; its key is set below too, and a right-click skips that item for now. It is never shown in a fight."],
+				desc = L["Food, flasks, elixirs, scrolls and your weapon's oils, stones and poisons come up on a button of their own instead of on the prompt, with the item's name under it. Move, just below, puts it where you want it; its key is set below too, and a right-click skips that item for now. It is never shown in a fight."],
 				order = 15.955,
 				width = "full",
 				hidden = NothingForSelf,
@@ -692,16 +692,13 @@ local function AddSelfControls(args)
 			-- Shown, named and dragged where it goes, as the combat prompt is moved.
 			ownApartMove = {
 				type = "execute",
-				name = function()
-					if ns.Supplies and ns.Supplies:Moving() then return L["Done moving"] end
-					return L["Show and move the consumables button"]
-				end,
-				desc = L["Shows the consumables button with its name over it. Drag it where you want it, then press Done or this button again."],
+				name = L["Move"],
+				desc = function() return Page.MoveDesc() end,
 				order = 15.9555,
 				hidden = function() return NothingForSelf() or ns.db.profile.ownBuffs.apart ~= true end,
 				disabled = function() return InCombatLockdown() end,
 				func = function()
-					if ns.Supplies then ns.Guard("consumables button", ns.Supplies.Move, ns.Supplies, not ns.Supplies:Moving()) end
+					if ns.PromptMove then ns.Guard("consumables button", ns.PromptMove.Begin) end
 				end,
 			},
 			ownApartKey = {

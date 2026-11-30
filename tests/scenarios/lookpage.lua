@@ -18,6 +18,16 @@
 -- starts with "lookpage:".
 
 local dir, H = ...
+
+-- The Manners prompt's gallery holds every shelf but Alarm, which is the combat card's
+-- own (Looks.COMBAT_ONLY, tests/scenarios/combat-neon.lua).
+local function PROMPT_SHELVES(Looks)
+	local out = {}
+	for _, cat in ipairs(Looks.CATEGORIES) do
+		if cat ~= "alarm" then out[#out + 1] = cat end
+	end
+	return out
+end
 local fail, load, drive = H.fail, H.load, H.drive
 
 local function noErrors(scenario, ns)
@@ -128,7 +138,7 @@ local function checkTabs(scenario, ns, row, class, want)
 	local _, sorting = Looks.Choices()
 	choose(ns, row, "all")
 	if not same(shownKeys(row), sorting) then fail(scenario, class .. ": All does not hold every look in order") end
-	for _, cat in ipairs(Looks.CATEGORIES) do
+	for _, cat in ipairs(PROMPT_SHELVES(Looks)) do
 		choose(ns, row, cat)
 		local want2 = {}
 		for _, key in ipairs(sorting) do
@@ -187,7 +197,7 @@ do
 	with(scenario, { class = "MAGE" }, function(ns, UI, row)
 		local Looks = ns.Looks
 		local seen = {}
-		for _, cat in ipairs(Looks.CATEGORIES) do
+		for _, cat in ipairs(PROMPT_SHELVES(Looks)) do
 			choose(ns, row, cat)
 			for _, key in ipairs(shownKeys(row)) do seen[key] = (seen[key] or 0) + 1 end
 		end
@@ -206,7 +216,7 @@ do
 			if not Looks.list[key] then fail(scenario, key .. " is marked New and is no look") end
 		end
 		-- All draws a heading over each shelf.
-		for _, cat in ipairs(Looks.CATEGORIES) do
+		for _, cat in ipairs(PROMPT_SHELVES(Looks)) do
 			local h = row.heads[cat]
 			if not (h and h:IsShown()) then fail(scenario, "All has no heading for " .. cat) end
 		end

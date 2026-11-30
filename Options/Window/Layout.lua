@@ -229,8 +229,8 @@ ns.WindowLayout = {
 	-- The window frame: shown on every page, so no page shows them.
 	header = {
 		preview = "general.previewStart",
-		-- Beside the preview: Move the prompt, which reads Lock it while the
-		-- prompt is unlocked. The same control leads Look (appearance.move).
+		-- Beside the preview: Move, which opens the one move mode. The same
+		-- control leads Look (appearance.move).
 		move = "general.moveToggle",
 		enabled = "general.enabled",
 		snooze = { "general.snooze5", "general.snooze15", "general.snooze30", "general.snooze60", "general.snooze120", "general.snooze240", "general.snoozeSession", "general.snoozeStop" },
@@ -1350,9 +1350,8 @@ ns.WindowLayout = {
 		["general.voiceHeader"] = true,
 		-- Snooze is a menu button in the header.
 		["general.snoozeHeader"] = true,
-		-- "Lock position": Look's first control is the Move the prompt button,
-		-- which reads Lock it while the prompt is unlocked and goes the same
-		-- way as /manners unlock and lock; the saved setting is the same.
+		-- "Move" under its old key (appearance.locked): Look's first control is the
+		-- Move button already, the same one mode; this twin is for the fallback dialog.
 		["appearance.locked"] = true,
 		-- "Cures", "Asking for buffs" and "In battlegrounds and arenas", the
 		-- fallback dialog's headings: the window has a home for each, titled

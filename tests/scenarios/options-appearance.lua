@@ -116,7 +116,7 @@ do
 			end
 		end
 		local names = {
-			locked = "Lock position", posPreset = "Where it sits", alpha = "Opacity",
+			locked = "Move", posPreset = "Where it sits", alpha = "Opacity",
 			style = "Panel style", bgColor = "Panel colour", accentByReason = "Colour by why they are offered",
 			reasonPalette = "Colour set", accentColor = "Colour to use otherwise", accentMode = "Put the colour on",
 			flashStyle = "Flash when someone buffs me", effects = "Animations",
@@ -139,8 +139,8 @@ do
 	local scenario = "the top of the Look tab says what each button does"
 	local ns, _, args = session(scenario)
 	if ns then
-		if text(args.locked.desc) ~= "Unlock to drag the prompt; it will not cast until you lock it again." then
-			fail(scenario, "Lock position says: " .. text(args.locked.desc))
+		if not text(args.locked.desc):find("Done or Escape ends the move", 1, true) then
+			fail(scenario, "Move says: " .. text(args.locked.desc))
 		end
 		Mock.inCombat = true
 		local notice = text(args.combatNotice.name)

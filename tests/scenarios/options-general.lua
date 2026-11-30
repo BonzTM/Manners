@@ -258,9 +258,9 @@ do
 		if strip() or shown(a.lockNow) then
 			fail(scenario, "the unlocked warning is up over a locked prompt")
 		end
-		locked.set({ "locked" }, false)
+		locked.func({ "locked" })
 		if p.locked ~= false then
-			fail(scenario, "Lock position unticked left the prompt locked")
+			fail(scenario, "Move left the prompt locked")
 		end
 		local up, line = strip()
 		if not (up and shown(a.lockNow)) then
@@ -279,30 +279,23 @@ do
 		if strip() then
 			fail(scenario, "locked, the unlocked warning stayed")
 		end
-		if locked.get({ "locked" }) ~= true then
-			fail(scenario, "Lock position does not read the lock")
-		end
 		noErrors(scenario, ns)
 	end
 end
 
 -- ------------------------------------------------------------------ 4
 do
-	local scenario = "start here: Lock position unticked while off says there is nothing to drag"
+	local scenario = "start here: Move while off says there is nothing to drag"
 	local ns = session(scenario)
 	if ns then
 		local locked = ns.optionsTable.args.appearance.args.locked
 		ns.addon:HandleSlash("off")
 		Mock.printed = {}
-		locked.set({ "locked" }, false)
+		locked.func({ "locked" })
 		if not said():find("no prompt to drag", 1, true) then
-			fail(scenario, "unlocked while off, and chat said nothing: " .. said())
+			fail(scenario, "moving while off, and chat said nothing: " .. said())
 		end
-		Mock.printed = {}
-		locked.set({ "locked" }, true)
-		if said():find("no prompt to drag", 1, true) then
-			fail(scenario, "locking said there is nothing to drag")
-		end
+		ns.addon:HandleSlash("lock")
 		ns.addon:HandleSlash("on")
 		noErrors(scenario, ns)
 	end

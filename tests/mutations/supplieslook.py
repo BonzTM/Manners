@@ -47,7 +47,7 @@ mutate("Looks/Painted.lua",
        expect="supplieslook: the button wears the look's socket", script=S)
 
 mutate("Modules/MyBuffs/Supplies.lua",
-       "\tWear(db)\n\tplate:SetShown(moving)\n",
-       "\tplate:SetShown(moving)\n",
+       "\t-- Before the unlocked branch: the drag placeholder wears the look too.\n\tWear(db)\n",
+       "",
        "supplieslook: the drag placeholder does not wear the look",
        expect="supplieslook: the button wears the look's socket", script=S)

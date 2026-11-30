@@ -429,7 +429,7 @@ for _, mode in ipairs({ "full", "short", "shift", "off" }) do
 		ns.addon:Tick()
 		local button = ns.Prompt:GetButton()
 		local said = hover(button)
-		for _, want in ipairs({ "Drag to move", "Let go and it locks itself", "not buffing while unlocked" }) do
+		for _, want in ipairs({ "Drag to move", "Done or Escape locks it", "not buffing while unlocked" }) do
 			if not has(said, want) then
 				fail(scenario, ("the drag tooltip does not say %q: %s"):format(want, tostring(said)))
 			end

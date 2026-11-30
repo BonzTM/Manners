@@ -747,7 +747,7 @@ do
 		row.tabs.all:GetScript("OnClick")(row.tabs.all, "LeftButton", false)
 		ns.RefreshOptionsDisplay()
 		local heads = {}
-		for i, c in ipairs(ns.Looks.CATEGORIES) do
+		for i, c in ipairs({ "minimal", "classic", "themed", "class" }) do
 			local h = row.heads[c]
 			if not (h and h:IsShown()) then
 				fail(scenario, "no heading for " .. c)
@@ -759,7 +759,7 @@ do
 			end
 		end
 		local index = {}
-		for i, c in ipairs(ns.Looks.CATEGORIES) do index[c] = i end
+		for i, c in ipairs({ "minimal", "classic", "themed", "class" }) do index[c] = i end
 		for _, card in ipairs(row.cards) do
 			if card:IsShown() then
 				local i = index[card.category]

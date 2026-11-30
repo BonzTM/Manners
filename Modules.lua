@@ -215,6 +215,8 @@ local MYBUFF_KEYS = {
 	ModuleActive = true,
 	ReadPet = true, PetHold = true, PetFromJournal = true,
 	PetJournalOwned = true, Supplies = true, RefreshOptionsDisplay = true,
+	-- The one move mode the consumables button joins (Prompt/Move.lua).
+	Mover = true, PromptMove = true,
 	ContextDecision = true, ContextTarget = true,
 }
 local MYBUFF_WRITES = {

@@ -15,9 +15,9 @@ NOCOMBAT = N + "with Manners: Combat off the prompt still moves"
 ONE = N + "Move the prompt and Move the cards are one move, shown together, closed by one Done"
 M = "Prompt/Move.lua"
 
-mutate(M,
-       "\tlocal opening = not Mover.IsOpen(HOST)\n\tMover.Open(HOST)\n",
-       "\tlocal opening = not Mover.IsOpen(HOST)\n",
+mutate("Prompt/Move.lua",
+       "\tMover.Open(HOST)\n\tlocal h = Handle()\n",
+       "\tlocal h = Handle()\n",
        "prompt-move: unlocking opens no move",
        expect=OPEN, script=S)
 mutate(M,
@@ -70,14 +70,9 @@ mutate(M,
        "\tbar.done = Button(bar, L[\"Done\"], 80, function() end)\n",
        "prompt-move: the bar's Done does nothing",
        expect=ESC, script=S)
-mutate(M,
-       "\tfighting = true\n\tif Mover.IsOpen(HOST) then Mover.Close(true) end\n",
-       "\tif Mover.IsOpen(HOST) then Mover.Close(true) end\n",
-       "prompt-move: the pull's own repaint opens the move again",
-       expect=FIGHT, script=S)
-mutate(M,
-       "\tfighting = true\n\tif Mover.IsOpen(HOST) then Mover.Close(true) end\n",
-       "\tfighting = true\n",
+mutate("Prompt/Move.lua",
+       "\tif was then Mover.Close(true) end\n",
+       "",
        "prompt-move: a fight's start leaves the move up",
        expect=FIGHT, script=S)
 mutate("Core.lua",
@@ -85,28 +80,18 @@ mutate("Core.lua",
        "",
        "prompt-move: the core never tells the move a fight began",
        expect=FIGHT, script=S)
-mutate(M,
-       "\tfighting = false\n\tPromptMove.Sync()\n",
-       "\tfighting = false\n",
-       "prompt-move: the move does not come back after the fight",
+mutate("Prompt/Move.lua",
+       "\t\tdb.prompt.locked = true\n\tend\nend\n\nfunction PromptMove.FightEnded",
+       "\t\tdb.prompt.locked = db.prompt.locked\n\tend\nend\n\nfunction PromptMove.FightEnded",
+       "prompt-move: a fight's start leaves the prompt unlocked",
        expect=FIGHT, script=S)
-mutate(M,
-       "\tif opening and partner and not partner.active() then\n",
-       "\tif opening and not partner.active() then\n",
-       "prompt-move: the move needs Manners: Combat",
-       expect="prompt-move.lua: threw", script=S)
-mutate(M,
-       "\t\tns.Guard(\"prompt move cards\", partner.start)\n",
+mutate("Prompt/Move.lua",
+       "\t\t\tns.Guard(\"prompt move providers\", p.start)\n",
        "",
        "prompt-move: unlocking the prompt brings no cards into the move",
        expect=ONE, script=S)
-mutate("Modules/Combat/Placement.lua",
-       "\tPromptMove.Join()\n",
-       "",
-       "prompt-move: Move the cards leaves the buff prompt out of the move",
-       expect=ONE, script=S)
 mutate("Modules/Combat/Moments.lua",
-       "\t\tif moving and ns.PromptMove and ns.PromptMove.Finish then\n",
+       "\t\tif moving and PromptMove.Finish then\n",
        "\t\tif false then\n",
        "prompt-move: ending Move the cards leaves the prompt unlocked",
        expect=ONE, script=S)

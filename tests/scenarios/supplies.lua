@@ -239,18 +239,25 @@ do
 					"consumables, the drag placeholder: its tooltip does not name " .. tostring(where) .. ": " .. table.concat(Mock.tooltip, " | "))
 			end
 		end
-		-- The anchor the client hands back after a drag.
-		Mock.geometry = true
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 333, 444)
-		b.scripts.OnDragStop(b)
-		Mock.geometry = nil
+		-- Unlocked is the one move mode: the button wears an outline and a name there, and
+		-- its own handle takes the drag (the button itself no longer does).
+		ns.db.profile.prompt.locked = true
+		ns.addon:HandleSlash("unlock")
+		local h = ns.Supplies:Handle()
+		if not (h and h:IsShown() and h.moverArt:IsShown()) then fail(scenario, "the button wears no outline in the move") return end
+		if b.scripts.OnDragStart then fail(scenario, "the button itself still takes a drag") end
+		ns.db.profile.moments.moveSnap = false
+		local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+		h:GetScript("OnDragStart")(h)
+		h.GetCenter = function() return sw / 2 + 333, sh / 2 + 444 end
+		h:GetScript("OnDragStop")(h)
 		local s = ns.db.profile.supplies
-		if s.point ~= "TOPLEFT" or s.relPoint ~= "BOTTOMLEFT" or s.x ~= 333 or s.y ~= 444 then
+		if s.point ~= "CENTER" or s.relPoint ~= "CENTER" or s.x ~= 333 or s.y ~= 444 then
 			fail(scenario, ("the drag was saved as %s %s %s %s"):format(tostring(s.point), tostring(s.relPoint),
 				tostring(s.x), tostring(s.y)))
 		end
-		ns.db.profile.prompt.locked = true
+		if ns.db.profile.prompt.locked ~= false then fail(scenario, "a drop locked the prompt") end
+		ns.addon:HandleSlash("lock")
 		tick(ns)
 		if not macro(ns) then fail(scenario, "locked again, the button holds nothing") end
 	end)
@@ -334,19 +341,21 @@ do
 		if ns.defaults.profile.supplies.size < 48 then fail(scenario, "the button is still small by default") end
 		if (b.caption:GetText() or "") == "" then fail(scenario, "nothing under the button says what it is") end
 		ns.db.profile.prompt.locked = true
-		ns.Supplies:Move(true)
-		if not b.plate:IsShown() then fail(scenario, "moving it shows no plate naming it") end
+		-- The options' Move opens the one move mode: the button is outlined and named in it.
+		ns.PromptMove.Begin()
+		local h = ns.Supplies:Handle()
+		if not (h and h:IsShown() and h.moverArt:IsShown() and h.moverArt.name:GetText() == "Manners: consumables") then
+			fail(scenario, "moving it shows no outline naming it")
+			return
+		end
 		if b:GetAttribute("macrotext1") ~= nil then fail(scenario, "the button is armed while it is moved") end
-		local moved = false
-		b.StartMoving = function() moved = true end
-		b.scripts.OnDragStart(b)
-		if not moved then fail(scenario, "a drag does not move it with the prompt locked") end
 		Mock.inCombat = true
 		ns.Supplies:Pull()
 		Mock.inCombat = false
 		if ns.Supplies:Moving() then fail(scenario, "a fight did not end the move") end
+		ns.addon:HandleSlash("lock")
 		tick(ns)
-		if b.plate:IsShown() then fail(scenario, "the plate stayed after the move") end
+		if h:IsShown() then fail(scenario, "the outline stayed after the move") end
 		if not (b:GetAttribute("macrotext1") or ""):find("/use", 1, true) then fail(scenario, "not armed again after the move") end
 	end)
 end
@@ -375,9 +384,9 @@ do
 			fail(scenario, "the unlocked placeholder lost its name")
 		end
 		ns.db.profile.prompt.locked = true
-		ns.Supplies:Move(true)
+		ns.PromptMove.Begin()
 		if not b.caption:IsShown() then fail(scenario, "the button being moved lost its name") end
-		ns.Supplies:Move(false)
+		ns.addon:HandleSlash("lock")
 		tick(ns)
 		if b.caption:IsShown() then fail(scenario, "the name came back after the move") end
 		opt.set(nil, true)

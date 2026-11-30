@@ -6,8 +6,9 @@
 -- offers the first one due (ns.SupplyEntry), by the same rules as "Myself".
 --
 -- A secure button of its own (MannersSupplies), with its own key
--- (Bindings.xml) and its own place (db.supplies, dragged while the prompt is
--- unlocked). Its macro is the prompt's own for the item (Prompt/Macro.lua,
+-- (Bindings.xml) and its own place (db.supplies, dragged in the one move mode
+-- the options' Move opens, Prompt/Move.lua, where it wears an outline and a name
+-- like everything else that moves). Its macro is the prompt's own for the item (Prompt/Macro.lua,
 -- ns.ItemMacro), armed out of combat only. Nothing of yours is used in a
 -- fight, so the fight always takes it away: a secure state driver, as Hide the
 -- prompt in combat uses (Prompt/Fight.lua, which says why a driver alone is
@@ -46,10 +47,11 @@ local PLACEHOLDER = "Interface\\Icons\\INV_Misc_Bag_08"
 local ROUND_MASK = "Interface\\AddOns\\Manners\\Textures\\Painted\\Mask"
 
 local button, icon, header, socket, mask
--- The item's name under the button, and the plate over it while it is moved.
-local caption, plate
--- Moving from My own buffs: shown, holding nothing, dragged by any press.
-local moving = false
+-- The item's name under the button.
+local caption
+-- The move mode's overlay on the button, and whether it is up.
+local handle, joined = nil, false
+local Mover, PromptMove = ns.Mover, ns.PromptMove
 local DEFAULT_SPOT = { point = "BOTTOM", relPoint = "BOTTOM", x = -170, y = 300 }
 -- The entry the macro is armed for, and the macro itself, written only when
 -- it changes.
@@ -152,16 +154,6 @@ local function Wear(db)
 	end
 end
 
--- Where a drag left it, in whole pixels.
-local function SavePosition()
-	local db = Profile()
-	if not db then return end
-	local point, _, relPoint, x, y = button:GetPoint(1)
-	local s = db.supplies
-	s.point, s.relPoint = point or "BOTTOM", relPoint or "BOTTOM"
-	s.x, s.y = math.floor((tonumber(x) or 0) + 0.5), math.floor((tonumber(y) or 0) + 0.5)
-	placedKey = nil
-end
 
 -- A left press: what a press on the prompt writes for one of your own.
 local function PreClick(_, mouse)
@@ -187,11 +179,11 @@ local function OnEnter(self)
 	local tip = _G.GameTooltip
 	if not tip then return end
 	tip:SetOwner(self, "ANCHOR_TOP")
-	if current and not moving then
+	if current and not joined then
 		tip:AddLine(L["Manners: consumables"], 1, 0.82, 0)
 		tip:AddLine(ns.BuffName(current.buff) or "", 1, 1, 1)
 		tip:AddLine(L["Left-click to use it, right-click to skip it for now."], 0.75, 0.75, 0.75, true)
-	elseif moving then
+	elseif joined then
 		tip:AddLine(L["Manners: consumables"], 1, 1, 1)
 		tip:AddLine(L["Drag it to move it."], 0.75, 0.75, 0.75, true)
 	else
@@ -213,12 +205,10 @@ function Supplies:Create()
 	button = CreateFrame("Button", "MannersSupplies", UIParent, "SecureActionButtonTemplate")
 	button:SetFrameStrata("MEDIUM")
 	button:SetClampedToScreen(true)
-	button:SetMovable(true)
 	button:RegisterForClicks("AnyDown")
 	-- A key press is a down click: without this the client takes it as neither
 	-- the action nor a release while ActionButtonUseKeyDown is off (Panel.lua).
 	button:SetAttribute("pressAndHoldAction", true)
-	button:RegisterForDrag("LeftButton")
 	socket = button:CreateTexture(nil, "BACKGROUND")
 	socket:SetAllPoints(button)
 	socket:Hide()
@@ -244,57 +234,16 @@ function Supplies:Create()
 	end
 	button:SetScript("PreClick", PreClick)
 	button:HookScript("OnClick", OnClick)
-	button:SetScript("OnDragStart", function(self)
-		local db = Profile()
-		if db and (moving or not db.prompt.locked) and not InCombatLockdown() then self:StartMoving() end
-	end)
 	-- What it is, under it, so a lone square on the screen reads as Manners'.
 	caption = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	caption:SetPoint("TOP", button, "BOTTOM", 0, -2)
 	caption:SetWidth(140)
 	caption:SetWordWrap(false)
 	button.caption = caption
-	-- The plate over it while it is moved from My own buffs: what it is, how to
-	-- move it, and the two ways out, as the combat prompt's mover has.
-	plate = CreateFrame("Frame", "MannersSuppliesMover", button)
-	plate:SetPoint("BOTTOM", button, "TOP", 0, 6)
-	plate:SetSize(260, 50)
-	plate:SetFrameStrata("DIALOG")
-	local back = plate:CreateTexture(nil, "BACKGROUND")
-	back:SetAllPoints()
-	back:SetColorTexture(0.05, 0.04, 0.03, 0.92)
-	local rim = plate:CreateTexture(nil, "BORDER")
-	rim:SetPoint("TOPLEFT", plate, "TOPLEFT", 0, 0)
-	rim:SetPoint("TOPRIGHT", plate, "TOPRIGHT", 0, 0)
-	rim:SetHeight(2)
-	rim:SetColorTexture(1, 0.82, 0, 0.9)
-	local title = plate:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", plate, "TOPLEFT", 10, -8)
-	title:SetText(L["Manners: consumables"])
-	local how = plate:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	how:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-	how:SetText(L["Drag it to move it."])
-	local done = CreateFrame("Button", nil, plate, "UIPanelButtonTemplate")
-	done:SetSize(60, 22)
-	done:SetPoint("RIGHT", plate, "RIGHT", -8, 0)
-	done:SetText(L["Done"])
-	done:SetScript("OnClick", function() ns.Guard("consumables button", Supplies.Move, Supplies, false) end)
-	local reset = CreateFrame("Button", nil, plate, "UIPanelButtonTemplate")
-	reset:SetSize(60, 22)
-	reset:SetPoint("RIGHT", done, "LEFT", -6, 0)
-	reset:SetText(L["Reset"])
-	reset:SetScript("OnClick", function() ns.Guard("consumables button", Supplies.ResetSpot, Supplies) end)
-	plate.done, plate.reset = done, reset
-	plate:Hide()
-	button.plate = plate
 	-- The pull ends a move (the driver hides the button itself).
 	local watch = CreateFrame("Frame")
 	watch:RegisterEvent("PLAYER_REGEN_DISABLED")
 	watch:SetScript("OnEvent", function() Supplies:Pull() end)
-	button:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		SavePosition()
-	end)
 	button:SetScript("OnEnter", OnEnter)
 	button:SetScript("OnLeave", OnLeave)
 	button:Hide()
@@ -330,10 +279,8 @@ function Supplies:Refresh(now)
 	Place(db)
 	-- Before the unlocked branch: the drag placeholder wears the look too.
 	Wear(db)
-	plate:SetShown(moving)
-	-- Unlocked, or moved from My own buffs: shown, holding nothing, to be dragged
-	-- where it goes.
-	if moving or not db.prompt.locked then
+	-- Unlocked (the move mode is up): shown, holding nothing, to be dragged where it goes.
+	if not db.prompt.locked then
 		Disarm()
 		icon:SetTexture(PLACEHOLDER)
 		caption:SetText(L["Manners: consumables"])
@@ -362,38 +309,145 @@ function Supplies:Wanted()
 end
 
 function Supplies:Suspend()
-	moving = false
+	Supplies.Stop()
 	if not button then return end
-	if plate then plate:Hide() end
 	Disarm()
 	button:Hide()
 end
 
--- Shown and dragged from My own buffs (Show and move the consumables button),
--- or put back. Out of a fight only; the pull ends it.
-function Supplies:Move(on)
-	if InCombatLockdown() then return end
-	moving = on == true
-	if moving and not button then self:Create() end
-	self:Refresh()
-	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
+-- In the one move mode (Prompt/Move.lua) ---------------------------------
+
+local function Round(v) return math.floor(v + 0.5) end
+
+-- The button's centre from the middle of the screen, in UIParent's units.
+local function CentreNow()
+	local x, y = button:GetCenter()
+	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(x) ~= "number" or type(y) ~= "number" or type(sw) ~= "number" or type(sh) ~= "number" then return nil end
+	local k, s, us = 1, button:GetEffectiveScale(), UIParent:GetEffectiveScale()
+	if type(s) == "number" and type(us) == "number" and s > 0 and us > 0 then k = s / us end
+	return x * k - sw / 2, y * k - sh / 2
 end
 
-function Supplies:Moving() return moving end
+local function Limit()
+	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(sw) ~= "number" or type(sh) ~= "number" or sw <= 0 or sh <= 0 then return nil end
+	return { -sw / 2, sw / 2, -sh / 2, sh / 2 }
+end
+
+-- The handle back over the button, once it sits where it was kept.
+local function Reattach()
+	if not handle then return end
+	handle:ClearAllPoints()
+	handle:SetAllPoints(button)
+end
+
+local function Replace()
+	placedKey = nil
+	Supplies:Refresh()
+	Reattach()
+end
+
+local SPEC = {}
+function SPEC.name() return L["Manners: consumables"] end
+function SPEC.where()
+	local x, y = CentreNow()
+	return x and { x, y } or nil
+end
+function SPEC.size() return button:GetWidth(), button:GetHeight() end
+function SPEC.origin()
+	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(sw) ~= "number" or type(sh) ~= "number" then return nil end
+	return sw / 2, sh / 2
+end
+function SPEC.canDrag() return Mover.IsOpen(PromptMove.host) and not InCombatLockdown() end
+function SPEC.targets()
+	local sw = UIParent:GetWidth()
+	return {}, Limit(), type(sw) == "number" and { 0, 0 } or nil
+end
+function SPEC.nudgeHit()
+	local screen, W, H = Limit(), button:GetWidth(), button:GetHeight()
+	return function(x, y)
+		if screen and (x - W / 2 < screen[1] or x + W / 2 > screen[2] or y - H / 2 < screen[3] or y + H / 2 > screen[4]) then
+			return false
+		end
+		return nil
+	end
+end
+-- Kept from the middle of the screen, in whole points, out of a fight only.
+function SPEC.save(x, y)
+	local db = Profile()
+	if not db or InCombatLockdown() or type(x) ~= "number" or type(y) ~= "number" then return false end
+	local s = db.supplies
+	s.point, s.relPoint, s.x, s.y = "CENTER", "CENTER", Round(x), Round(y)
+	Replace()
+	return true
+end
+-- The button follows its handle while it is dragged.
+function SPEC.follow(h)
+	button:ClearAllPoints()
+	button:SetPoint("CENTER", h, "CENTER", 0, 0)
+end
+function SPEC.restore() Replace() end
+SPEC.backLabel = L["Reset position"]
+SPEC.hint = L["From the middle of the screen, in points: right and up are positive."]
+function SPEC.back() Supplies:ResetSpot() end
+
+-- Whether the button is part of the move now.
+function Supplies:Moving() return joined end
+
+-- The move mode's overlay on the button, for tests.
+function Supplies:Handle() return handle end
+
+function Supplies.Start()
+	if InCombatLockdown() or not ns.ModuleActive("mybuffs") then return end
+	local db = Profile()
+	if not (db and ns.ItemsApart(db)) then return end
+	if not button then Supplies:Create() end
+	if not button then return end
+	Supplies:Refresh()
+	if not handle then
+		handle = CreateFrame("Frame", "MannersSuppliesMover", UIParent)
+		handle:SetFrameStrata("TOOLTIP")
+		handle:SetClampedToScreen(true)
+		handle:SetMovable(true)
+		Mover.Dress(handle, SPEC)
+	end
+	Reattach()
+	handle:EnableMouse(true)
+	handle:Show()
+	handle.moverArt:Show()
+	handle.moverArt.name:SetText(SPEC.name())
+	Mover.Paint(handle)
+	joined = true
+end
+
+function Supplies.Stop()
+	joined = false
+	if not handle then return end
+	handle:EnableMouse(false)
+	handle:Hide()
+	handle.moverArt:Hide()
+	Mover.Deselect(handle)
+end
+
+PromptMove.RegisterProvider({
+	active = function() return joined end,
+	start = Supplies.Start,
+	stop = Supplies.Stop,
+})
 
 -- Back where it starts, under the prompt's left.
 function Supplies:ResetSpot()
 	local db = Profile()
 	if not db or InCombatLockdown() then return end
 	for k, v in pairs(DEFAULT_SPOT) do db.supplies[k] = v end
-	placedKey = nil
-	self:Refresh()
+	Replace()
 end
 
 -- A fight ends the move: the driver hides the button, and nothing is armed.
 function Supplies:Pull()
-	moving = false
-	if plate then plate:Hide() end
+	Supplies.Stop()
 end
 
 -- For tests and /manners selftest.

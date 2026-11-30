@@ -1,5 +1,5 @@
 -- Manners -- options window: the frame's own parts around the page. The
--- header (icon and title, Show me the prompt, Move the prompt, Snooze, the
+-- header (icon and title, Show me the prompt, Move, Snooze, the
 -- master switch, the X), the status strip, the sidebar's page list and the footer.
 
 local _, ns = ...
@@ -30,7 +30,7 @@ local COMBAT_NEEDS = { when = "advanced.restoreTarget" }
 local CHEVRON, CHEVRON_ROOM = 12, 16
 
 ---------------------------------------------------------------------------
--- header: icon and title, Show me the prompt, Move the prompt, Snooze, the
+-- header: icon and title, Show me the prompt, Move, Snooze, the
 -- switch, the X
 ---------------------------------------------------------------------------
 
@@ -48,9 +48,8 @@ local function PreviewClicked()
 	if header.preview:IsMouseOver() then UI.HoverPreview(true) end
 end
 
--- Move the prompt, which reads Lock it while the prompt is unlocked: the
--- model's button (general.moveToggle) run as the window runs any, so it goes
--- the way /manners unlock and lock go.
+-- Move: the model's button (general.moveToggle) run as the window runs any, so it
+-- opens the one move mode (Options/Shared.lua, MoveControl).
 local function MoveClicked()
 	local item = header.moveItem
 	if item then ns.WindowBind.Run(item) end
@@ -211,13 +210,13 @@ function UI.BuildHeader(f)
 	header.previewWidth = math.ceil(math.max(UI.Measure(L["Show me the prompt"]), UI.Measure(L["Stop preview"]))) + 26
 
 	header.moveItem = UI.Item(layout.move)
-	header.move = W.Button(h, L["Move the prompt"], UI.Guarded(MoveClicked))
+	header.move = W.Button(h, L["Move"], UI.Guarded(MoveClicked))
 	-- Greyed out in a fight, which is when its tooltip says why.
 	W.TipsWhileOff(header.move)
 	header.move:HookScript("OnEnter", UI.Guarded(MoveTip))
 	header.move:HookScript("OnLeave", function() GameTooltip:Hide() end)
-	-- The same: the longer of Move the prompt and Lock it.
-	header.moveWidth = math.ceil(math.max(UI.Measure(L["Move the prompt"]), UI.Measure(L["Lock it"]))) + 26
+	-- Sized once to its label, so it does not jump.
+	header.moveWidth = math.ceil(UI.Measure(L["Move"])) + 26
 
 	header.snoozeItems = {}
 	for _, path in ipairs(layout.snooze or {}) do
@@ -241,7 +240,7 @@ function UI.BuildHeader(f)
 	header.snooze = snooze
 end
 
--- Placed from the right edge in: the X, the switch, Snooze, Move the prompt,
+-- Placed from the right edge in: the X, the switch, Snooze, Move,
 -- the preview.
 function UI.PaintHeader()
 	local B = ns.WindowBind
@@ -283,7 +282,7 @@ function UI.PaintHeader()
 	local moveShown = moveItem ~= nil and not UI.Hidden(moveItem)
 	move:SetShown(moveShown)
 	if moveShown then
-		UI.SetButtonText(move, B.Text(moveItem, "name") or L["Move the prompt"])
+		UI.SetButtonText(move, B.Text(moveItem, "name") or L["Move"])
 		move:SetEnabled(not UI.Disabled(moveItem))
 		move:SetSize(header.moveWidth, 22)
 		move:ClearAllPoints()

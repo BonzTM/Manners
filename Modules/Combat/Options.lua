@@ -10,7 +10,7 @@ local function Profile()
 end
 
 local function CombatLooks()
-	local values, sorting = ns.Looks.Choices()
+	local values, sorting = ns.Looks.Choices(true)
 	values.same = L["Same as Manners"]
 	table.insert(sorting, 1, "same")
 	return values, sorting
@@ -228,14 +228,14 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 	args.combatActionMove = {
 		type = "execute", order = 32.4996,
 		name = function()
-			if ns.Moments.Previewing() then return L["Done moving"] end
+			if ns.Moments.Moving() then return L["Done moving"] end
 			return L["Move"]
 		end,
 		desc = function()
 			if not ns.Moments.AnyArmed() then
 				return L["Turn on at least one action first: the preview shows the prompt as that action would light it."]
 			end
-			return L["Shows the combat cards where they will appear, with a light grid and a bar of tools. Drag a card, nudge it with the arrow keys or right-click it to type its place; press Done or Escape when you are finished. Nothing casts from the preview."]
+			return Page.MoveDesc()
 		end,
 		disabled = function() return InCombatLockdown() or not ns.Moments.AnyArmed() end,
 		hidden = function() return Off() or #Learned() == 0 end,
@@ -343,37 +343,22 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		values = CombatLooks(),
 		sorting = select(2, CombatLooks()),
 		width = "full",
-		hidden = function() return Off() or SameLook() or NeonLook() end,
+		hidden = function() return Off() or SameLook() end,
 		get = function()
 			local look = ns.db.profile.moments.look
-			if look == "same" or look == "neon" then return ns.db.profile.prompt.style end
+			if look == "same" then return ns.db.profile.prompt.style end
+			if look == "neon" then return look end
 			return type(look) == "string" and ns.Looks.Allowed()[look] and look or ns.db.profile.prompt.style
 		end,
 		set = function(_, value)
 			ns.db.profile.moments.look =
-				type(value) == "string" and ns.Looks.Allowed()[value] and value or "same"
+				type(value) == "string" and (ns.Looks.COMBAT_ONLY[value] or ns.Looks.Allowed()[value]) and value or "same"
 			ns.Moments.tried = nil
 			Restyle()
 		end,
 	}
-	-- Neon, a look of the combat card alone: a choice beside the same-as-Manners switch
-	-- and the gallery. Turning it off goes back to the Manners prompt's look.
-	args.combatActionNeon = {
-		type = "toggle", name = L["Neon alarm card"], order = 32.50345,
-		desc = L["A square combat card: just the spell's icon in a glowing red neon frame, like an alarm light. The glow pulses with the alert below while the card is lit."],
-		width = "full", hidden = Off,
-		get = function() return NeonLook() end,
-		set = function(_, value)
-			local m = ns.db.profile.moments
-			if value then
-				m.look = "neon"
-			elseif NeonLook() then
-				m.look = "same"
-			end
-			ns.Moments.tried = nil
-			Restyle()
-		end,
-	}
+	-- Neon is a look of the gallery now (the Alarm shelf, Looks.COMBAT_ONLY): its words
+	-- are a choice only while it is the look worn.
 	args.combatActionNeonText = {
 		type = "toggle", name = L["Show the name beside the icon"], order = 32.50346,
 		desc = L["Write the action's name and why it is lit to the right of the neon square. Off, the card is the square alone."],
@@ -406,18 +391,17 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 	}
 	args.combatActionLayout = {
 		type = "select", name = L["How the cards are placed"], order = 32.50362,
-		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot holds a single action: Blizzard does not let an addon change which card is on top during a fight, so with two or more on, the cards sit in a row."]
-			.. "\n\n" .. L["Each where I drag it: move the cards, then drag each one to its own place."],
-		values = { row = L["In a row"], stack = L["All in one spot"], free = L["Each where I drag it"] },
-		sorting = { "row", "stack", "free" },
+		desc = L["A row gives each action its own place, so a click always casts the card you see. One spot holds a single action: Blizzard does not let an addon change which card is on top during a fight, so with two or more on, the cards sit in a row."],
+		values = { row = L["In a row"], stack = L["All in one spot"] },
+		sorting = { "row", "stack" },
 		width = "full",
 		hidden = Off,
 		get = function()
 			local layout = ns.db.profile.moments.layout
-			return (layout == "stack" or layout == "free") and layout or "row"
+			return layout == "stack" and layout or "row"
 		end,
 		set = function(_, value)
-			ns.db.profile.moments.layout = (value == "stack" or value == "free") and value or "row"
+			ns.db.profile.moments.layout = value == "stack" and value or "row"
 			Restyle()
 		end,
 	}
@@ -429,7 +413,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		width = "full",
 		hidden = function()
 			local layout = ns.db.profile.moments.layout
-			return Off() or layout == "stack" or layout == "free"
+			return Off() or layout == "stack"
 		end,
 		get = function()
 			local grow = ns.db.profile.moments.grow
@@ -448,7 +432,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		min = 0, max = 16, step = 1, width = "full",
 		hidden = function()
 			local layout = ns.db.profile.moments.layout
-			return Off() or layout == "free"
+			return Off() or layout == "stack"
 		end,
 		get = function() return tonumber(ns.db.profile.moments.perLine) or 0 end,
 		set = function(_, value)
@@ -463,8 +447,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		name = function()
 			local layout = ns.db.profile.moments.layout
 			if layout == "stack" then return L["Drag the card: a single action shows on that spot. Blizzard does not let an addon change which card is on top during a fight, so two or more sit in a row from it."] end
-			if layout == "free" then return L["Drag each card to its own place; one you never drag stays in the row."] end
-			return L["Drag the first card: the others follow it in a row."]
+			return L["Drag each card to its own place; one you never drag stays in the row."]
 		end,
 	}
 	args.combatActionAlert = {
@@ -594,8 +577,8 @@ do
 		end
 	end
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
-		"appearance.combatActionLookSame", "appearance.combatActionNeon", "appearance.combatActionNeonText",
-		{ "appearance.combatActionLook", widget = "themes" }, "appearance.combatActionSize",
+		"appearance.combatActionLookSame",
+		{ "appearance.combatActionLook", widget = "themes" }, "appearance.combatActionNeonText", "appearance.combatActionSize",
 		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound",
 	} }
 	sections[#sections + 1] = { key = "combat.thresholds", title = L["When an action is needed"], items = {

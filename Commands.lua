@@ -1625,7 +1625,7 @@ ns.COMMANDS = {
 		help = L["what this addon does, and the one thing it needs from you"] },
 	{ word = "macro", group = "setup", help = L["put the macro for your action bar on your cursor"] },
 	{ word = "move", group = "setup",
-		help = L["move the prompt -- unlock it, drag it, and it locks itself when you let go"] },
+		help = L["open the move mode: drag the prompt, the combat cards and the buttons, then Done"] },
 	{ word = "unlock", group = "setup", help = L["unlock the prompt so it can be dragged"] },
 	{ word = "lock", group = "setup", help = L["lock it again -- an unlocked prompt never casts"] },
 	-- Both of these flip a setting that starts on, so they say "switch".
@@ -1970,6 +1970,10 @@ function addon:HandleSlash(rawInput)
 		else
 			self:Print(L["the favour ledger did not load -- reinstalling Manners should bring it back."])
 		end
+	elseif input == "move" and ns.PromptMove and not InCombatLockdown() and db.enabled
+		and not (ns.Prompt.EditUnlocked and ns.Prompt:EditUnlocked()) then
+		-- The one move mode (Prompt/Move.lua), the window's Move button's too.
+		ns.PromptMove.Begin()
 	elseif input == "unlock" or input == "move" then
 		-- A preview over the prompt would stand where "Drag to move" goes, and
 		-- the options window's button, which this is for, starts from one.

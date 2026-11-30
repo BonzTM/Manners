@@ -39,11 +39,11 @@ mutate("Modules/Combat/Moments.lua",
        "combat actions: Done moving shows the preview again instead of ending it",
        expect="Done moving did not end the preview", script=S)
 
-mutate("Modules/Combat/Placement.lua",
-       "\t\tif Moments.Previewing() and Moments.EndPreview then Moments.EndPreview() end\n",
-       "\t\tif false then Moments.EndPreview() end\n",
-       "combat actions: a right-click does not finish the move preview",
-       expect="a right-click on the preview did not finish it", script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\tlocal dragging = previewing == true and moving == true\n",
+       "\tlocal dragging = previewing == true\n",
+       "combat actions: a preview that is no move can be dragged",
+       expect="a preview that is no move can be dragged", script=S)
 
 mutate("Modules/Combat/Options.lua",
        "if switches[row.key] == true then on = on + 1 end",
@@ -166,14 +166,14 @@ mutate("Modules/Combat/Moments.lua",
        "",
        "combat actions: the prompt stays over every window after the preview",
        expect="the prompt stayed over every window after the preview", script=S)
-mutate("Modules/Combat/Moments.lua",
-       "\t\t\tif ns.CloseOptions then ns.Guard(\"options close\", ns.CloseOptions) end",
+mutate("Prompt/Move.lua",
+       "\tif open and ns.CloseOptions and db.enabled then ns.Guard(\"options close\", ns.CloseOptions) end\n",
        "",
        "combat actions: the settings stay open over the prompt being moved",
        expect="the settings stayed open over the prompt being moved", script=S)
 
-mutate("Modules/Combat/Moments.lua",
-       "\t\tns.Guard(\"options reopen\", ns.OpenOptions, \"combat\")",
+mutate("Prompt/Move.lua",
+       "\t\tns.Guard(\"options reopen\", ns.OpenOptions, page, true)\n",
        "",
        "combat actions: the settings never come back after a move",
        expect="the settings did not come back on the Combat page", script=S)
@@ -185,13 +185,13 @@ mutate("Modules/Combat/Moments.lua",
        expect="a look under the pointer was not shown on the combat prompt", script=S)
 
 mutate("Modules/Combat/Moments.lua",
-       "\tif Moments.Move then Moments.Move.Show(previewing == true and moving == true, free) end",
-       "\tif Moments.Move then Moments.Move.Show(previewing == true, free) end",
+       "\tif Moments.Move then Moments.Move.Show(previewing == true and moving == true, stacked) end",
+       "\tif Moments.Move then Moments.Move.Show(previewing == true, stacked) end",
        "combat actions: trying a look shows the move bar",
        expect="trying a look showed the move bar", script=S)
 mutate("Modules/Combat/Options.lua",
-       "hidden = function() return Off() or SameLook() or NeonLook() end,",
-       "hidden = function() return Off() or NeonLook() end,",
+       "hidden = function() return Off() or SameLook() end,",
+       "hidden = Off,",
        "combat actions: the look gallery shows while the Manners look is worn",
        expect="Wear the Manners prompt's look did not take the gallery's place", script=S)
 
@@ -318,10 +318,10 @@ mutate("Modules/Combat/ActionsData.lua",
        expect=N + "a priest's Silence is an interrupt", script=S)
 
 mutate("Modules/Combat/Moments.lua",
-       "local stack = moments.layout == \"stack\" and #order <= 1",
-       "local stack = moments.layout == \"stack\"",
+       "local stack = stacked and #order <= 1",
+       "local stack = stacked",
        "combat actions: one spot piles two cards, and the one under can never be clicked",
-       expect=N + "the combat prompt sits above the buff prompt, a place each", script=S)
+       expect="two cards in one spot are not one after another in a row", script=S)
 
 # Blink: lit only on a stun it breaks, never on a loss of control nobody read
 # (the owner's Blink lit at the pull with nothing on him, 29 November).

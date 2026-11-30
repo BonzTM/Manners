@@ -114,7 +114,8 @@ local MIN_WIDTH, MAX_COLUMNS = 200, 3
 -- two tabs, and under the row of them and under the line that follows.
 local TAB_H, TAB_PAD, TAB_GAP, TABS_GAP, HINT_GAP = 22, 9, 6, 7, 10
 -- In their order: For my class first, then All, then a shelf each.
-local TABS = { "mine", "all", "minimal", "classic", "themed", "class" }
+local NEON_PICTURE = "Interface\\AddOns\\Manners\\Textures\\Cards\\Card_neon"
+local TABS = { "mine", "all", "minimal", "classic", "themed", "class", "alarm" }
 -- The small New on a card: its height and the room either side of the word.
 local TAG_H, TAG_PAD = 14, 5
 -- Textures/Previews are 256 x 64.
@@ -950,7 +951,11 @@ KIND.themes = {
 		-- The registry's list, as the dropdown is made from it, asked at every
 		-- paint: a look registered since has a card the next time the page
 		-- is drawn.
-		local _, values = ns.Looks.Choices()
+		-- The combat prompt's gallery (it tries looks on the combat card) also holds the
+		-- looks of the combat card alone, on their own shelf.
+		local trials = ns.WindowLayout and ns.WindowLayout.trials
+		local combat = row.item ~= nil and type(trials) == "table" and trials[row.item.path] ~= nil
+		local _, values = ns.Looks.Choices(combat)
 		-- The chosen look: while one is tried under the pointer, the one it
 		-- stands in for.
 		local now = trial and trial.p == PromptSettings() and trial.was or Bind().Value(row.item)
@@ -980,6 +985,9 @@ KIND.themes = {
 			-- The picture of the art the prompt draws now: the earlier art's
 			-- while Earlier art is on.
 			local file = ns.Looks.PreviewFile(key)
+			-- A look of the combat card alone shows the card's own painting.
+			if not file and ns.Looks.COMBAT_ONLY[key] then file = NEON_PICTURE end
+			card.shot:SetBlendMode(ns.Looks.COMBAT_ONLY[key] and "ADD" or "BLEND")
 			-- Kept for the tests: the client has no call that reads a texture's
 			-- file back.
 			card.file = file
@@ -1059,6 +1067,12 @@ KIND.themes = {
 				card.ground:SetSize(s.inner, s.shotH)
 				card.shot:ClearAllPoints()
 				card.shot:SetAllPoints(card.ground)
+				-- The neon card's painting is square: its own size, in the middle.
+				if ns.Looks.COMBAT_ONLY[card.key] then
+					card.shot:ClearAllPoints()
+					card.shot:SetPoint("CENTER", card.ground, "CENTER", 0, 0)
+					card.shot:SetSize(s.shotH, s.shotH)
+				end
 				card.picW, card.picH = s.inner, s.shotH
 				PlaceIcon(card)
 				PlaceText(card)

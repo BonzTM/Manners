@@ -31,8 +31,9 @@
 -- everything hidden. SetPropagateKeyboardInput is never called in a fight, and
 -- Lua writes nothing on a secure frame under the lockdown.
 --
--- The second half of this file moves the buff prompt itself (PromptMove): the
--- prompt unlocked is the move, Done locks it.
+-- The second half of this file is the one move mode every Move control opens
+-- (PromptMove): the buff prompt unlocked is the move, Done locks it, and the combat
+-- cards, the fight buttons and the consumables button join it as providers.
 
 local _, ns = ...
 local L = ns.L
@@ -740,6 +741,18 @@ function Mover.Open(h)
 	end
 end
 
+-- The grid alone, while a look is previewed (no move is up): drawn when asked for,
+-- put away when not; never taken down under a move that is open.
+function Mover.ShowGrid(on)
+	if open then return end
+	if on and Mover.GridOn() then
+		DrawGrid()
+		if grid then grid:Show() end
+	elseif grid then
+		grid:Hide()
+	end
+end
+
 function Mover.IsOpen(h) return open == true and (h == nil or host == h) end
 function Mover.Host() return host end
 function Mover.Repaint() PaintBar() end
@@ -775,14 +788,32 @@ function Mover.Close(quiet)
 end
 
 ---------------------------------------------------------------------------
--- moving the buff prompt: unlocked is the move, Done locks it
+-- the one move mode: the buff prompt, every combat card, the fight buttons and
+-- the consumables button, each moved alone
 ---------------------------------------------------------------------------
+--
+-- Every Move control on every page (the options window's header, Look, the Combat
+-- page, My own buffs, /manners move) opens this one mode: PromptMove.Begin. The
+-- options window is put away, the prompt is unlocked (an unlocked prompt is what
+-- the tools are up for, and it casts nothing), and every PROVIDER (the combat cards,
+-- the fight buttons, the consumables button) puts its movers in the same session.
+-- Done and Escape end it: everything locked, the options window back on the page it
+-- was opened from. Nothing locks when a drag is let go.
+--
+-- Each item moves alone: what sits relative to the buff prompt (the cards, the fight
+-- buttons) hangs on PromptMove.Anchor(), a plain frame left where the prompt was, and
+-- a drop of the prompt hands every FOLLOWER the distance it moved so they all stay
+-- where they stand.
 
 local PromptMove = {}
 ns.PromptMove = PromptMove
 
 local handle
 local fighting = false
+-- Where the move was begun from: the options page to come back to, nil for none.
+local returnPage
+-- The prompt is being dragged now: what hangs on its anchor stays put.
+local held = false
 
 -- The screen's size in UIParent's units; nil where the client cannot say.
 local function Screen()
@@ -816,6 +847,70 @@ local function Limit()
 	return { -sw / 2, sw / 2, -sh / 2, sh / 2 }
 end
 
+---------------------------------------------------------------------------
+-- the anchor: the prompt's place as the things set relative to it know it
+---------------------------------------------------------------------------
+
+local anchor
+local followers = {}
+
+-- A plain frame at the prompt's centre, the size of the prompt: the combat cards and
+-- the fight buttons are placed from it, not from the prompt, so a drag of the prompt
+-- moves none of them. It is put back on the prompt whenever the prompt's style is
+-- applied (SnapAnchor), so a preset or Edit Mode still brings them along as before.
+function PromptMove.Anchor()
+	if anchor then return anchor end
+	anchor = CreateFrame("Frame", "MannersPromptSpot", UIParent)
+	anchor:SetSize(1, 1)
+	anchor:EnableMouse(false)
+	PromptMove.SnapAnchor(true)
+	return anchor
+end
+
+-- Out of a fight only (nothing of the cards moves under the lockdown); never while
+-- the prompt itself is being dragged.
+function PromptMove.SnapAnchor(first)
+	if not anchor or (held and not first) or (InCombatLockdown() and not first) then return end
+	local b = R.button
+	if not b then return end
+	local sw = Screen()
+	local x, y = b:GetCenter()
+	anchor:ClearAllPoints()
+	if sw and type(x) == "number" and type(y) == "number" then
+		local k = Ratio()
+		local w, h = b:GetWidth(), b:GetHeight()
+		anchor:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x * k, y * k)
+		if type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then anchor:SetSize(w * k, h * k) end
+		anchor.at = { x * k, y * k }
+	else
+		-- The client cannot say where the prompt is yet: with it, until it can.
+		anchor:SetAllPoints(b)
+		anchor.at = nil
+	end
+end
+
+-- A FOLLOWER hangs on the anchor: { pin = function(dx, dy) }, told how far the prompt
+-- was moved (UIParent's units, right and up positive) so it can keep its own place.
+function PromptMove.RegisterFollower(f)
+	followers[#followers + 1] = f
+end
+
+-- Applies `change` (which moves the prompt) and then keeps every follower where it
+-- stood. `x, y`: where the prompt's centre will be from the middle of the screen, when
+-- the change says it; else read after.
+local function Keep(change, x, y)
+	local sw, sh = Screen()
+	local from = anchor and anchor.at
+	held = false
+	change()
+	if not (sw and from) then return end
+	if x == nil then x, y = CentreNow() end
+	if x == nil then return end
+	local dx, dy = x - (from[1] - sw / 2), y - (from[2] - sh / 2)
+	if dx == 0 and dy == 0 then return end
+	for _, f in ipairs(followers) do ns.Guard("prompt move followers", f.pin, dx, dy) end
+end
+
 local SPEC = {}
 
 function SPEC.name() return L["Buff prompt"] end
@@ -837,8 +932,8 @@ function SPEC.origin()
 end
 function SPEC.canDrag() return Mover.IsOpen(PromptMove.host) and not fighting end
 
--- The middle of the screen. The combat cards sit relative to the prompt and move
--- with it, so they are not what it snaps to: they snap to it.
+-- The middle of the screen. The cards and the fight buttons are placed from the
+-- anchor, so they stay where they are: the prompt snaps to the screen only.
 function SPEC.targets()
 	local sw = Screen()
 	return {}, Limit(), sw and { 0, 0 } or nil
@@ -859,10 +954,12 @@ end
 -- prompt always keeps it (point, relPoint, x, y). Out of a fight only.
 function SPEC.save(x, y)
 	if InCombatLockdown() or type(x) ~= "number" or type(y) ~= "number" then return false end
-	local p = ns.db.profile.prompt
-	p.point, p.relPoint = "CENTER", "CENTER"
-	p.x, p.y = Round(x), Round(y)
-	Prompt:ApplyStyle()
+	Keep(function()
+		local p = ns.db.profile.prompt
+		p.point, p.relPoint = "CENTER", "CENTER"
+		p.x, p.y = Round(x), Round(y)
+		Prompt:ApplyStyle()
+	end, Round(x), Round(y))
 	return true
 end
 
@@ -870,18 +967,23 @@ end
 function SPEC.place(_, ax, ay)
 	local b = R.button
 	local s = tonumber(ns.db.profile.prompt.scale) or 1
+	held = true
 	b:ClearAllPoints()
 	b:SetPoint("CENTER", UIParent, "BOTTOMLEFT", ax / s, ay / s)
 end
 
-function SPEC.restore() Prompt:ApplyStyle() end
+function SPEC.restore()
+	Keep(function() Prompt:ApplyStyle() end)
+end
 
 SPEC.backLabel = L["Reset position"]
 SPEC.hint = L["From the middle of the screen, in points: right and up are positive."]
 function SPEC.back()
-	local d, now = ns.defaults.profile.prompt, ns.db.profile.prompt
-	now.point, now.relPoint, now.x, now.y = d.point, d.relPoint, d.x, d.y
-	Prompt:ApplyStyle()
+	Keep(function()
+		local d, now = ns.defaults.profile.prompt, ns.db.profile.prompt
+		now.point, now.relPoint, now.x, now.y = d.point, d.relPoint, d.x, d.y
+		Prompt:ApplyStyle()
+	end)
 end
 
 -- The overlay on the prompt that takes the drag and the clicks while it is moved:
@@ -898,9 +1000,10 @@ local function Handle()
 end
 function PromptMove.Handle() return handle end
 
--- One mode, whoever opened it. A partner (Manners: Combat) puts its own movers in
--- the same session: { active(), start(), stop(), title, how(), extras }.
-local partner
+-- One mode, whoever opened it. A provider (Manners: Combat for its cards and fight
+-- buttons, Manners: My Buffs for the consumables button) puts its own movers in the
+-- same session: { active(), start(), stop(), extras }.
+local providers = {}
 
 local HOST = {
 	guard = "prompt move",
@@ -908,34 +1011,54 @@ local HOST = {
 }
 PromptMove.host = HOST
 
-function HOST.title()
-	if partner and partner.active() then return partner.title end
-	return L["Moving the buff prompt"]
-end
+function HOST.title() return L["Moving Manners"] end
 
 function HOST.how()
-	if partner and partner.active() then return partner.how() end
-	return L["Drag the prompt where you want it. Arrow keys nudge it (Shift: 10). Right-click it to type its place. Hold Alt to drag without snapping. Done locks it."]
+	return L["Drag anything you see where you want it. Arrow keys nudge the one you clicked (Shift: 10). Right-click one to type its place. Hold Alt to drag without snapping. Done or Escape ends the move."]
 end
 
-function PromptMove.RegisterPartner(p)
-	partner = p
+function PromptMove.RegisterProvider(p)
+	providers[#providers + 1] = p
 	for _, extra in ipairs(p.extras or {}) do
-		extra.shown = p.active
+		extra.shown = extra.shown or function() return p.active() end
 		HOST.extras[#HOST.extras + 1] = extra
 	end
 end
+-- The name it had when only the cards joined.
+PromptMove.RegisterPartner = PromptMove.RegisterProvider
 
--- Whether the cards share the move.
+-- Whether the mode is up.
 function PromptMove.Active() return Mover.IsOpen(HOST) end
 
 local joining = false
 
--- Done, Escape: the prompt locked where it stands, as /manners lock does, and the
--- cards' part ended with it.
+-- Everything's part of the move ended, the prompt first locked where it stands.
+local function StopAll()
+	for _, p in ipairs(providers) do
+		if p.active() then ns.Guard("prompt move provider", p.stop) end
+	end
+end
+
+-- Whether a hook of the options window leaving is due: what a look being tried left
+-- on screen goes (Window.lua, the page left or the window shut).
+local leftHooks = {}
+function PromptMove.OnOptionsLeft(fn) leftHooks[#leftHooks + 1] = fn end
+function PromptMove.OptionsLeft()
+	for _, fn in ipairs(leftHooks) do ns.Guard("options left", fn) end
+end
+
+-- Done, Escape: the prompt locked where it stands, as /manners lock does, every part
+-- of the move ended with it, and the options window back on the page the move was
+-- begun from.
 function HOST.done()
+	local page = returnPage
+	returnPage = nil
 	if ns.addon and ns.addon.HandleSlash then ns.addon:HandleSlash("lock") end
-	if partner and partner.active() then partner.stop() end
+	StopAll()
+	if Mover.IsOpen(HOST) then Mover.Close() end
+	if page and ns.OpenOptions and not InCombatLockdown() and not fighting then
+		ns.Guard("options reopen", ns.OpenOptions, page, true)
+	end
 end
 PromptMove.Finish = HOST.done
 
@@ -959,21 +1082,21 @@ local function Wanted()
 end
 
 -- From every ApplyStyle and the end of a fight: the tools up while the prompt is
--- unlocked, down when it is locked or a fight began. Opening them brings the
--- cards' move up with them, once.
+-- unlocked, down when it is locked or a fight began. Opening them brings every
+-- provider's movers up with them, once.
 function PromptMove.Sync()
 	if joining then return end
+	PromptMove.SnapAnchor()
 	if not Wanted() then
 		local db = ns.db and ns.db.profile
 		local locked = db and db.enabled and db.prompt.locked == true
 		-- Locked by any road ends the whole move; a fight or the addon off ends
-		-- only what is the prompt's own (the cards end themselves).
-		if locked and partner and partner.active() then partner.stop() end
-		if Mover.IsOpen(HOST) and not (partner and partner.active()) then Mover.Close() end
+		-- only what is the prompt's own (the providers end themselves).
+		if locked then StopAll() end
+		if Mover.IsOpen(HOST) then Mover.Close() end
 		if handle then handle:Hide() end
 		return
 	end
-	local opening = not Mover.IsOpen(HOST)
 	Mover.Open(HOST)
 	local h = Handle()
 	h:EnableMouse(true)
@@ -981,14 +1104,43 @@ function PromptMove.Sync()
 	h.moverArt:Show()
 	h.moverArt.name:SetText(SPEC.name())
 	Paint(h)
-	if opening and partner and not partner.active() then
-		joining = true
-		ns.Guard("prompt move cards", partner.start)
-		joining = false
+	for _, p in ipairs(providers) do
+		if not p.active() then
+			joining = true
+			ns.Guard("prompt move providers", p.start)
+			joining = false
+		end
 	end
 end
 
--- The cards' move (Move the cards) unlocks the prompt so it is in the same move.
+-- The one way in: the options window put away, the prompt unlocked, every mover up.
+-- `page` is the options page to come back to; by default the one in view, none when
+-- the window is not open. Out of a fight only.
+function PromptMove.Begin(page)
+	local db = ns.db and ns.db.profile
+	if not db or InCombatLockdown() or fighting then return false end
+	if Prompt.EditUnlocked and Prompt:EditUnlocked() then return false end
+	if Mover.IsOpen(HOST) then return true end
+	local open = ns.OptionsOpen and ns.OptionsOpen()
+	if page == nil and open and ns.OptionsTab then page = ns.OptionsTab() end
+	returnPage = open and page or nil
+	-- The window sits over the spot the prompt starts at, and a prompt behind it
+	-- cannot be dragged: out of the way, whenever there is a prompt up to drag.
+	if open and ns.CloseOptions and db.enabled then ns.Guard("options close", ns.CloseOptions) end
+	if ns.addon and ns.addon.HandleSlash then ns.addon:HandleSlash("unlock") end
+	if not Mover.IsOpen(HOST) then
+		-- Nothing to drag (the addon is off): the window stays as it was.
+		if open and not (ns.OptionsOpen and ns.OptionsOpen()) and ns.OpenOptions then
+			ns.Guard("options reopen", ns.OpenOptions, returnPage, true)
+		end
+		returnPage = nil
+		return false
+	end
+	return true
+end
+
+-- The combat cards' move (their Move button) once unlocked the prompt so it was in
+-- the same move: now the same road, kept for the older callers.
 function PromptMove.Join()
 	local db = ns.db and ns.db.profile
 	if not (db and db.enabled) or InCombatLockdown() or fighting or db.prompt.locked == false then return end
@@ -1004,13 +1156,20 @@ end
 -- A fight's start, before the lockdown: the move ends and nothing is written.
 function PromptMove.FightStarted()
 	fighting = true
-	if Mover.IsOpen(HOST) then Mover.Close(true) end
+	returnPage = nil
+	held = false
+	local was = Mover.IsOpen(HOST)
+	StopAll()
+	if was then Mover.Close(true) end
+	-- The move ends cleanly: the prompt is locked (a flag, written before the lockdown),
+	-- so nothing opens again when the fight ends. A prompt unlocked for Edit Mode stays so.
+	local db = ns.db and ns.db.profile
+	if was and db and db.prompt.locked == false and not (Prompt.EditUnlocked and Prompt:EditUnlocked()) then
+		db.prompt.locked = true
+	end
 end
 
 function PromptMove.FightEnded()
 	fighting = false
 	PromptMove.Sync()
 end
-
--- The cards' move ended with the prompt still unlocked: nothing more to do; the
--- tools were closed with it.

@@ -333,6 +333,10 @@ function Card.DressNeon(slot, w, h)
 	ring:SetTexture(RING_SQUARE)
 	ring:SetPoint("TOPLEFT", mark, "TOPLEFT", -3 * k, 3 * k)
 	ring:SetPoint("BOTTOMRIGHT", mark, "TOPLEFT", h + 3 * k, -h - 3 * k)
+	-- The PREVIEW tag on the icon square, not at the card's far right (words beside
+	-- the square widen the card).
+	slot.tag:ClearAllPoints()
+	slot.tag:SetPoint("TOPRIGHT", mark, "TOPLEFT", h - 4 * k, -3 * k)
 	local button, cover = slot.button, slot.cover
 	cover:ClearAllPoints()
 	button:SetHitRectInsets(0, 0, 0, 0)
@@ -358,6 +362,8 @@ function Card.UndressNeon(slot)
 	slot.hover:SetAllPoints(slot.inner)
 	slot.flare:ClearAllPoints()
 	slot.flare:SetAllPoints(slot.inner)
+	slot.tag:ClearAllPoints()
+	slot.tag:SetPoint("TOPRIGHT", slot.mark, "TOPRIGHT", -4, -3)
 end
 
 ---------------------------------------------------------------------------

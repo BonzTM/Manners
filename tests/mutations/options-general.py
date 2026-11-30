@@ -44,17 +44,17 @@ mutate("Options/Start.lua",
 # Lock position writing nothing. Re-anchored on Look's: Start here's copy
 # (startLocked) is gone.
 mutate("Options/Look.lua",
-       "\t\t\t\t\tpSet(info, value)\n\t\t\t\t\tif not value and not ns.db.profile.enabled then\n",
-       "\t\t\t\t\tif not value and not ns.db.profile.enabled then\n",
-       "start here: Lock position writes nothing",
-       expect="Lock position unticked left the prompt locked", script=S)
+       "\t\t\tlocked = Page.MoveControl(2),\n",
+       "\t\t\tlocked = { type = \"execute\", name = \"Move\", order = 2, func = function() end },\n",
+       "start here: Move writes nothing",
+       expect="Move left the prompt locked", script=S)
 
 # Unlocked while off, without a word.
-mutate("Options/Look.lua",
-       "\t\t\t\t\tpSet(info, value)\n\t\t\t\t\tif not value and not ns.db.profile.enabled then\n",
-       "\t\t\t\t\tpSet(info, value)\n\t\t\t\t\tif false then\n",
-       "start here: unlocked while off says nothing",
-       expect="unlocked while off, and chat said nothing", script=S)
+mutate("Prompt/Move.lua",
+       "\tif ns.addon and ns.addon.HandleSlash then ns.addon:HandleSlash(\"unlock\") end\n",
+       "\tdb.prompt.locked = false\n\tPrompt:ApplyStyle()\n",
+       "start here: moving while off says nothing",
+       expect="moving while off, and chat said nothing", script=S)
 
 # --- step 1 and step 4 ---
 

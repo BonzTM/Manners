@@ -48,14 +48,10 @@ local function FinishDrag()
 		return
 	end
 
-	-- Lock straight after a drag: an unlocked prompt cannot cast, and looks
-	-- just like a working one with nobody to offer.
-	p.locked = true
+	-- Only Edit Mode drags the button itself, and that returned above; a drag that
+	-- got here some other way saves its place and changes nothing else.
 	Prompt:ApplyStyle()
-	-- The options page is usually open for this; repaint it so its Locked box
-	-- and position controls match.
 	ns.RepaintOptions()
-	ns.addon:Print(L["moved and locked."])
 end
 
 -- The tooltip's lines about one person: why they are offered, and what the
@@ -333,7 +329,9 @@ end
 local BUTTON_SCRIPTS, ROW_SCRIPTS
 do
 	local function OnDragStart(self)
-		if ns.db.profile.prompt.locked or InCombatLockdown() then return end
+		-- The move mode drags the prompt through its own handle (Prompt/Move.lua); only
+		-- the game's Edit Mode lets the button itself be dragged, and nothing locks it.
+		if ns.db.profile.prompt.locked or InCombatLockdown() or not editUnlocked then return end
 		self:StartMoving()
 		dragging = true
 	end
@@ -452,7 +450,7 @@ do
 		GameTooltip:SetOwner(owner, "ANCHOR_TOP")
 		GameTooltip:AddLine("Manners")
 		GameTooltip:AddLine(L["Drag to move"], 1, 0.82, 0)
-		GameTooltip:AddLine(L["Let go and it locks itself"], 0.7, 0.7, 0.7, true)
+		GameTooltip:AddLine(L["Done or Escape locks it"], 0.7, 0.7, 0.7, true)
 		GameTooltip:AddLine(L["not buffing while unlocked"], 1, 0.5, 0.5, true)
 		GameTooltip:Show()
 	end

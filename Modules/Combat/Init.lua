@@ -31,6 +31,9 @@ local function Refresh()
 			moments.look = "same"
 		end
 		if type(moments.neonText) ~= "boolean" then moments.neonText = false end
+		-- "Each where I drag it" is gone: the row keeps every card's own place, so those who
+		-- chose it keep every position they set. Neon, once a switch, is the look "neon".
+		if moments.layout == "free" then moments.layout = "row" end
 		if moments.alert ~= "none" and moments.alert ~= "strong" then moments.alert = "pulse" end
 		if type(moments.alertSound) ~= "boolean" then moments.alertSound = false end
 		if type(moments.moveGrid) ~= "boolean" then moments.moveGrid = true end

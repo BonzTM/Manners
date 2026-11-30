@@ -13,9 +13,28 @@ function Layout.Size(profile)
 		* (tonumber(profile.scale) or 1) + 0.5)
 end
 
-function Layout.PlaceRight(button, relative, profile)
+-- The place a fight button was dragged to (the move mode, Placement.lua): from the
+-- centre of the buff prompt's spot, in whole points, kept with the cards' places.
+function Layout.Spot(key)
+	local db = ns.db and ns.db.profile
+	local places = db and type(db.moments) == "table" and db.moments.places
+	local at = type(places) == "table" and key and places[key]
+	local x, y = type(at) == "table" and tonumber(at.x), type(at) == "table" and tonumber(at.y)
+	if x and y then return x, y end
+	return nil
+end
+
+-- Beside `relative`, or, for a button with a key, where it was dragged to: from the
+-- buff prompt's spot (ns.PromptMove.Anchor, which a drag of the prompt leaves behind).
+function Layout.PlaceRight(button, relative, profile, key)
 	button:ClearAllPoints()
-	button:SetPoint("LEFT", relative, "RIGHT", GAP, 0)
+	local x, y = Layout.Spot(key)
+	if x then
+		button:SetPoint("CENTER", ns.PromptMove.Anchor(), "CENTER", x, y)
+	else
+		if key and relative == ns.Prompt.regions.button then relative = ns.PromptMove.Anchor() end
+		button:SetPoint("LEFT", relative, "RIGHT", GAP, 0)
+	end
 	local size = Layout.Size(profile)
 	button:SetSize(size, size)
 end

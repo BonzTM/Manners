@@ -62,6 +62,7 @@
 local ns = assert(MannersAPI and MannersAPI:ModuleContext("combat"), "Manners module API is missing")
 local L = ns.L
 local Prompt = ns.Prompt
+local PromptMove = assert(ns.PromptMove, "the core's move tools load first")
 local R = Prompt.regions
 local Sense = ns.Sense
 local Card = ns.MomentCard
@@ -125,9 +126,9 @@ local lastLearned
 local placedSerial, placedSize
 local previewing, previewSerial = false, 0
 -- The preview is the move (the settings put away for it, the bar over the
--- prompt), not a look being tried; and whether the settings were open, to open
--- them again on the Combat page when it ends.
-local moving, reopenOptions = false, false
+-- prompt), not a look being tried. The options window comes back when the move mode
+-- ends (Prompt/Move.lua), not from here.
+local moving = false
 local fightEvents, peaceEvents = {}, {}
 local controlOn, ownCastOn, moveOn, fallOn = false, false, false, false
 -- Clocks kept for a spell no armed button of its own holds (Ice Block for Cold
@@ -1061,8 +1062,10 @@ function Moments.CardSize(p)
 	local w = math.max(120, math.floor((tonumber(p.width) or 220) * percent / 100 * scale + 0.5))
 	local h = math.max(24, math.floor((tonumber(p.height) or 44) * percent / 100 * scale + 0.5))
 	-- Neon is a square of that height (the words beside it widen the card, never the square).
-	if Moments.tried == nil and type(db) == "table" and type(db.moments) == "table"
-		and db.moments.look == Card.NEON then
+	-- A look tried in the gallery counts: Neon under the pointer is shown square.
+	local tried = Moments.tried
+	local wears = tried or (type(db) == "table" and type(db.moments) == "table" and db.moments.look or nil)
+	if wears == Card.NEON then
 		return Card.NeonWidth(h), h, scale
 	end
 	return w, h, scale
@@ -1083,6 +1086,24 @@ end
 Moments.PromptCentre = PromptCentre
 
 local function Round(v) return math.floor(v + 0.5) end
+
+-- The buff prompt was moved by dx, dy (right and up): the cards keep their places on
+-- the screen, so every place kept from its centre gives that much back, and the row's
+-- start, never moved, becomes a place of its own. Out of a fight only.
+function Moments.Pin(dx, dy)
+	local db = Profile()
+	local m = db and db.moments
+	if InCombatLockdown() or type(m) ~= "table" then return end
+	local _, H = Moments.CardSize(db.prompt)
+	m.promptX = Round((tonumber(m.promptX) or 0) - dx)
+	m.promptY = Round((tonumber(m.promptY) or DefaultY(H)) - dy)
+	for _, at in pairs(type(m.places) == "table" and m.places or {}) do
+		if type(at) == "table" and tonumber(at.x) and tonumber(at.y) then
+			at.x, at.y = at.x - dx, at.y - dy
+		end
+	end
+	Place(db.prompt)
+end
 
 -- Where the row starts (its drag frame), from the buff prompt's centre, in whole
 -- points: a drop, a nudge or a typed place. Out of a fight only.
@@ -1108,10 +1129,10 @@ local function Anchor()
 	return anchor
 end
 
--- "free": each card where the player put it, saved per action
--- (moments.places[key], from the buff prompt's centre, in whole points). While
--- the cards are moved each wears a handle of its own; the card follows it, and
--- the place is kept on the drop, a nudge or a typed place. Out of a fight only.
+-- A card dragged keeps a place of its own (moments.places[key], from the buff prompt's
+-- centre, in whole points); the others stay in the row. While the cards are moved each
+-- wears a handle of its own; the card follows it, and the place is kept on the drop, a
+-- nudge or a typed place. Out of a fight only.
 function Moments.SaveCardAt(slot, x, y)
 	local db = Profile()
 	if InCombatLockdown() or not (db and type(db.moments) == "table" and slot and slot.row) then return false end
@@ -1173,6 +1194,7 @@ local function CombatStyle(p)
 	local db = Profile()
 	-- A look under the pointer in the options' gallery, for as long as it is there.
 	local tried = Moments.tried
+	if tried == Card.NEON then return tried end
 	if tried and ns.Looks and ns.Looks.Allowed()[tried] then return tried end
 	local look = db and db.moments and db.moments.look
 	if look == Card.NEON then return look end
@@ -1374,17 +1396,21 @@ Place = function(p)
 	local db = Profile()
 	local moments = db and type(db.moments) == "table" and db.moments or {}
 	at:ClearAllPoints()
-	at:SetPoint("CENTER", R.button, "CENTER", tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H))
+	-- The prompt's spot (PromptMove.Anchor), not the prompt itself: a drag of the prompt
+	-- moves no card.
+	local origin = PromptMove.Anchor()
+	at:SetPoint("CENTER", origin, "CENTER", tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H))
 	at:SetSize(W, H)
-	local free = moments.layout == "free"
+	-- All in one spot is one box for the spot; otherwise each card has its own place when
+	-- it was ever dragged, and the rest sit in the row.
+	local stacked = moments.layout == "stack"
+	local free = not stacked
 	local places = type(moments.places) == "table" and moments.places or {}
-	-- Dragged only while being moved (Move the cards): a preview that shows a
-	-- look or a size moves nothing. In a free layout the cards' own handles take
-	-- the drag, not the row's.
-	-- A look under the pointer in the gallery (Moments.tried) only shows; every
-	-- other preview (a move, a setting changed) lets the cards be dragged.
-	local dragging = previewing == true and (moving == true or Moments.tried == nil)
-	at:EnableMouse(dragging and not free)
+	-- Dragged only in the move mode (the options' Move, Prompt/Move.lua): a preview that
+	-- shows a look or a size only shows, whoever asked for it. In a row each card's own
+	-- handle takes the drag; in one spot the spot's box does.
+	local dragging = previewing == true and moving == true
+	at:EnableMouse(dragging and stacked)
 	-- A place each, in a row from the anchor, the most urgent first: the order is
 	-- fixed out of a fight, so a card always appears where it appeared before.
 	local order = {}
@@ -1402,15 +1428,17 @@ Place = function(p)
 	-- under a dark one was dead (the owner's Blink under Counterspell, 29 November).
 	-- With two or more armed, they sit in a row like "row", so the lit one is always
 	-- clickable. Otherwise a row growing `grow`-wards.
-	local stack = moments.layout == "stack" and #order <= 1
-	local grow = free and "right" or moments.grow
+	local stack = stacked and #order <= 1
+	local grow = moments.grow
 	local dx, dy = W + ROW_GAP, 0
 	if grow == "left" then dx = -dx
 	elseif grow == "up" then dx, dy = 0, H + ROW_GAP
 	elseif grow == "down" then dx, dy = 0, -(H + ROW_GAP) end
 	local ax, ay = tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H)
+	-- In one spot with two or more cards they sit one after another from the spot, in a
+	-- single line.
 	local fits, perLine, lines = Fit(order, free, places, ax, ay, dx, dy, W, H,
-		not free and tonumber(moments.perLine) or nil)
+		(not stacked) and tonumber(moments.perLine) or nil)
 	local placedN = 0
 	for i, slot in ipairs(order) do
 		do
@@ -1419,7 +1447,7 @@ Place = function(p)
 			local own = free and places[slot.row.key]
 			local spot = fits[slot]
 			if own and spot.own then
-				b:SetPoint("CENTER", R.button, "CENTER", spot.x, spot.y)
+				b:SetPoint("CENTER", origin, "CENTER", spot.x, spot.y)
 				slot.placedAt = { spot.x, spot.y }
 			else
 				-- Not dragged yet: the row's next free place.
@@ -1462,10 +1490,10 @@ Place = function(p)
 		end
 	end
 	Moments.rowAt = { ax, ay }
-	-- The bar, the grid and a mover on each card only while the cards are being
-	-- moved, not while a look is tried (Modules/Combat/Placement.lua).
-	if Moments.Move then Moments.Move.Show(previewing == true and moving == true, free) end
-	Moments.placed = { side = free and "free" or stack and "stack" or (grow or "right"), w = W, h = H,
+	-- The bar and a mover on each card only while the cards are being moved; a look
+	-- tried or a setting shown has the grid alone (Modules/Combat/Placement.lua).
+	if Moments.Move then Moments.Move.Show(previewing == true and moving == true, stacked) end
+	Moments.placed = { side = stack and "stack" or (grow or "right"), w = W, h = H,
 		cols = stack and 1 or perLine, perCol = stack and 1 or lines, n = placedN, rightwards = grow ~= "left" }
 	return "prompt"
 end
@@ -1669,6 +1697,8 @@ local function ClosePreview()
 		anchor:EnableMouse(false)
 		if Moments.Move then Moments.Move.Close() end
 	end
+	-- The grid a look shown had behind it goes with it.
+	if ns.Mover then ns.Mover.ShowGrid(false) end
 	for n = 1, MAX do
 		local slot = slots[n]
 		if slot and slot.handle then
@@ -1943,15 +1973,15 @@ local function EndPreview()
 	ClosePreview()
 	-- Every macro armed again, every card dark and out of sight, the drink judged.
 	Moments:Refresh()
-	-- The settings back where the move was started from.
-	if reopenOptions and ns.OpenOptions and not InCombatLockdown() then
-		reopenOptions = false
-		ns.Guard("options reopen", ns.OpenOptions, "combat")
-	end
-	reopenOptions = false
 	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
 end
 Moments.EndPreview = EndPreview
+
+-- A look or a setting shown on the preview only shows: it ends when the options window
+-- is shut or its page is left (Options/Window/Window.lua). The move is no such preview.
+PromptMove.OnOptionsLeft(function()
+	if previewing and not moving then EndPreview() end
+end)
 
 -- Lights the combat prompt, marked as a preview, so the player sees where it
 -- sits and can drag it. It stays until they say they are done (the button
@@ -1974,14 +2004,6 @@ function Moments.Preview(quiet, move)
 	if not quiet then
 		Say(move and L["Moving the combat cards: drag them, nudge one with the arrow keys or right-click it to type its place. Press Done or Escape when you are finished. Nothing casts from the preview."]
 			or L["Showing the combat prompt. Drag it to move it, and right-click it or press Done moving when you are finished. Nothing casts from the preview."])
-	end
-	-- A move puts the settings away, so nothing covers the prompt, and the bar
-	-- over it says how to finish.
-	if move then
-		if ns.OptionsOpen and ns.OptionsOpen() then
-			reopenOptions = true
-			if ns.CloseOptions then ns.Guard("options close", ns.CloseOptions) end
-		end
 	end
 	moving = move == true
 	previewing = true
@@ -2009,15 +2031,17 @@ end
 -- The options window's one button: show the preview, or finish it.
 function Moments.TogglePreview()
 	if previewing then
-		-- The move is one with the buff prompt's: ending it is Done, which locks that too.
-		if moving and ns.PromptMove and ns.PromptMove.Finish then
-			ns.PromptMove.Finish()
+		-- The move is the one mode of the buff prompt's: ending it is Done, which locks
+		-- that too and brings the options back.
+		if moving and PromptMove.Finish then
+			PromptMove.Finish()
 		else
 			EndPreview()
 		end
 		return false
 	end
-	return Moments.Preview(nil, true)
+	-- Moving is the one move mode, whichever page asked for it.
+	return PromptMove.Begin()
 end
 
 -- A setting that changes how the prompt looks: applied at once, and shown on

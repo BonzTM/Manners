@@ -99,14 +99,43 @@ mutate(OPT,
        "combat-neon: the name toggle shows with every look",
        expect="combat-neon: the controls", script=S)
 
-mutate(OPT,
-       "\t\tdesc = L[\"A square combat card: just the spell's icon in a glowing red neon frame, like an alarm light. The glow pulses with the alert below while the card is lit.\"],\n",
-       "",
-       "combat-neon: the Neon choice has no tooltip",
-       expect="combat-neon: the controls", script=S)
+mutate("Modules/Combat/Options.lua",
+       "type(value) == \"string\" and (ns.Looks.COMBAT_ONLY[value] or ns.Looks.Allowed()[value]) and value or \"same\"",
+       "type(value) == \"string\" and ns.Looks.Allowed()[value] and value or \"same\"",
+       "combat-neon: choosing Neon in the gallery sets nothing",
+       expect="choosing Neon in the gallery did not set the look", script=S)
 
+# --- Neon is a look of the gallery, on the Alarm shelf, and never the Manners prompt's ---
+LOOKS = "Looks/Looks.lua"
+CARD = "Modules/Combat/MomentsCard.lua"
+
+mutate(LOOKS,
+       "\tif withCombat then\n",
+       "\tif true then\n",
+       "combat-neon: the Manners prompt's gallery lists Neon",
+       expect="the Manners prompt's gallery lists Neon", script=S)
 mutate(OPT,
-       "\t\t\tif value then\n\t\t\t\tm.look = \"neon\"\n",
-       "\t\t\tif value then\n\t\t\t\tm.look = \"same\"\n",
-       "combat-neon: choosing Neon sets nothing",
-       expect="combat-neon: the controls", script=S)
+       "\tlocal values, sorting = ns.Looks.Choices(true)\n",
+       "\tlocal values, sorting = ns.Looks.Choices()\n",
+       "combat-neon: the combat prompt's look list has no Neon",
+       expect="Neon is not in the gallery", script=S)
+mutate("Options/Window/WidgetsTheme.lua",
+       "\t\tlocal _, values = ns.Looks.Choices(combat)\n",
+       "\t\tlocal _, values = ns.Looks.Choices(false)\n",
+       "combat-neon: the window's combat gallery draws no Neon card",
+       expect="the combat prompt's gallery has no Neon card", script=S)
+mutate(CARD,
+       "\tslot.tag:SetPoint(\"TOPRIGHT\", mark, \"TOPLEFT\", h - 4 * k, -3 * k)\n",
+       "",
+       "combat-neon: the PREVIEW tag floats at the card's far right",
+       expect="the tag is not pinned to the icon square", script=S)
+mutate(CARD,
+       "\tslot.tag:SetPoint(\"TOPRIGHT\", slot.mark, \"TOPRIGHT\", -4, -3)\n",
+       "",
+       "combat-neon: the PREVIEW tag stays on the square with another look",
+       expect="the tag did not go back to the card's right", script=S)
+mutate(LOOKS,
+       "\talarm = { \"neon\" },\n",
+       "\talarm = {},\n",
+       "combat-neon: Neon is on no shelf of its own",
+       expect="Neon is not on the Alarm shelf", script=S)

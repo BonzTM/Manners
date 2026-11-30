@@ -25,7 +25,7 @@ local function ready(scenario, layout, px, py)
 	local pummel, bash = ns.caps.moments.byKey[PUMMEL], ns.caps.moments.byKey[BASH]
 	if not (pummel and bash) then fail(scenario, "SKIPPED -- both interrupts were not learned") return nil end
 	ns.db.profile.moments[PUMMEL], ns.db.profile.moments[BASH] = true, true
-	ns.db.profile.moments.layout = layout or "free"
+	ns.db.profile.moments.layout = layout or "row"
 	ns.db.profile.moments.places, ns.db.profile.moments.promptX, ns.db.profile.moments.promptY = nil, nil, nil
 	local prompt = ns.Prompt:GetButton()
 	prompt.GetCenter = function() return px or 600, py or 100 end
@@ -264,8 +264,9 @@ do
 		local at = ns.Moments.Anchor().points[#ns.Moments.Anchor().points]
 		if not (at and at[4] == 10.25 and at[5] == 140.75) then fail(scenario, "the row's place saved before moved") end
 		-- A buff prompt at scale 2 answers its centre in its own units.
-		ns.db.profile.moments.layout = "free"
+		ns.db.profile.moments.layout = "row"
 		ns.db.profile.moments.moveSnap = false
+		ns.db.profile.prompt.scale = 2
 		prompt:SetScale(2)
 		prompt.GetCenter = function() return 300, 50 end
 		ns.Moments:Refresh()
@@ -347,38 +348,67 @@ do
 end
 
 do
-	local scenario = "combat-placement: Each where I drag it on the bar seeds every card where it sits and goes back to the layout before"
+	local scenario = "combat-placement: Each where I drag it is gone, and a save that chose it keeps every place as a row"
+	local ns, a = ready(scenario)
+	if ns then
+		local m = ns.db.profile.moments
+		m.layout = "free"
+		m.places = { [a.row.key] = { x = 200, y = 150 } }
+		MannersAPI:Fire("ProfileChanged")
+		if m.layout ~= "row" then fail(scenario, "a save with Each where I drag it was not made a row: " .. tostring(m.layout)) end
+		ns.Moments:Refresh()
+		if not (a.placedAt and a.placedAt[1] == 200 and a.placedAt[2] == 150) then
+			fail(scenario, "the row lost the place a card was dragged to: " .. tostring(a.placedAt and a.placedAt[1]))
+		end
+		local option = H.findOption(ns.optionsTable, "combatActionLayout")
+		local count = 0
+		for _ in pairs(option and option.values or {}) do count = count + 1 end
+		if not option or count ~= 2 or option.values.free then fail(scenario, "the placement choice still offers Each where I drag it") end
+		-- The bar has no switch for it either.
+		ns.Moments.TogglePreview()
+		local bar = ns.Moments.Mover()
+		if bar and bar.extras and bar.extras.layout then fail(scenario, "the bar still has Each where I drag it") end
+		ns.Moments.EndPreview()
+	end
+	done()
+end
+
+do
+	local scenario = "combat-placement: All in one spot is one box to drag, and a look shows the cards one after another"
 	local ns, a, b = ready(scenario, "stack")
 	if ns then
 		local Move = ns.Moments.Move
-		ns.Moments.TogglePreview()
-		local bar = ns.Moments.Mover()
-		local button = bar and bar.extras and bar.extras.layout
-		if not (button and button:IsShown() and button:GetText() == "Each where I drag it") then
-			fail(scenario, "the bar has no Each where I drag it switch")
-		else
-			local ax, ay = a.placedAt[1], a.placedAt[2]
-			local bx, by = b.placedAt[1], b.placedAt[2]
-			button:GetScript("OnClick")(button)
-			local moments = ns.db.profile.moments
-			if moments.layout ~= "free" then fail(scenario, "the switch did not set Each where I drag it") end
-			local pa, pb = moments.places and moments.places[a.row.key], moments.places and moments.places[b.row.key]
-			if not (pa and pb and pa.x == ax and pa.y == ay and pb.x == bx and pb.y == by) then
-				fail(scenario, "a card was not seeded where it sat, so it jumped")
-			end
-			if not (a.handle and a.handle:IsShown() and a.handle.moverArt:IsShown()) then fail(scenario, "no card has a handle of its own") end
-			if a.placedAt[1] ~= ax or a.placedAt[2] ~= ay then fail(scenario, "a card jumped when the layout changed") end
-			button:GetScript("OnClick")(button)
-			if moments.layout ~= "stack" then fail(scenario, "off, the layout before did not come back: " .. tostring(moments.layout)) end
-			if moments.places and (moments.places[a.row.key] or moments.places[b.row.key]) then fail(scenario, "places only seeded stayed") end
-			-- In a fight: nothing changes.
-			Mock.inCombat = true
-			button:GetScript("OnClick")(button)
-			Mock.inCombat = false
-			if moments.layout ~= "stack" then fail(scenario, "the switch worked in a fight") end
+		ns.db.profile.moments.perLine = 1
+		ns.db.profile.moments.moveSnap = false
+		-- A look shown: the cards in a single line from the spot, never two columns, and nothing drags.
+		ns.Moments.Restyle()
+		if not (a.placedAt and b.placedAt and a.placedAt[2] == b.placedAt[2] and a.placedAt[1] ~= b.placedAt[1]) then
+			fail(scenario, "the cards are not one after another in a line in one spot")
+		end
+		if ns.Moments.placed.side ~= "right" then
+			fail(scenario, "two cards in one spot are not one after another in a row: " .. tostring(ns.Moments.placed.side))
+		end
+		if ns.Moments.Anchor():IsMouseEnabled() or (a.handle and a.handle:IsShown()) then
+			fail(scenario, "a look shown could be dragged")
 		end
 		ns.Moments.EndPreview()
-		if Move.Open() then fail(scenario, "Done left the move open") end
+		-- The move: one box for the spot, no handle on any card.
+		ns.Moments.TogglePreview()
+		local box = ns.Moments.Anchor()
+		if not (Move.Open() and box.moverArt and box.moverArt:IsShown()) then fail(scenario, "no box for the spot in the move") end
+		if (a.handle and a.handle.moverArt:IsShown()) or (b.handle and b.handle.moverArt:IsShown()) then
+			fail(scenario, "a card has a mover in one spot")
+		end
+		-- Dragged like any item: the spot is kept.
+		box:GetScript("OnDragStart")(box)
+		if not ns.Mover.Dragging() then fail(scenario, "the spot's box did not drag") end
+		box.GetCenter = function() return 600 + 120, 100 + 300 end
+		box:GetScript("OnDragStop")(box)
+		local m = ns.db.profile.moments
+		if not (m.promptX == 120 and m.promptY == 300) then
+			fail(scenario, "the spot was not kept where it was dropped: " .. tostring(m.promptX) .. ", " .. tostring(m.promptY))
+		end
+		ns.PromptMove.Finish()
 	end
 	done()
 end

@@ -281,14 +281,25 @@ local NATIVE = {
 -- `category` wins; one with none takes it from CATEGORY here, so a look of
 -- its own Lua needs no line for it. tests/scenarios/painted.lua holds every
 -- look to exactly one.
-Looks.CATEGORIES = { "minimal", "classic", "themed", "class" }
-Looks.CATEGORY_TITLE = { minimal = L["Minimal"], classic = L["Classic"], themed = L["Themed"], class = L["Class"] }
+-- "alarm" holds the combat card's own looks (Looks.COMBAT_ONLY): shown on the combat
+-- prompt's gallery only, never on the Manners prompt's.
+Looks.CATEGORIES = { "minimal", "classic", "themed", "class", "alarm" }
+Looks.CATEGORY_TITLE = { minimal = L["Minimal"], classic = L["Classic"], themed = L["Themed"], class = L["Class"],
+	alarm = L["Alarm"] }
 local SHELVES = {
 	minimal = { "minimal", "ghost", "hairline", "pill", "slate", "outline", "luxe" },
 	classic = { "glass", "framed", "toast", "arcane" },
 	themed = { "ribbon", "letter", "warchief", "gearworks" },
 	class = { "frost", "archmage", "firemage", "fel", "wild", "lightbringer", "stormcaller", "ebon", "leather",
 		"forge", "priest", "rogue", "monk", "demonhunter", "evoker" },
+	alarm = { "neon" },
+}
+-- A look of the combat card alone, not a buff prompt's: Neon, a square in a glowing red
+-- frame (Modules/Combat/MomentsCard.lua). It is no entry of Looks.list, so the Manners
+-- prompt can never wear it; the combat prompt's gallery lists it (Looks.Choices(true)).
+Looks.COMBAT_ONLY = {
+	neon = { name = L["Neon -- a square in a glowing red frame, like an alarm light"], title = L["Neon"],
+		description = L["a square in a glowing red frame, like an alarm light"] },
 }
 -- THE CLASS a class look was made for, as UnitClass names it: the picker's "For
 -- my class" tab holds the player's class's, and opens first where there are any.
@@ -633,18 +644,29 @@ end
 
 -- Every look for the dropdown, one flat list, sorted by category and then
 -- within it (the picker's shelves, then `order`), each by its label.
-function Looks.Choices()
+function Looks.Choices(withCombat)
 	local values, sorting = {}, {}
 	for key, look in pairs(Looks.list) do
 		values[key] = look.name
 		sorting[#sorting + 1] = key
+	end
+	-- The combat prompt's gallery also holds the looks of the combat card alone.
+	if withCombat then
+		for key, look in pairs(Looks.COMBAT_ONLY) do
+			values[key] = look.name
+			sorting[#sorting + 1] = key
+		end
+	end
+	local function Order(key)
+		local look = Looks.list[key] or Looks.COMBAT_ONLY[key]
+		return look and look.order or 50
 	end
 	table.sort(sorting, function(a, b)
 		local ca, cb = RANK[Looks.Category(a)], RANK[Looks.Category(b)]
 		if ca ~= cb then return ca < cb end
 		local sa, sb = SHELF[a] or 100, SHELF[b] or 100
 		if sa ~= sb then return sa < sb end
-		local oa, ob = Looks.list[a].order or 50, Looks.list[b].order or 50
+		local oa, ob = Order(a), Order(b)
 		if oa ~= ob then return oa < ob end
 		return a < b
 	end)
@@ -668,7 +690,7 @@ end
 -- The card a look has in the options window's picker: its name and its one
 -- line, from the look's own fields or else from its label.
 function Looks.Card(key)
-	local look = Looks.list[key]
+	local look = Looks.list[key] or Looks.COMBAT_ONLY[key]
 	if not look then return tostring(key), "" end
 	local title, line = SplitLabel(look.name)
 	return look.title or title, look.description or line

@@ -237,7 +237,7 @@ function Prompt:RefreshPanel()
 			-- red warning this used to be said something was wrong, and
 			-- nothing is. "not buffing while unlocked" is the tooltip's
 			-- (Button.lua).
-			if R.subText:IsShown() then SetLine(R.subText, L["Let go and it locks itself"]) end
+			if R.subText:IsShown() then SetLine(R.subText, L["Done or Escape locks it"]) end
 			ShowChip(false)
 			R.countText:SetText("")
 			R.resultFill:Hide()

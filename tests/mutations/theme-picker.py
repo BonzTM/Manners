@@ -10,13 +10,15 @@ S = "runscenarios.py"
 
 # --- one card per look ----------------------------------------------------
 
-mutate(T, "\t\tlocal _, values = ns.Looks.Choices()\n",
-       "\t\tlocal _, values = ns.Looks.Choices()\n\t\tvalues = { unpack(values, 1, 6) }\n",
+mutate("Options/Window/WidgetsTheme.lua",
+       "\t\tlocal _, values = ns.Looks.Choices(combat)\n",
+       "\t\tlocal _, values = ns.Looks.Choices(combat)\n\t\tvalues = { unpack(values, 1, 6) }\n",
        "theme-picker: only the first six looks get a card",
        expect="theme-picker: one card per registered look", script=S)
 
-mutate(T, "\t\tlocal _, values = ns.Looks.Choices()\n",
-       "\t\tlocal _, values = ns.Looks.Choices()\n\t\ttable.sort(values, function(a, b) return a > b end)\n",
+mutate("Options/Window/WidgetsTheme.lua",
+       "\t\tlocal _, values = ns.Looks.Choices(combat)\n",
+       "\t\tlocal _, values = ns.Looks.Choices(combat)\n\t\ttable.sort(values, function(a, b) return a > b end)\n",
        "theme-picker: the cards are not in the dropdown's order",
        expect="theme-picker: one card per registered look", script=S)
 

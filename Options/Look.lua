@@ -165,22 +165,10 @@ function Page.BuildLookTab()
 			-- header has (general.moveToggle); the window does not draw Lock
 			-- position below it, since the button reads that state.
 			move = Page.MoveControl(1),
-			locked = {
-				type = "toggle",
-				name = L["Lock position"],
-				desc = L["Unlock to drag the prompt; it will not cast until you lock it again."],
-				order = 2,
-				get = pGet,
-				-- Its own setter, like /manners unlock: the prompt is hidden
-				-- by `enabled` before `locked` is read, so unlocking while
-				-- off leaves nothing on screen to drag.
-				set = function(info, value)
-					pSet(info, value)
-					if not value and not ns.db.profile.enabled then
-						ns.addon:Print(L["unlocked, but the addon is |cffff8080off|r so there is no prompt to drag -- switch it on first."])
-					end
-				end,
-			},
+			-- The old Lock position switch (prompt.locked, which the move mode sets and
+			-- clears) is a Move button too: nothing locks when a drag is let go any more,
+			-- and the same one mode opens from here as from every Move.
+			locked = Page.MoveControl(2),
 			-- Edit Mode is where the game's own frames are moved, and where
 			-- people look for the prompt's place (Prompt/Button.lua, "Edit
 			-- Mode"). Not shown on a client without one.

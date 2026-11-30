@@ -1,44 +1,34 @@
--- Manners -- moving the combat cards (Move the cards on the Combat page).
+-- Manners -- the combat cards and the fight buttons in the one move mode (the
+-- options' Move, Prompt/Move.lua: ns.PromptMove, ns.Mover).
 --
--- The move is the preview of Moments.lua with the core's move tools round it (the
--- core's Prompt/Move.lua, ns.Mover, which the buff prompt's own move uses too), out
--- of a fight only. This file keeps what is the cards' own: what a card is to the
--- tools, what it snaps to, how its place is kept, the bar's Reset all and Each where
--- I drag it, and the outline of the buff prompt. The tools are:
---
---   bar      a small bar at the top of the screen: what is moved, how, and Grid,
---            Snap, Each where I drag it, Reset all and Done. It can be dragged out
---            of the way.
---   grid     a light grid drawn from the middle of the screen, behind the UI.
---   movers   each card (Each where I drag it), or the row's first card (In a row,
---            All in one spot), wears an outline and its name; the buff prompt's
---            place is outlined too, since no card may sit on it.
---   snap     a drag snaps to the other cards' edges and centres (or just beside
---            them, a row's gap apart), to the buff prompt's, to the middle of the
---            screen, then to the grid; a guide line shows what it snapped to. Alt
---            held drags freely.
---   keys     the arrow keys nudge the card last clicked (or the one under the
---            pointer) a point, ten with Shift; Escape ends the move. Only those
---            keys are taken: every other key goes on to the game.
---   panel    a right-click on a card: its place typed in, from the buff prompt's
---            centre, and the card back in the row.
+-- The move mode is the core's: a bar of tools at the top of the screen (Grid, Snap,
+-- Done), a light grid, an outline and a name on everything that moves, snapping,
+-- the arrow keys, a typed place on a right-click. This file puts what is Combat's in
+-- it, as a provider: each card (In a row: a card dragged has a place of its own, the
+-- others stay in the row), or one box for the spot (All in one spot), and the
+-- break-free and cure buttons. Each moves alone. The bar's Reset all is here too.
 --
 -- A card can never be left on another card or on the buff prompt (Blizzard does
 -- not let an addon change which is on top in a fight): a drop or a typed place
 -- is put just clear (Moments.SaveCardAt), a nudge onto one is refused. Places are
--- whole points from the buff prompt's centre, as they always were.
+-- whole points from the buff prompt's centre, as they always were; a fight button's
+-- place is kept with them (moments.places["@breakfree"], ["@cure"]).
+--
+-- A look or a setting shown on the preview only shows (the cards take no mouse, no
+-- bar comes up), with the grid behind it so a size can be judged.
 --
 -- COMBAT: a fight's start ends the move before the lockdown (Moments:Take ->
 -- Refresh -> ClosePreview -> Close): the keys are let go, the drag dropped
 -- unsaved, everything hidden. SetPropagateKeyboardInput is never called in a
--- fight. Nothing here runs while the cards are not being moved: the drag's
--- OnUpdate frame is shown only during a drag.
+-- fight. Nothing here runs while nothing is being moved: the drag's OnUpdate frame
+-- is shown only during a drag.
 
 local ns = assert(MannersAPI and MannersAPI:ModuleContext("combat"), "Manners module API is missing")
 local L = ns.L
 local Moments = assert(ns.Moments, "Moments.lua loads first")
 local Mover = assert(ns.Mover, "the core's move tools load first")
 local PromptMove = assert(ns.PromptMove, "the core's move tools load first")
+local Layout = assert(ns.CombatLayout, "Layout.lua loads first")
 local InCombatLockdown = _G.InCombatLockdown
 
 local Move = {}
@@ -52,8 +42,11 @@ Move.Step, Move.Cancel, Move.Dragging, Move.Nudge = Mover.Step, Mover.Cancel, Mo
 Move.KeyDown, Move.Keys, Move.Panel, Move.FillPanel = Mover.KeyDown, Mover.Keys, Mover.Panel, Mover.FillPanel
 Move.ApplyPanel, Move.OpenPanel, Move.Bar = Mover.ApplyPanel, Mover.OpenPanel, Mover.Bar
 
-local free = false
+-- The card and the spot's handles, and the fight buttons' own.
 local movers = {}
+local spots = {}
+-- All in one spot: the spot's box is the mover, not the cards.
+local stacked = false
 
 local function Profile() return ns.db and ns.db.profile end
 
@@ -77,14 +70,25 @@ end
 Move.Targets = Targets
 
 ---------------------------------------------------------------------------
--- what a card, or the row, is to the tools
+-- what a card, or the spot, is to the tools
 ---------------------------------------------------------------------------
 
 local function Name(slot)
 	return slot and tostring(slot.name or slot.row.key) or L["Combat prompt"]
 end
 
--- The spec the tools take for a card's handle (slot) or the row's drag frame (nil).
+-- Whether a box at x, y of this size stays on the screen: nil when it does.
+local function EdgeHit(W, H)
+	local _, _, screen = Moments.Around()
+	return function(x, y)
+		if screen and W and (x - W / 2 < screen[1] or x + W / 2 > screen[2] or y - H / 2 < screen[3] or y + H / 2 > screen[4]) then
+			return false
+		end
+		return nil
+	end
+end
+
+-- The spec the tools take for a card's handle (slot) or the spot's box (nil).
 local function SpecFor(frame, slot)
 	local spec = {}
 	function spec.name() return Name(slot) end
@@ -96,7 +100,8 @@ local function SpecFor(frame, slot)
 		if slot and slot.placedSize then return slot.placedSize[1], slot.placedSize[2] end
 	end
 	function spec.origin() return Moments.PromptCentre() end
-	function spec.canDrag() return Moments.Previewing() end
+	-- Only in the move mode: a look shown or a setting tried never drags.
+	function spec.canDrag() return Moments.Moving() end
 	function spec.targets() return Targets(slot) end
 	if slot then
 		-- Built once for a drag: what a card would sit on there.
@@ -112,17 +117,8 @@ local function SpecFor(frame, slot)
 			b:SetPoint("CENTER", handle, "CENTER", 0, 0)
 		end
 	else
-		-- The row has only the screen's edge to keep to.
-		function spec.nudgeHit()
-			local _, _, screen = Moments.Around()
-			local W, H = frame:GetWidth(), frame:GetHeight()
-			return function(x, y)
-				if screen and (x - W / 2 < screen[1] or x + W / 2 > screen[2] or y - H / 2 < screen[3] or y + H / 2 > screen[4]) then
-					return false
-				end
-				return nil
-			end
-		end
+		-- The spot has only the screen's edge to keep to.
+		function spec.nudgeHit() return EdgeHit(frame:GetWidth(), frame:GetHeight()) end
 		function spec.save(x, y) return Moments.SaveRowAt(x, y) end
 		function spec.back() Moments.ForgetRow() end
 		spec.backLabel = L["Reset"]
@@ -133,82 +129,204 @@ local function SpecFor(frame, slot)
 		local db = Profile()
 		if db then Moments.Place(db.prompt) end
 	end
-	-- A preview shown for a look or a setting ends with a right-click.
-	function spec.closeClick()
-		if Moments.Previewing() and Moments.EndPreview then Moments.EndPreview() end
-	end
 	return spec
 end
 
 ---------------------------------------------------------------------------
--- the bar's own buttons
+-- the fight buttons: break free and the cure
 ---------------------------------------------------------------------------
 
--- Each where I drag it, from the bar: the layout is put at "free" and every card
--- is seeded where it sits now, so nothing jumps; off, the layout the player had.
-local before, seeded
+-- Where a fight button's centre is from the buff prompt's, in UIParent's units.
+local function OffsetNow(button)
+	local px, py = Moments.PromptCentre()
+	local x, y = button:GetCenter()
+	if not (px and type(x) == "number" and type(y) == "number") then return nil end
+	local k, s, us = 1, button:GetEffectiveScale(), UIParent:GetEffectiveScale()
+	if type(s) == "number" and type(us) == "number" and s > 0 and us > 0 then k = s / us end
+	return x * k - px, y * k - py
+end
 
-local function SetFree(on)
+local function SetSpot(key, x, y)
 	local db = Profile()
-	local moments = db and db.moments
-	if InCombatLockdown() or type(moments) ~= "table" then return end
-	if on then
-		if moments.layout == "free" then return end
-		before, seeded = moments.layout, {}
-		moments.layout = "free"
-		moments.places = type(moments.places) == "table" and moments.places or {}
-		for n = 1, Moments.MAX do
-			local slot = Moments:Slot(n)
-			local key = slot and slot.row and slot.row.key
-			if key and slot.armed and slot.placedAt and not moments.places[key] then
-				moments.places[key] = { x = slot.placedAt[1], y = slot.placedAt[2] }
-				seeded[key] = moments.places[key]
+	if InCombatLockdown() or not (db and type(db.moments) == "table") then return false end
+	if x == nil then
+		if type(db.moments.places) == "table" then
+			db.moments.places[key] = nil
+			if next(db.moments.places) == nil then db.moments.places = nil end
+		end
+		return true
+	end
+	db.moments.places = type(db.moments.places) == "table" and db.moments.places or {}
+	db.moments.places[key] = { x = x, y = y }
+	return true
+end
+
+-- The fight buttons the move shows: key, label, the button, how it is put again.
+local FIGHT = {
+	{ key = "@breakfree",
+		module = function() return ns.BreakFree end,
+		label = function() return L["Break free: %s"]:format(ns.BreakFree.Name() or "") end },
+	{ key = "@cure",
+		module = function() return ns.CureFight end,
+		label = function() return L["Cures"] end },
+}
+
+local function FightSpec(def, handle)
+	local spec = {}
+	local function Button() return def.module():Button() end
+	function spec.name() return def.label() end
+	function spec.where()
+		local x, y = OffsetNow(Button())
+		return x and { x, y } or nil
+	end
+	function spec.size()
+		local b = Button()
+		return b:GetWidth(), b:GetHeight()
+	end
+	function spec.origin() return Moments.PromptCentre() end
+	function spec.canDrag() return Mover.IsOpen(PromptMove.host) end
+	function spec.targets() return Targets(nil) end
+	function spec.nudgeHit()
+		local b = Button()
+		return EdgeHit(b:GetWidth(), b:GetHeight())
+	end
+	-- Each moves alone: the cure hanging beside break free keeps its own place first.
+	function spec.save(x, y)
+		if def.key == "@breakfree" and Layout.Spot("@cure") == nil then
+			local cure = ns.CureFight and ns.CureFight.Applies() and ns.CureFight:Button()
+			if cure then
+				local cx, cy = OffsetNow(cure)
+				if cx then SetSpot("@cure", cx, cy) end
 			end
 		end
-	else
-		if moments.layout ~= "free" then return end
-		moments.layout = (before == "stack") and "stack" or "row"
-		-- The places only seeded, never moved, go with it.
-		for key, at in pairs(seeded or {}) do
-			if moments.places and moments.places[key] == at then moments.places[key] = nil end
-		end
-		if type(moments.places) == "table" and next(moments.places) == nil then moments.places = nil end
-		before, seeded = nil, nil
+		if not SetSpot(def.key, x, y) then return false end
+		def.module().Replace()
+		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
+		handle:ClearAllPoints()
+		handle:SetAllPoints(Button())
+		return true
 	end
-	Moments.Place(db.prompt)
-	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
+	function spec.back()
+		SetSpot(def.key, nil)
+		def.module().Replace()
+		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
+		handle:ClearAllPoints()
+		handle:SetAllPoints(Button())
+	end
+	spec.backLabel = L["Reset position"]
+	-- The button follows its handle while it is dragged.
+	function spec.follow(h)
+		local b = Button()
+		b:ClearAllPoints()
+		b:SetPoint("CENTER", h, "CENTER", 0, 0)
+	end
+	function spec.restore()
+		def.module().Replace()
+		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
+		handle:ClearAllPoints()
+		handle:SetAllPoints(Button())
+	end
+	spec.hint = L["From the buff prompt's centre, in points: right and up are positive."]
+	return spec
 end
-Move.SetFree = SetFree
 
-local function How()
-	return free
-		and L["Drag each card to its place. Arrow keys nudge the one you clicked (Shift: 10). Right-click a card to type its place. Hold Alt to drag without snapping."]
-		or L["Drag the first card: the others follow it in a row. Arrow keys nudge it (Shift: 10). Right-click it to type its place. Hold Alt to drag without snapping."]
+local function FightHandle(def)
+	local h = spots[def.key]
+	if h then return h end
+	h = CreateFrame("Frame", nil, UIParent)
+	h:SetFrameStrata("TOOLTIP")
+	h:SetClampedToScreen(true)
+	h:SetMovable(true)
+	h:Hide()
+	spots[def.key] = h
+	h.fight = def
+	Mover.Dress(h, FightSpec(def, h))
+	return h
 end
 
--- The cards share the move with the buff prompt: the same bar, grid, keys and Done
--- (Prompt/Move.lua). What is theirs goes in with them: Reset all, Each where I drag it.
-PromptMove.RegisterPartner({
+-- A fight button is moved while it applies (this character has it, the switch is on)
+-- and has been made.
+local function FightShown(def)
+	local module = def.module()
+	if not (module and module.Applies and module.Applies()) then return false end
+	local b = module:Button()
+	return b ~= nil
+end
+
+local function ShowFight()
+	for _, def in ipairs(FIGHT) do
+		local h = spots[def.key]
+		if FightShown(def) then
+			h = FightHandle(def)
+			h:ClearAllPoints()
+			h:SetAllPoints(def.module():Button())
+			h:EnableMouse(true)
+			h:Show()
+			h.moverArt:Show()
+			h.moverArt.name:SetText(def.label())
+			Mover.Paint(h)
+		elseif h then
+			h:EnableMouse(false)
+			h:Hide()
+			h.moverArt:Hide()
+			Mover.Deselect(h)
+		end
+	end
+end
+
+local function HideFight()
+	for _, h in pairs(spots) do
+		h:EnableMouse(false)
+		h:Hide()
+	end
+end
+
+-- The buff prompt moved by dx, dy: a fight button with a place of its own gave that much
+-- back already (Moments.Pin walks every place kept, the cards' and these); one that was
+-- never moved becomes a place of its own, so it stays where it stands.
+local function PinFight(dx, dy)
+	if InCombatLockdown() then return end
+	for _, def in ipairs(FIGHT) do
+		local module = def.module()
+		local button = module and module.Applies and module.Applies() and module:Button()
+		if button and Layout.Spot(def.key) == nil then
+			local x, y = OffsetNow(button)
+			if x then
+				SetSpot(def.key, x - dx, y - dy)
+				module.Replace()
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- the bar's own button, and the provider
+---------------------------------------------------------------------------
+
+-- The cards and the fight buttons share the move with the buff prompt: the same bar,
+-- grid, keys and Done (Prompt/Move.lua). What is theirs goes in with them: Reset all.
+PromptMove.RegisterProvider({
 	active = function() return Moments.Moving() end,
 	start = function() Moments.Preview(true, true) end,
 	stop = function() Moments.EndPreview() end,
-	title = L["Moving the combat cards"],
-	how = How,
 	extras = {
 		{ key = "reset", text = L["Reset all"], width = 90, func = function()
 			if Moments:ResetPosition() then Moments.Preview(true, true) end
 		end },
-		{ key = "layout", side = "left", text = L["Each where I drag it"], width = 150,
-			on = function() return free end,
-			func = function() SetFree(not free) end },
 	},
+})
+PromptMove.RegisterFollower({
+	pin = function(dx, dy)
+		Moments.Pin(dx, dy)
+		PinFight(dx, dy)
+	end,
 })
 
 ---------------------------------------------------------------------------
 -- the movers
 ---------------------------------------------------------------------------
 
--- A card's handle, or the row's drag frame (slot nil), made a mover.
+-- A card's handle, or the spot's drag frame (slot nil), made a mover.
 function Move.Dress(frame, slot)
 	if frame.moverArt then return end
 	frame.moverSlot = slot
@@ -216,16 +334,21 @@ function Move.Dress(frame, slot)
 	movers[#movers + 1] = frame
 end
 
--- From every Place (Moments.lua): the tools up while the cards are moved, else down.
-function Move.Show(on, isFree)
-	if not on or InCombatLockdown() then return Move.Close() end
-	free = isFree == true
+-- From every Place (Moments.lua): the move's movers up while the cards are moved, the
+-- grid alone while a look or a setting is shown, nothing else.
+function Move.Show(on, isStacked)
+	if not on or InCombatLockdown() then
+		Move.Close()
+		Mover.ShowGrid(Moments.Previewing())
+		return
+	end
+	stacked = isStacked == true
 	-- The buff prompt is unlocked into the same move, and outlined by it.
 	PromptMove.Join()
 	Mover.Open(PromptMove.host)
 	for _, frame in ipairs(movers) do
 		local slot = frame.moverSlot
-		local shown = frame:IsShown() and frame:IsMouseEnabled() and (slot ~= nil) == free
+		local shown = frame:IsShown() and frame:IsMouseEnabled() and (slot ~= nil) == (not stacked)
 		frame.moverArt:SetShown(shown)
 		if shown then
 			frame.moverArt.name:SetText(Name(slot))
@@ -234,7 +357,11 @@ function Move.Show(on, isFree)
 			Mover.Deselect(frame)
 		end
 	end
+	ShowFight()
 end
+
+-- A fight button's mover, for tests.
+function Move.FightHandle(key) return spots[key] end
 
 function Move.Open() return Moments.Moving() and Mover.IsOpen(PromptMove.host) end
 
@@ -246,5 +373,5 @@ function Move.Close()
 	elseif Mover.Dragging() then
 		Mover.Cancel()
 	end
-	before, seeded = nil, nil
+	HideFight()
 end
