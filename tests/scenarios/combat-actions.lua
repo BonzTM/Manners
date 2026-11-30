@@ -1528,3 +1528,63 @@ do
 	end
 	Mock.reset()
 end
+
+do
+	-- A player's report (1.15.5): with no clear place anywhere for a card, the
+	-- card takes the row's own spot and the cards after it go on, with no error.
+	local scenario = "combat-actions: with no clear place on the screen the cards are still placed"
+	Mock.reset()
+	Mock.setFlavour("camelot")
+	Mock.class = "MAGE"
+	Mock.knownSpells = {}
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local savedHeight, savedWidth = UIParent.GetHeight, Mock.screenWidth
+		local prompt = ns.Prompt:GetButton()
+		local savedCenter = prompt.GetCenter
+		local ok, err = pcall(function()
+			for _, row in ipairs(ns.MOMENTS.MAGE or {}) do
+				for _, id in ipairs(row.ranks or {}) do Mock.knownSpells[id] = true end
+				for _, id in ipairs(row.makes or {}) do Mock.knownSpells[id] = true end
+			end
+			local savedName = ns.SpellNameFor
+			ns.SpellNameFor = function(id) return "Spell " .. tostring(id) end
+			ns.Guard("probe combat actions", ns.ProbeCapabilities)
+			ns.SpellNameFor = savedName
+			local m = ns.db.profile.moments
+			local on = 0
+			for _, entry in ipairs(ns.caps.moments and ns.caps.moments.list or {}) do
+				if on < 6 and not entry.row.calm then
+					m[entry.row.key] = true
+					on = on + 1
+				end
+			end
+			if on < 3 then fail(scenario, "SKIPPED -- only " .. on .. " mage actions were learned") return end
+			m.cardSize, m.layout, m.grow, m.perLine, m.promptX, m.promptY = 135, "row", "right", 0, nil, nil
+			prompt._width, prompt._height = 220, 44
+			-- A screen hardly bigger than the buff prompt: no card fits clear of it.
+			Mock.screenWidth = 240
+			prompt.GetCenter = function() return 120, 40 end
+			UIParent.GetHeight = function() return 80 end
+			ns.errors = {}
+			ns.Moments:Refresh()
+			ns.Moments.Place(ns.db.profile.prompt)
+			for _, e in ipairs(ns.errors or {}) do
+				fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err))
+			end
+			local placed = 0
+			for n = 1, 64 do
+				local slot = ns.Moments:Slot(n)
+				if slot and slot.armed and slot.button.points and #slot.button.points > 0 then placed = placed + 1 end
+			end
+			if placed < on then fail(scenario, placed .. " of " .. on .. " cards were placed") end
+		end)
+		prompt.GetCenter = savedCenter
+		UIParent.GetHeight = savedHeight
+		Mock.screenWidth = savedWidth
+		Mock.reset()
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
+end

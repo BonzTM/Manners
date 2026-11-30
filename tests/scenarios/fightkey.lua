@@ -463,7 +463,6 @@ end, { picks = { plain = "shield", shift = "renew", ctrl = "name:Smite" }, who =
 each("fightkey: a key that already holds Shift keeps its own pick", function(ns, scenario)
 	local button = fightButton()
 	if not button then fail(scenario, "no button") return end
-	if button:GetAttribute("shift-type1") ~= nil then fail(scenario, "Shift's pick is armed on a key that holds Shift") end
 	if button:GetAttribute("ctrl-type1") ~= "spell" then fail(scenario, "Ctrl's pick is not armed") end
 	pull(ns)
 	local before = #Mock.castLog
@@ -920,8 +919,44 @@ each("fightkey: bar key: a bar key that holds Shift keeps its own pick", functio
 	Mock.bindings["SHIFT-3"] = "ACTIONBUTTON3"
 	Mock.bindings["3"] = nil
 	ns.FightKey:Refresh()
-	if button:GetAttribute("shift-type1") ~= nil then fail(scenario, "Shift's pick is armed on a bar key that holds Shift") end
 	local line = ns.FightKeyLines()[1]
 	if not line:find("prompt keys 1", 1, true) then fail(scenario, "the debug line: " .. line) end
+	pull(ns)
+	local before = #Mock.castLog
+	pressF("shift", "SHIFT-3")
+	one(scenario, before, SHIELD, "player", "SHIFT-3")
+	release(ns)
 end, { picks = { plain = "shield", shift = "renew" }, owed = false, book = true, key = false,
 	edit = function() Mock.bindings = { ["3"] = "ACTIONBUTTON3" } end })
+
+-- Dr Kief's: the prompt on a plain key and a bar button with the Manners
+-- macro on a Shift key. Shift with the plain key still casts Shift's pick.
+each("fightkey: a second key that holds Shift leaves Shift's pick on the plain key", function(ns, scenario)
+	if not onSlot(ns, scenario, 3) then return end
+	if not fightButton() then fail(scenario, "no button") return end
+	ns.FightKey:Refresh()
+	pull(ns)
+	if not Mock.overrides.F then fail(scenario, "SKIPPED -- the pull took no key") release(ns) return end
+	local before = #Mock.castLog
+	pressF("shift")
+	one(scenario, before, "Renew", nil, "Shift-F")
+	before = #Mock.castLog
+	pressF()
+	one(scenario, before, SHIELD, "player", "F")
+	release(ns)
+end, { picks = { plain = "shield", shift = "renew" }, owed = false, book = true,
+	edit = function() Mock.bindings = { ["SHIFT-3"] = "ACTIONBUTTON3" } end })
+
+-- Shift with the key is taken for the fight even when the player's own
+-- bindings put something else on that combination.
+each("fightkey: Shift with the key casts Shift's pick over the player's own binding", function(ns, scenario)
+	if not fightButton() then fail(scenario, "no button") return end
+	pull(ns)
+	local before = #Mock.castLog
+	pressF("shift", "SHIFT-F")
+	one(scenario, before, "Renew", nil, "SHIFT-F")
+	release(ns)
+	if Mock.overrides and Mock.overrides["SHIFT-F"] then fail(scenario, "SHIFT-F is still taken after the fight") end
+	if Mock.bindings["SHIFT-F"] ~= "TOGGLEWORLDMAP" then fail(scenario, "the player's own SHIFT-F binding was changed") end
+end, { picks = { plain = "shield", shift = "renew" }, owed = false, book = true,
+	edit = function() Mock.bindings = { ["SHIFT-F"] = "TOGGLEWORLDMAP" } end })

@@ -1280,7 +1280,10 @@ local function Fit(order, free, places, ax, ay, dx, dy, W, H, cap)
 				end
 			end
 			-- Nowhere clear at all: the row's own spot, as before.
-			if not ok then x, y, ox, oy, k = spot(nextK) end
+			if not ok then
+				x, y, ox, oy = spot(nextK)
+				k = nextK
+			end
 			fit.ox, fit.oy = ox, oy
 			fits[slot] = fit
 			taken[#taken + 1] = { x, y }

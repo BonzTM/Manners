@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+*29 November 2026*
+
+### Fixes
+- **In a fight, my key casts:** Shift with your key casts its Shift spell
+  again when a bar button with the Manners macro sits on a Shift key, and
+  wins over your own binding on that Shift combination for the fight.
+- **Combat cards:** with no clear place left on the screen for a card, the
+  cards no longer stop with an error ("Something keeps failing in combat
+  actions").
+
 ## 1.15.5
 
 *29 November 2026*

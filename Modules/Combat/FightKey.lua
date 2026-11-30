@@ -44,6 +44,11 @@ local FightKey = {}
 ns.FightKey = FightKey
 
 local NAME = "MannersFightKey"
+-- A key bound with a modifier of its own (SHIFT-F) holds that modifier on every
+-- press: it clicks with this button name instead of the left button, and the
+-- "*...-plain" attributes answer it with the plain pick whatever is held. The
+-- Shift and Ctrl picks stay armed for the keys that hold no modifier.
+local PLAIN_CLICK = "plain"
 -- The prompt's key, as Bindings.xml declares it (Options/Start.lua, Setup).
 
 -- plain: the key alone; shift, ctrl: with that modifier held. The prefix is
@@ -343,11 +348,11 @@ end
 -- The button and the override
 ---------------------------------------------------------------------------
 local button, owner
-local armedSig, taken
+local armedSig, taken, armedSlots
 local dirty, settledSig, settledState = true, nil, nil
 
 local function PreClick(_, mouse)
-	if mouse ~= "LeftButton" then return end
+	if mouse ~= "LeftButton" and mouse ~= PLAIN_CLICK then return end
 	local pending = ns.pendingClick
 	if pending and ns.ExpirePendingClick then ns.ExpirePendingClick(pending, L["you used your fight key instead"]) end
 	ns.Trail("press", "pressed: fight key")
@@ -371,30 +376,27 @@ function FightKey:Create()
 	owner = CreateFrame("Frame")
 end
 
-local function Write(prefix, action)
-	button:SetAttribute(prefix .. "type1", action and action.type or nil)
-	button:SetAttribute(prefix .. "spell1", action and action.spell or nil)
-	button:SetAttribute(prefix .. "macrotext1", action and action.macrotext or nil)
+local function Write(prefix, action, suffix)
+	suffix = suffix or "1"
+	button:SetAttribute(prefix .. "type" .. suffix, action and action.type or nil)
+	button:SetAttribute(prefix .. "spell" .. suffix, action and action.spell or nil)
+	button:SetAttribute(prefix .. "macrotext" .. suffix, action and action.macrotext or nil)
 	-- "" ends the client's search for a unit: a plain pick's unit must not
 	-- reach a Shift pick that holds none.
-	button:SetAttribute(prefix .. "unit1", action and (action.unit or "") or nil)
+	button:SetAttribute(prefix .. "unit" .. suffix, action and (action.unit or "") or nil)
 end
 
 local function Disarm()
 	if armedSig ~= nil and button then
 		for _, slot in ipairs(SLOTS) do Write(PREFIX[slot], nil) end
+		Write("*", nil, "-" .. PLAIN_CLICK)
 	end
-	armedSig = nil
+	armedSig, armedSlots = nil, nil
 end
 
--- A prompt key that already carries Shift or Ctrl holds that modifier on
--- every press: its modifier's own spell would answer every press, so it is
--- left unarmed and the key's plain pick answers.
-local function KeyHolds(modifier)
-	for _, key in ipairs(ns.PromptKeys()) do
-		if key:upper():find(modifier .. "%-") then return true end
-	end
-	return false
+local function HoldsModifier(key)
+	local upper = key:upper()
+	return upper:find("SHIFT%-") ~= nil or upper:find("CTRL%-") ~= nil or upper:find("ALT%-") ~= nil
 end
 
 -- What the profile asks for now, as one line: the settled-ness check of a scan
@@ -418,6 +420,8 @@ local function Arm(actions)
 		Write(PREFIX[slot], a)
 		sig[#sig + 1] = a and (a.type .. ":" .. tostring(a.spell or a.macrotext) .. ":" .. tostring(a.unit)) or "-"
 	end
+	Write("*", actions.plain, "-" .. PLAIN_CLICK)
+	armedSlots = { shift = actions.shift ~= nil, ctrl = actions.ctrl ~= nil }
 	armedSig = table.concat(sig, "|")
 end
 
@@ -447,7 +451,7 @@ function FightKey:Refresh()
 	local actions = {}
 	for _, slot in ipairs(SLOTS) do
 		local entry = Entry(db, slot)
-		if entry and (slot == "plain" or not KeyHolds(slot == "shift" and "SHIFT" or "CTRL")) then
+		if entry then
 			actions[slot] = FightKey.ActionFor(entry, FightKey.WhoValue(slot, db))
 		end
 	end
@@ -485,11 +489,26 @@ function FightKey:Take()
 	local db = Profile()
 	local entry = db and FightKey.Applies(db) and Entry(db, "plain")
 	if not (entry and owner and button and armedSig) then return end
-	local set = 0
+	local set, bound = 0, {}
 	-- The prompt's own keys and those of a bar button holding the Manners macro.
-	for _, key in ipairs(ns.PromptKeys()) do
-		_G.SetOverrideBindingClick(owner, false, key, NAME, "LeftButton")
+	local keys = ns.PromptKeys()
+	for _, key in ipairs(keys) do
+		_G.SetOverrideBindingClick(owner, false, key, NAME, HoldsModifier(key) and PLAIN_CLICK or "LeftButton")
+		bound[key:upper()] = true
 		set = set + 1
+	end
+	-- A plain key with a Shift or Ctrl pick takes that combination too, over
+	-- whatever the player's own bindings put on it, for this fight.
+	for _, key in ipairs(keys) do
+		if not HoldsModifier(key) then
+			for _, mod in ipairs({ "SHIFT", "CTRL" }) do
+				local combo = mod .. "-" .. key
+				if armedSlots and armedSlots[mod == "SHIFT" and "shift" or "ctrl"] and not bound[combo:upper()] then
+					_G.SetOverrideBindingClick(owner, false, combo, NAME, "LeftButton")
+					bound[combo:upper()] = true
+				end
+			end
+		end
 	end
 	if set > 0 then
 		taken = entry.name

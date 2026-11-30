@@ -115,10 +115,22 @@ mutate(FK,
        expect="fightkey: Shift and Ctrl have a spell of their own, each with its own target", script=S)
 
 mutate(FK,
-       "\t\tif entry and (slot == \"plain\" or not KeyHolds(slot == \"shift\" and \"SHIFT\" or \"CTRL\")) then\n",
-       "\t\tif entry then\n",
-       "fightkey: a key that holds Shift still arms Shift's pick",
+       "HoldsModifier(key) and PLAIN_CLICK or \"LeftButton\"",
+       "\"LeftButton\"",
+       "fightkey: a key that holds Shift casts Shift's pick",
        expect="fightkey: a key that already holds Shift keeps its own pick", script=S)
+
+mutate(FK,
+       "\t\tif entry then\n\t\t\tactions[slot]",
+       "\t\tif entry and (slot == \"plain\" or #ns.PromptKeys() < 2) then\n\t\t\tactions[slot]",
+       "fightkey: a second key on the prompt turns Shift's pick off",
+       expect="fightkey: a second key that holds Shift leaves Shift's pick on the plain key", script=S)
+
+mutate(FK,
+       "\t\t\t\t\t_G.SetOverrideBindingClick(owner, false, combo, NAME, \"LeftButton\")\n",
+       "",
+       "fightkey: Shift with the key is left to the player's own binding",
+       expect="fightkey: Shift with the key casts Shift's pick over the player's own binding", script=S)
 
 mutate(FK,
        "action and (action.unit or \"\") or nil",
@@ -168,19 +180,25 @@ mutate("Options/Window/Layout.lua",
        "fightkey: the controls are not placed",
        expect="fightkey: the controls sit under In a fight after the rota", script=S)
 
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\t\tx, y, ox, oy = spot(nextK)\n\t\t\t\tk = nextK\n",
+       "\t\t\t\tx, y, ox, oy, k = spot(nextK)\n",
+       "combat-actions: a card with no clear place loses its line number",
+       expect="combat-actions: with no clear place on the screen the cards are still placed", script=S)
+
 # The macro named Manners on an action bar button (ns.PromptKeys, Clicks.lua).
 CK = "Clicks.lua"
 
 mutate(FK,
-       "\t-- The prompt's own keys and those of a bar button holding the Manners macro.\n\tfor _, key in ipairs(ns.PromptKeys()) do\n\t\t_G.SetOverrideBindingClick(owner,",
-       "\tfor _, key in ipairs({ _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }) do\n\t\t_G.SetOverrideBindingClick(owner,",
+       "\tlocal keys = ns.PromptKeys()\n\tfor _, key in ipairs(keys) do\n\t\t_G.SetOverrideBindingClick(owner,",
+       "\tlocal keys = { _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }\n\tfor _, key in ipairs(keys) do\n\t\t_G.SetOverrideBindingClick(owner,",
        "fightkey: the pull takes only the prompt's own key, not a bar button's",
        expect="fightkey: bar key: the macro on slot 3 gives its key (ACTIONBUTTON3) to the fight key", script=S)
 
 mutate(FK,
-       "\tfor _, key in ipairs(ns.PromptKeys()) do\n\t\tif key:upper():find(modifier",
-       "\tfor _, key in ipairs({ _G.GetBindingKey(\"CLICK MannersPrompt:LeftButton\") }) do\n\t\tif key:upper():find(modifier",
-       "fightkey: a bar key that holds Shift is not read for the Shift pick",
+       "\tWrite(\"*\", actions.plain, \"-\" .. PLAIN_CLICK)\n",
+       "",
+       "fightkey: a bar key that holds Shift has no plain pick",
        expect="fightkey: bar key: a bar key that holds Shift keeps its own pick", script=S)
 
 mutate(FK,
