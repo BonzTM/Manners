@@ -2471,13 +2471,13 @@ def options_scene(addon_dir, key, cls, page, states, names):
     scene = ro.Scene(snap)
     for finding in ro.check(scene):
         problem("%s: (%s) %s" % (key, finding["kind"], finding["message"]))
-    if find_button(scene, "Move the prompt") is None:
-        problem("%s: there is no Move the prompt button in the header" % key)
+    if find_button(scene, "Move") is None:
+        problem("%s: there is no Move button in the header" % key)
         return None, None
     texts = [ro.plain(r["text"]).strip() for r in scene.regions.values()
              if r["kind"] == "FontString" and r.get("text") and scene.visible(r)
              and scene.alpha(r) > 0.01]
-    expect_names(key, texts, ["Move the prompt", "Show me the prompt", "Simple view"] + names)
+    expect_names(key, texts, ["Move", "Show me the prompt", "Simple view"] + names)
     if "Stop preview" in texts:
         problem("%s: the header reads Stop preview: the window was opened for the first time" % key)
     check_glyphs(key, texts)
@@ -3123,7 +3123,7 @@ def ring(sheet, layer, rect, grow, zoom, number=None):
 
 def picture_options(snaps):
     """The options window on Start here in the Simple view, a ring on the
-    view's switch and one on Move the prompt in the header, and a line under
+    view's switch and one on Move in the header, and a line under
     for each."""
     got = snaps["options"]
     scene = got["scene"]
@@ -3138,7 +3138,7 @@ def picture_options(snaps):
     x = (WIDTH - w) / 2
     board.place(layer, x, top)
     sheet = Sheet(w, h)
-    ring(sheet, layer, geo.rect(find_button(scene, "Move the prompt")), 3, zoom, 2)
+    ring(sheet, layer, geo.rect(find_button(scene, "Move")), 3, zoom, 2)
     # The switch: its box and its words, which are one row of the sidebar.
     label = geo.rect(got["switch"])
     ring(sheet, layer, (label[0] - 34, label[1] - 5, label[2] + 6, label[3] + 5), 2, zoom, 1)
@@ -3147,7 +3147,7 @@ def picture_options(snaps):
     board.shade(40, base - 8, WIDTH - 40, base + 96, 0.45)
     for i, (word, line) in enumerate((
             ("Simple view", "Just the essentials. Untick it for everything."),
-            ("Move the prompt", "One click in the header, then drag it where you like."))):
+            ("Move", "One click in the header, then drag it where you like."))):
         x0 = 100 + i * 610
         board.text((x0, base + 24), str(i + 1), 26, bold=True, fill=(255, 209, 64), anchor="mm")
         board.text((x0 + 26, base + 24), word, 26, bold=True, anchor="lm")
@@ -3396,10 +3396,10 @@ GALLERY = [
      "of favours still owed, returned and let go, and buffs given to the group and to strangers"),
     ("manners-options.png", "Set it up in one window",
      "Open it with /manners or the minimap button. Shown on Start here in the Simple view, just the "
-     "essentials: two questions and one key. Untick Simple view for everything; Move the prompt is one "
+     "essentials: two questions and one key. Untick Simple view for everything; Move is one "
      "click away in the header.",
      "The options window on Start here in the Simple view: two questions and a key for the prompt, "
-     "with the Simple view switch and the Move the prompt button ringed"),
+     "with the Simple view switch and the Move button ringed"),
     ("manners-options-wide.png", "Drag it wide",
      "Drag the corner and a page flows into two columns, three on an ultrawide screen. Shown on Who to buff "
      "for a paladin: who is offered, what to cast, the group, Resurrection and cures on one screen.",

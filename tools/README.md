@@ -696,7 +696,7 @@ them at a release). The stills are 1280 wide, the animated ones 800:
 | `manners-tooltip.png` | the prompt twice with its tooltip above it: Short, the default, and the Full one with Shift held; the setting's choices and places named from the options model |
 | `manners-actionbar.png` | the prompt (Arcane) with a key on its chip, a row of the game's action bar slots with the Manners macro on one -- the spell the prompt would cast, part way through a cooldown -- and the prompt with a controller button's glyph on its chip |
 | `manners-yourself.png` | three prompts for "You": a mage's armor, a rogue's poison for the main hand, a mage's own Arcane Intellect |
-| `manners-options.png` | the options window on Start here in the Simple view, for a mage with a key bound, with a ring on the Simple view switch and on Move the prompt |
+| `manners-options.png` | the options window on Start here in the Simple view, for a mage with a key bound, with a ring on the Simple view switch and on Move |
 | `manners-options-wide.png` | the window dragged to 1236 x 720 on Who to buff for a paladin, at the game's own size: the page in two columns |
 | `manners-looks.png` | the same favour in each of the nineteen looks, named: Glass, the default, larger at the top, the other eighteen in six rows of three |
 | `manners-look-stormcaller.gif`, `manners-look-lightbringer.gif` | a buff landing in a look (`FILMS`): the favour waiting, held, then the landing every 0.04 s to 0.80 s, the last frame held; loops |
@@ -746,7 +746,7 @@ it claims:
   overlapping, a control off the window, contrast under 4.5:1, a glyph the face
   lacks), that is not on the page its picture names, lacks the Simple view
   switch, is not in two columns where the picture says so, whose header reads
-  Stop preview or lacks Move the prompt;
+  Stop preview or lacks Move;
 - an animated picture whose frames are mostly alike, drawn in another look
   than it names, or still saying "buffed you" after the press;
 - a ledger row the queue disagrees with -- a buff given to a class it would
