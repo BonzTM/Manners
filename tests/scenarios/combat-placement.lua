@@ -228,7 +228,7 @@ do
 		rawset(_G, "GetCursorPosition", function() return 600 - 300, 100 + 200 end)
 		h:GetScript("OnDragStart")(h)
 		-- The pull, before the lockdown.
-		ns.Moments:Take()
+		ns.addon:PLAYER_REGEN_DISABLED()
 		if ns.Moments.Previewing() or Move.Open() or Move.Dragging() then fail(scenario, "a fight's start did not end the move") end
 		if keys:IsShown() or keys:IsKeyboardEnabled() then fail(scenario, "a fight began with the move holding the keys") end
 		local bar = ns.Moments.Mover()
@@ -352,7 +352,7 @@ do
 	local ns, a = ready(scenario)
 	if ns then
 		local m = ns.db.profile.moments
-		m.layout = "free"
+		m.layout, m.placesMigrated = "free", true
 		m.places = { [a.row.key] = { x = 200, y = 150 } }
 		MannersAPI:Fire("ProfileChanged")
 		if m.layout ~= "row" then fail(scenario, "a save with Each where I drag it was not made a row: " .. tostring(m.layout)) end

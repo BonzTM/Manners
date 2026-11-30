@@ -2035,10 +2035,10 @@ function Moments.TogglePreview()
 		-- that too and brings the options back.
 		if moving and PromptMove.Finish then
 			PromptMove.Finish()
-		else
-			EndPreview()
+			return false
 		end
-		return false
+		-- A look or a setting shown: it goes, and Move opens the mode all the same.
+		EndPreview()
 	end
 	-- Moving is the one move mode, whichever page asked for it.
 	return PromptMove.Begin()

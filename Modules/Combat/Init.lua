@@ -33,6 +33,19 @@ local function Refresh()
 		if type(moments.neonText) ~= "boolean" then moments.neonText = false end
 		-- "Each where I drag it" is gone: the row keeps every card's own place, so those who
 		-- chose it keep every position they set. Neon, once a switch, is the look "neon".
+		-- Once, so every card stays exactly where it was: a row never read the places a
+		-- free session once left behind, and a free layout always grew right, in one line.
+		if moments.placesMigrated ~= true then
+			if moments.layout == "free" then
+				moments.layout, moments.grow, moments.perLine = "row", "right", 0
+			elseif type(moments.places) == "table" then
+				for key in pairs(moments.places) do
+					if not (type(key) == "string" and key:sub(1, 1) == "@") then moments.places[key] = nil end
+				end
+				if next(moments.places) == nil then moments.places = nil end
+			end
+			moments.placesMigrated = true
+		end
 		if moments.layout == "free" then moments.layout = "row" end
 		if moments.alert ~= "none" and moments.alert ~= "strong" then moments.alert = "pulse" end
 		if type(moments.alertSound) ~= "boolean" then moments.alertSound = false end

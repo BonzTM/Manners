@@ -906,7 +906,8 @@ local function Keep(change, x, y)
 	if not (sw and from) then return end
 	if x == nil then x, y = CentreNow() end
 	if x == nil then return end
-	local dx, dy = x - (from[1] - sw / 2), y - (from[2] - sh / 2)
+	-- Whole points, once, so no follower is left on a fraction.
+	local dx, dy = Round(x - (from[1] - sw / 2)), Round(y - (from[2] - sh / 2))
 	if dx == 0 and dy == 0 then return end
 	for _, f in ipairs(followers) do ns.Guard("prompt move followers", f.pin, dx, dy) end
 end
@@ -1093,6 +1094,8 @@ function PromptMove.Sync()
 		-- Locked by any road ends the whole move; a fight or the addon off ends
 		-- only what is the prompt's own (the providers end themselves).
 		if locked then StopAll() end
+		-- Ended by any road but Done (a lock, the launcher): no page is waiting any more.
+		returnPage = nil
 		if Mover.IsOpen(HOST) then Mover.Close() end
 		if handle then handle:Hide() end
 		return
@@ -1120,7 +1123,11 @@ function PromptMove.Begin(page)
 	local db = ns.db and ns.db.profile
 	if not db or InCombatLockdown() or fighting then return false end
 	if Prompt.EditUnlocked and Prompt:EditUnlocked() then return false end
-	if Mover.IsOpen(HOST) then return true end
+	-- Already up: every provider is asked again (a preview of the cards may have ended).
+	if Mover.IsOpen(HOST) then
+		PromptMove.Sync()
+		return true
+	end
 	local open = ns.OptionsOpen and ns.OptionsOpen()
 	if page == nil and open and ns.OptionsTab then page = ns.OptionsTab() end
 	returnPage = open and page or nil

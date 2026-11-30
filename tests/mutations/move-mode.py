@@ -68,8 +68,78 @@ mutate(P,
        "move-mode: one spot shows the cards' movers, not its box",
        expect="combat-placement: All in one spot is one box to drag, and a look shows the cards one after another",
        script=S)
+# --- review fixes: the mode's lifetime is PromptMove's, fight buttons with no card armed,
+# --- fight buttons kept on screen, saved layouts kept, Move over a preview, no stale page
+NOCARD = N + "with no combat card armed the fight buttons are in the move, and a prompt drop keeps it up"
+RESET = N + "Reset all keeps the buff prompt in the move"
+STAND = N + "a prompt drop leaves both fight buttons where they stand, as their frames say"
+SAVED = N + "saved layouts stay exactly as they were on the upgrade, once"
+AFTER = N + "Move after a setting's preview opens the mode"
+STALE = N + "a lock by any road but Done leaves no page to come back to"
+INIT = "Modules/Combat/Init.lua"
+
 mutate(P,
-       "\tShowFight()\nend\n",
-       "end\n",
-       "move-mode: break free wears no outline in the move",
-       expect=BUTTONS, script=S)
+       "function Move.Close()\n\tif Mover.Dragging() then Mover.Cancel() end\n",
+       "function Move.Close()\n\tif Mover.IsOpen(PromptMove.host) then Mover.Close(true) end\n\tif Mover.Dragging() then Mover.Cancel() end\n",
+       "move-mode: the cards' preview ending closes the whole mode",
+       expect=NOCARD, script=S)
+mutate(P,
+       "function Move.Close()\n\tif Mover.Dragging() then Mover.Cancel() end\n",
+       "function Move.Close()\n\tif Mover.IsOpen(PromptMove.host) then Mover.Close(true) end\n\tif Mover.Dragging() then Mover.Cancel() end\n",
+       "move-mode: Reset all closes the whole mode",
+       expect=RESET, script=S)
+mutate(P,
+       "\tfor _, seed in ipairs(seeds) do SetSpot(seed[1], seed[2], seed[3]) end\n\tReplaceFight()\n",
+       "\tfor _, seed in ipairs(seeds) do SetSpot(seed[1], seed[2], seed[3]) end\n\tif #seeds > 0 then ReplaceFight() end\n",
+       "move-mode: a button with a place already is not put again after the prompt moved",
+       expect=STAND, script=S)
+mutate(P,
+       "\t\t\tif x then seeds[#seeds + 1] = { def.key, Round(x - dx), Round(y - dy) } end\n",
+       "\t\t\tif x then SetSpot(def.key, Round(x - dx), Round(y - dy)) module.Replace() end\n",
+       "move-mode: the cure is read after break free was put again",
+       expect=STAND, script=S)
+mutate(P,
+       "\t\t\tif Moments:ResetPosition() then\n\t\t\t\tReplaceFight()\n",
+       "\t\t\tif Moments:ResetPosition() then\n",
+       "move-mode: Reset all forgets the places but leaves the buttons where they were dragged",
+       expect=STAND, script=S)
+mutate(M,
+       "\tlocal dx, dy = Round(x - (from[1] - sw / 2)), Round(y - (from[2] - sh / 2))\n",
+       "\tlocal dx, dy = x - (from[1] - sw / 2), y - (from[2] - sh / 2)\n",
+       "move-mode: a prompt drop leaves fractional places",
+       expect=N + "a prompt drop leaves the cards on whole points", script=S)
+mutate(INIT,
+       "\t\t\tmoments.placesMigrated = true\n",
+       "",
+       "move-mode: the layout migration runs at every refresh",
+       expect=SAVED, script=S)
+mutate(INIT,
+       "\t\t\t\t\tif not (type(key) == \"string\" and key:sub(1, 1) == \"@\") then moments.places[key] = nil end\n",
+       "",
+       "move-mode: a row picks up places it never read",
+       expect=SAVED, script=S)
+mutate(INIT,
+       "\t\t\t\tmoments.layout, moments.grow, moments.perLine = \"row\", \"right\", 0\n",
+       "\t\t\t\tmoments.layout = \"row\"\n",
+       "move-mode: a free layout takes a row's growth and cards per line",
+       expect=SAVED, script=S)
+mutate(P,
+       "\tstart = function()\n\t\tjoined = true\n\t\tMoments.Preview(true, true)\n\t\tShowFight()\n\tend,\n",
+       "\tstart = function()\n\t\tjoined = true\n\t\tMoments.Preview(true, true)\n\tend,\n",
+       "move-mode: the fight buttons wait for a combat card",
+       expect=NOCARD, script=S)
+mutate("Modules/Combat/Moments.lua",
+       "\t\t\tPromptMove.Finish()\n\t\t\treturn false\n\t\tend\n",
+       "\t\t\tPromptMove.Finish()\n\t\t\treturn false\n\t\tend\n\t\tEndPreview()\n\t\treturn false\n",
+       "move-mode: Move over a setting's preview only ends the preview",
+       expect=AFTER, script=S)
+mutate(M,
+       "\t\treturnPage = nil\n\t\tif Mover.IsOpen(HOST) then Mover.Close() end\n",
+       "\t\tif Mover.IsOpen(HOST) then Mover.Close() end\n",
+       "move-mode: a stale page waits for the next Done",
+       expect=STALE, script=S)
+mutate(M,
+       "\tif Mover.IsOpen(HOST) then\n\t\tPromptMove.Sync()\n\t\treturn true\n\tend\n",
+       "\tif Mover.IsOpen(HOST) then return true end\n",
+       "move-mode: Move over a mode already up does not bring the cards back",
+       expect="a drop beside a scaled buff prompt was saved off where it landed", script=S)

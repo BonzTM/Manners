@@ -89,7 +89,7 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 1. **See the prompt.** `/manners` opens the options on **Start here**; *Show me
    the prompt* previews it and *Move* opens one move for everything
    you can place: the prompt, each combat card, the break-free and cure buttons
-   and the consumables button, each with an outline and a name on a
+   (also with no combat action on) and the consumables button, each with an outline and a name on a
    light grid with a bar of tools. Drag one (the others stay put), nudge with the arrow keys, right-click
    to type a place; *Done* or Escape locks everything and brings you back to the
    page you started from. A fight's start ends the move.

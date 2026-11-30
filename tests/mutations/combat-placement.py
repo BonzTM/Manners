@@ -114,7 +114,7 @@ mutate("Prompt/Move.lua",
        "function Mover.Cancel()\n\tlocal d = drag\n\tdrag = nil\n",
        "function Mover.Cancel()\n\tlocal d = drag\n",
        "combat-placement: a fight's start leaves the drag going",
-       expect="combat-placement.lua: threw", script=S)
+       expect="a fight's start did not end the move", script=S)
 mutate("Modules/Combat/Moments.lua",
        "\tlocal k, s, us = 1, b:GetEffectiveScale(), UIParent:GetEffectiveScale()\n",
        "\tlocal k, s, us = 1, nil, nil\n",

@@ -13,7 +13,7 @@ ns.WhatsNew = {
 		{ title = "Changes", accent = "7cc4ff", entries = {
 			"|cff7cc4ffOne move mode:|r every |cffffffffMove|r button (the window's header, Look, Combat, My own buffs, /manners move) opens the same mode, where the buff prompt, each combat card, the break-free and cure buttons and the consumables button wear an...",
 			"|cff7cc4ffNeon is a look:|r the |cffffffffNeon alarm card|r switch is gone; |cffffffffNeon|r sits on its own |cffffffffAlarm|r shelf in the combat prompt's look gallery, and |cffffffffShow the name beside the icon|r shows only while it is the look.",
-			"|cff7cc4ffEach where I drag it is gone:|r the row keeps the place of every card you drag (a saved choice becomes a row and keeps its places); |cffffffffAll in one spot|r is one box to drag, and its preview lines the cards up one after another.",
+			"|cff7cc4ffEach where I drag it is gone:|r the row keeps the place of every card you drag (a saved layout becomes a row with every card exactly where it was); |cffffffffAll in one spot|r is one box to drag, and its preview lines the cards up one after another.",
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52A look preview only shows:|r nothing in it drags, and it ends when the options window is shut or its page is left.",

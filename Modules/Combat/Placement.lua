@@ -49,6 +49,7 @@ local spots = {}
 local stacked = false
 
 local function Profile() return ns.db and ns.db.profile end
+local function Round(v) return math.floor(v + 0.5) end
 
 -- What a mover snaps to: the buff prompt, and for a card each other card on show;
 -- the screen round the buff prompt (left, right, bottom, top); its middle.
@@ -278,7 +279,22 @@ local function HideFight()
 	for _, h in pairs(spots) do
 		h:EnableMouse(false)
 		h:Hide()
+		h.moverArt:Hide()
+		Mover.Deselect(h)
 	end
+end
+
+-- Whether the fight buttons are part of the move now: kept here, since a character with
+-- no combat card armed still moves break free and the cure.
+local joined = false
+
+-- Both buttons put again, where the places kept say (a place forgotten or moved), and
+-- their handles back over them.
+local function ReplaceFight()
+	if InCombatLockdown() then return end
+	if ns.BreakFree and ns.BreakFree.Replace then ns.BreakFree.Replace() end
+	if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
+	if joined then ShowFight() end
 end
 
 -- The buff prompt moved by dx, dy: a fight button with a place of its own gave that much
@@ -286,17 +302,21 @@ end
 -- never moved becomes a place of its own, so it stays where it stands.
 local function PinFight(dx, dy)
 	if InCombatLockdown() then return end
+	-- Every button that has no place yet is read first, while both still hang where the
+	-- prompt's spot put them (the cure hangs on break free), then given its place, and
+	-- only then are both put again, those that already had one included (Moments.Pin
+	-- moved the number, not the button).
+	local seeds = {}
 	for _, def in ipairs(FIGHT) do
 		local module = def.module()
 		local button = module and module.Applies and module.Applies() and module:Button()
 		if button and Layout.Spot(def.key) == nil then
 			local x, y = OffsetNow(button)
-			if x then
-				SetSpot(def.key, x - dx, y - dy)
-				module.Replace()
-			end
+			if x then seeds[#seeds + 1] = { def.key, Round(x - dx), Round(y - dy) } end
 		end
 	end
+	for _, seed in ipairs(seeds) do SetSpot(seed[1], seed[2], seed[3]) end
+	ReplaceFight()
 end
 
 ---------------------------------------------------------------------------
@@ -306,12 +326,24 @@ end
 -- The cards and the fight buttons share the move with the buff prompt: the same bar,
 -- grid, keys and Done (Prompt/Move.lua). What is theirs goes in with them: Reset all.
 PromptMove.RegisterProvider({
-	active = function() return Moments.Moving() end,
-	start = function() Moments.Preview(true, true) end,
-	stop = function() Moments.EndPreview() end,
+	-- With a card armed the preview is the move; with none, the fight buttons alone are.
+	active = function() return joined and (Moments.Moving() or not Moments.AnyArmed()) end,
+	start = function()
+		joined = true
+		Moments.Preview(true, true)
+		ShowFight()
+	end,
+	stop = function()
+		joined = false
+		Moments.EndPreview()
+		HideFight()
+	end,
 	extras = {
 		{ key = "reset", text = L["Reset all"], width = 90, func = function()
-			if Moments:ResetPosition() then Moments.Preview(true, true) end
+			if Moments:ResetPosition() then
+				ReplaceFight()
+				Moments.Preview(true, true)
+			end
 		end },
 	},
 })
@@ -339,6 +371,8 @@ end
 function Move.Show(on, isStacked)
 	if not on or InCombatLockdown() then
 		Move.Close()
+		-- The fight buttons stay in a move that has no card to show.
+		if joined and not InCombatLockdown() then ShowFight() end
 		Mover.ShowGrid(Moments.Previewing())
 		return
 	end
@@ -367,11 +401,12 @@ function Move.Open() return Moments.Moving() and Mover.IsOpen(PromptMove.host) e
 
 -- The move over (Done, Escape, a fight's start before the lockdown, the preview
 -- ended): the drag dropped unsaved, the keys let go, the tools hidden.
+-- The mode itself is PromptMove's (Done, a lock, a fight): this only lets go of what is
+-- the cards': a drag dropped unsaved, their outlines taken down.
 function Move.Close()
-	if Mover.IsOpen(PromptMove.host) then
-		Mover.Close(true)
-	elseif Mover.Dragging() then
-		Mover.Cancel()
+	if Mover.Dragging() then Mover.Cancel() end
+	for _, frame in ipairs(movers) do
+		frame.moverArt:Hide()
+		Mover.Deselect(frame)
 	end
-	HideFight()
 end
