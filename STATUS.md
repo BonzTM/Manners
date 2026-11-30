@@ -8,39 +8,28 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*29 November 2026. Last release: 1.15.5. Next: 1.15.6 from branch `fix-shiftkey`
-(worktree `Manners-wt-shiftkey`), released once the whole suite is green.*
+*30 November 2026. Last release: 1.15.7 (from branch `fightkey-mods`, worktree
+`Manners-wt-fightmods`; `fishing-quiet` merged before it).*
 
-- **In 1.15.6:** one move mode (`Prompt/Move.lua`: `ns.Mover` tools, `ns.PromptMove`;
-  Combat's `Placement.lua` keeps the card parts): Unlock or Move shows the buff prompt
-  and every combat card together, bar with Grid, Snap, *Each where I drag it*, Reset
-  all, coordinates, Done; Neon alarm card (`moments.look = "neon"`, square, ADD-blended
-  `Textures/Cards/Card_neon.tga` from `tools/make_neon_card.py`, `moments.neonText`);
-  Combat and Look pages as short tabs (`noAll` page flag), every toggle a switch
-  (`W.CheckBox`); asking pace (`ask.rest`, `ask.targetNow`, `ask.minLevel`, issue #78);
-  fight key keeps its Shift pick beside a Shift bar key (Dr Kief, Discord); the
-  `Moments.lua` Fit error with no clear place (owner's check-up).
-- **On branch `fishing-quiet`** (not released): *Hide the prompt while I'm fishing*
-  (`filters.hideFishing`, off, Quiet times; `ns.HiddenWhileFishing`, pole = main hand
-  weapon subclass 20): BuildQueue offers nobody and, of your own buffs, only a lure
-  (`SelfEntry`/`OwnPick` `onlyKind`). Resurrect, thank press and pet care wait too.
-  Scenarios `fishingquiet.lua`.
-  Also there: GitHub issue 79, a withheld aura read offers nobody "unverified" at a
-  fight's edges (`ns.AtFightEdge`: after, the pull's repaint, a unit or you already
-  fighting); scenarios `fight-edge.lua`, mutations `fight-edge.py`.
+- **In 1.15.7:** *Hide the prompt while I'm fishing* (`filters.hideFishing`, off,
+  Quiet times; `ns.HiddenWhileFishing`; only a lure comes up, `SelfEntry` `onlyKind`;
+  issue #80); a withheld aura read offers nobody "unverified" at a fight's edges
+  (`ns.AtFightEdge`, issue #79); a lone warrior's shout with no rage (issue #77);
+  the fight key's Shift and Ctrl combinations click as `"shift"`/`"ctrl"` (`MOD_CLICK`,
+  `*type-shift`), since a key bound with its modifier may reach the button with no
+  modifier said (Dr Kief, Discord: both cast the plain pick in 1.15.6).
 - **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
-  `Supplies:Move`). Label-left option rows were left for later (two to three days,
-  they touch every geometry test).
-- **Only the game can say:** the switch's look at the window's scales; keyboard capture
-  of the move on Forever; the neon bloom over bright scenery.
-- **Waiting on the owner:** gameusurper's Discord reply and #suggestions send rights
-  (Chrome signed out of Discord); Dr Kief's Discord reply after 1.15.6.
-- **Waiting on players:** FlagsForEveryoneBeFairNow (CurseForge, #78): reply once 1.15.6 is out.
-- **Next:** release 1.15.6, merge `fix-shiftkey` to master, remove the worktree; then the
-  bug hunt round r1155 one area at a time (it was stopped for RAM; its worktrees
-  `<scratchpad>/wt1155-*` hold nothing merged and can be removed).
-- **Watch out:** the machine is short on RAM: one agent and one suite at a time,
-  `--jobs 4` at most.
+  `Supplies:Move`). Label-left option rows were left for later.
+- **Only the game can say:** whether the client reports the modifier on a key bound
+  with it (the fight key now works either way); the neon bloom over bright scenery.
+- **Waiting on players:** #79 (luthietin2) and #75 confirm after the update; Dr Kief
+  (Discord) on Shift and Ctrl.
+- **Next:** remove the merged worktrees (`Manners-wt-fishing`, `Manners-wt-fightmods`,
+  `Manners-wt-shiftkey`, `<scratchpad>/wt1155-*`) once the owner agrees; then the bug
+  hunt one area at a time.
+- **Watch out:** release.py renames *Unreleased* but adds no date or Highlights: write
+  both before releasing, or CI's whatsnew scenario fails (1.15.7's first run did).
+  RAM is short: one agent and one suite at a time, `--jobs 4` at most.
 
 ## State
 

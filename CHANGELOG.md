@@ -2,6 +2,14 @@
 
 ## 1.15.7
 
+*30 November 2026*
+
+### Highlights
+- **Quiet while fishing:** a new switch keeps the prompt away while a fishing
+  pole is in your hand, but for your lure.
+- **Dungeon pulls:** party members already wearing your buff are no longer
+  offered it again as a fight starts or ends.
+
 ### Changes
 - **Hide the prompt while I'm fishing** (Quiet times, off): with a fishing pole
   in your main hand nobody is offered a buff, so a press never ends your cast;
@@ -11,6 +19,8 @@
 - **A dungeon pull no longer offers buffs people already have**: when the game
   hides your party's buffs as a fight starts or ends, or on someone still
   fighting, nobody is offered "unverified"; Manners reads them again a moment later.
+- **In a fight, my key casts:** Shift and Ctrl with your key cast their own
+  spells again; since 1.15.6 they could cast the key's plain spell instead.
 - **Remind me of my shout when I'm alone** (My own buffs): a warrior on their
   own is reminded of Battle Shout with no rage too, so it is on the prompt
   when the fight starts.

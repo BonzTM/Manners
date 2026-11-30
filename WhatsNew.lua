@@ -5,12 +5,17 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.7", date = nil, sections = {
+	{ version = "1.15.7", date = "30 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Quiet while fishing:|r a new switch keeps the prompt away while a fishing pole is in your hand, but for your lure.",
+			"|cffffd100Dungeon pulls:|r party members already wearing your buff are no longer offered it again as a fight starts or ends.",
+		} },
 		{ title = "Changes", accent = "7cc4ff", entries = {
 			"|cff7cc4ffHide the prompt while I'm fishing|r (Quiet times, off): with a fishing pole in your main hand nobody is offered a buff, so a press never ends your cast; a fishing lure for the pole still comes up.",
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52A dungeon pull no longer offers buffs people already have|r : when the game hides your party's buffs as a fight starts or ends, or on someone still fighting, nobody is offered \"unverified\"; Manners reads them again a moment later.",
+			"|cffff9a52In a fight, my key casts:|r Shift and Ctrl with your key cast their own spells again; since 1.15.6 they could cast the key's plain spell instead.",
 			"|cffff9a52Remind me of my shout when I'm alone|r (My own buffs): a warrior on their own is reminded of Battle Shout with no rage too, so it is on the prompt when the fight starts.",
 		} },
 	} },
