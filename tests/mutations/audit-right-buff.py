@@ -196,10 +196,11 @@ mutate("GroupBuffs.lua",
        "audit-right-buff: a refused group cast is aimed at the same one again",
        expect=LOWGROUP, script=S)
 
-# A group version worn is never weighed against the rank your cast lands.
+# A group version worn is never weighed down to "not had", whatever its rank.
 mutate("Core.lua",
-       "\t\t\t\t\tif isGroup then\n",
-       "\t\t\t\t\tif false then\n",
+       "\t\t\t\t\t\tlocal own = info.groupRank and ns.RankLevel(info.groupRank) or nil\n",
+       "\t\t\t\t\t\tlocal own = info.groupRank and ns.RankLevel(info.groupRank) or nil\n"
+       "\t\t\t\t\t\tif worn < landing then has, expires, mine = false, nil, nil end\n",
        "audit-right-buff: a group version covers whatever its rank",
        expect=WEAKGROUP, script=S)
 
@@ -210,12 +211,13 @@ mutate("Buffs.lua",
        "audit-right-buff: the first Gift of the Wild has no level",
        expect=WEAKGROUP, script=S)
 
-# Weighed against your single rank alone: your own first-rank group cast does
-# not cover the party it was just put on.
+# A weaker Gift worn is weighed down against the one you cast: a fresh Gift is
+# offered over it.
 mutate("Core.lua",
-       "\t\t\t\t\t\tif worn < landing and (not own or worn < own) then\n",
-       "\t\t\t\t\t\tif worn < landing then\n",
-       "audit-right-buff: your own group version does not cover them",
+       "\t\t\t\t\t\tlocal own = info.groupRank and ns.RankLevel(info.groupRank) or nil\n",
+       "\t\t\t\t\t\tlocal own = info.groupRank and ns.RankLevel(info.groupRank) or nil\n"
+       "\t\t\t\t\t\tif own and worn < own then has, expires, mine = false, nil, nil end\n",
+       "audit-right-buff: your own stronger Gift is cast over a weaker one worn",
        expect=WEAKGROUP, script=S)
 
 # --------------------------------------------------------- a warrior's shout

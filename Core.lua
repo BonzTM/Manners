@@ -5446,15 +5446,13 @@ local function UnitHasBuff(unit, buff, guid)
 					if isRank and landing and worn < landing then has, expires, mine = false, nil, nil end
 					if isRank and landing and worn > landing and worn <= level + 10 then over = true end
 					-- A group version worn (Buffs.lua, `group`, its level in
-					-- RANK_LEVEL) is read as the rank it is: the first Gift of
-					-- the Wild is Mark of the Wild's sixth rank, and covered a
-					-- level 60 for an hour whom the seventh would land on. Only
-					-- for a buff with ranks to weigh it by: Kings and Salvation
-					-- have one, and their Greater Blessing is no stronger for
-					-- being learned at 60. And never below the group version
-					-- you cast yourself, whatever your single rank is: what you
-					-- have just put on a party must cover it, or the group cast
-					-- comes straight back. Above both it is "over", as a rank is.
+					-- RANK_LEVEL) covers them whatever its rank (GitHub issue
+					-- 83). The first Gift of the Wild on a level 60 is an hour
+					-- of nearly the seventh Mark's numbers, longer than any
+					-- single cast, so a single Mark or a fresh Gift over it is
+					-- no favour; above both your landing rank and your own
+					-- group cast it is "over", as a rank is. Only for a buff
+					-- with ranks to weigh it by: Kings and Salvation have one.
 					local isGroup = false
 					if not isRank and landing and #buff.ranks > 1 then
 						for _, version in ipairs(buff.group or {}) do
@@ -5463,9 +5461,7 @@ local function UnitHasBuff(unit, buff, guid)
 					end
 					if isGroup then
 						local own = info.groupRank and ns.RankLevel(info.groupRank) or nil
-						if worn < landing and (not own or worn < own) then
-							has, expires, mine = false, nil, nil
-						elseif worn > landing and worn > (own or 0) and worn <= level + 10 then
+						if worn > landing and worn > (own or 0) and worn <= level + 10 then
 							over = true
 						end
 					end

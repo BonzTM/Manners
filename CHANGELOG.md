@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Gift of the Wild counts as Mark of the Wild** (issue 83): somebody wearing any rank of Gift is no longer offered a Mark, or a second Gift, over it; the same goes for the Prayers and Greater Blessings.
+
 ## 1.15.7
 
 *30 November 2026*

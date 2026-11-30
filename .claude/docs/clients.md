@@ -47,7 +47,7 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
   lands only within ten levels of its rank: a buff's `lowLevel`, worked out in
   the lookups, keeps it off anybody too low for every rank (`Castable`), and
   `ns.RANK_LEVEL` holds the group versions' levels too, for the fold
-  (GroupBuffs.lua, `TooLow`) and for a group version worn (`UnitHasBuff`). The
+  (GroupBuffs.lua, `TooLow`) and for whether a group version worn is more than your cast (`UnitHasBuff`, over). The
   camelot set is vanilla's (`__index`) with its own buffs, and is still called
   "vanilla" in `ns.BUFFS_SOURCE`; tbc builds on vanilla the same way.
 - **How long each buff lasts** is a table of ids per client in `Buffs.lua`

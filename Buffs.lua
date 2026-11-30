@@ -1412,9 +1412,8 @@ ns.RANK_LEVEL = {
 	-- Greater Blessings of Wisdom 1 and 2, Might 1 and 2, Kings, Salvation,
 	-- Light and Sanctuary. A group cast is aimed at nobody more than ten levels
 	-- under its rank and counts nobody that low (GroupBuffs.lua), and a group
-	-- version worn is read as the rank it is (Core.lua, UnitHasBuff): the first
-	-- Gift of the Wild is Mark of the Wild's sixth rank, and covers nobody your
-	-- seventh would land on.
+	-- version worn covers them whatever its rank, and is only weighed for
+	-- "over" (Core.lua, UnitHasBuff).
 	[23028] = 56, [21562] = 48, [21564] = 60, [27681] = 60, [27683] = 56, [21849] = 50, [21850] = 60,
 	[25894] = 54, [25918] = 60, [25782] = 52, [25916] = 60, [25898] = 60, [25895] = 60, [25890] = 60,
 	[25899] = 60,

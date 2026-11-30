@@ -18,6 +18,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   the fight key's Shift and Ctrl combinations click as `"shift"`/`"ctrl"` (`MOD_CLICK`,
   `*type-shift`), since a key bound with its modifier may reach the button with no
   modifier said (Dr Kief, Discord: both cast the plain pick in 1.15.6).
+- **Unreleased (branch `gotw`, issue 83):** any group version worn (Gift of the Wild, Prayers, Greater Blessings) covers the single buff whatever its rank; `UnitHasBuff` only weighs it for "over".
 - **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
   `Supplies:Move`). Label-left option rows were left for later.
 - **Only the game can say:** whether the client reports the modifier on a key bound

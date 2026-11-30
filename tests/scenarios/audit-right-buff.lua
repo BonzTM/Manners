@@ -43,6 +43,7 @@ local NO_MANA = { WARRIOR = true, ROGUE = true }
 local LOWLEVEL = "Target is too low level"
 local BOUNCED = "A more powerful spell is already active"
 local ARCANE_POWDER = 17020
+local WILD_BERRIES, WILD_THORNROOT = 17021, 17026
 
 -- One session as `env.class` on `env.client` (WoW Forever unless said), level
 -- `env.level` (60), on a profile as a new player has it: nothing is switched
@@ -828,7 +829,8 @@ end
 -- never offered the +70"). That test is made of single ranks alone, so the
 -- first rank of a group version, which a caster of 50 puts on a whole party,
 -- covers a level 60 for the hour: Bert wearing Mark of the Wild rank 6 is
--- offered rank 7, Anna wearing Gift of the Wild rank 1, the same numbers, is not.
+-- offered rank 7; Anna wearing Gift of the Wild rank 1 is not, because an
+-- hour-long group version covers her whatever its rank (issue 83).
 do
 	local scenario = "audit-right-buff: a weaker group version from a lower-level caster covers a level 60"
 	local GIFT_RANK_1, MARK_RANK_6 = 21849, 9884
@@ -842,10 +844,9 @@ do
 			fail(scenario, "SKIPPED -- Bert, wearing Mark of the Wild rank 6, is not offered rank 7 either")
 			return
 		end
-		if not byName["Anna Aim"] then
-			fail(scenario, "Anna, level 60, wears Gift of the Wild rank 1 (learned at 50, the numbers of Mark of the Wild rank 6)"
-				.. " and is offered nothing, while Bert wearing rank 6 itself is offered rank 7; she should be offered Mark of the"
-				.. " Wild rank 7 as he is")
+		if byName["Anna Aim"] then
+			fail(scenario, "Anna, level 60, wears Gift of the Wild rank 1 and is offered " .. words(byName["Anna Aim"])
+				.. "; any Gift of the Wild covers Mark of the Wild, so nothing should be offered")
 		end
 	end)
 	-- Not below the group version you cast yourself: a druid of 60 who never
@@ -859,6 +860,43 @@ do
 		if byName["Anna Aim"] then
 			fail(scenario, "a druid whose own Gift of the Wild is the first rank is offered " .. words(byName["Anna Aim"])
 				.. " for somebody wearing it; her own group cast should cover them")
+		end
+	end)
+	-- A druid who knows both ranks of Gift: somebody wearing another druid's
+	-- rank 1 is covered, and no fresh Gift is offered over it.
+	env = { class = "DRUID", knows = { "motw" }, groupKnown = true,
+		bags = { [WILD_THORNROOT] = 20, [WILD_BERRIES] = 20 }, units = {
+		party1 = { name = { "Anna", "Aim" }, class = "MAGE", wears = { [GIFT_RANK_1] = { left = 3000 } } },
+	} }
+	session(scenario, env, function(ns)
+		local _, byName = queued(ns)
+		if byName["Anna Aim"] then
+			fail(scenario, "a druid who knows Gift of the Wild rank 2 is offered " .. words(byName["Anna Aim"])
+				.. " for somebody wearing another druid's rank 1; a Gift worn covers her")
+		end
+	end)
+	-- The first Gift of the Wild is learned at 50: it cannot land on a level 35
+	-- (RANK_LEVEL[21849], GroupBuffs.lua TooLow), so Anna is left out of it.
+	env = { client = "vanilla", class = "DRUID", knows = { "motw" }, groupKnown = true,
+		groupRanks = { [GIFT_RANK_1] = true }, bags = { [WILD_BERRIES] = 20 }, units = {
+		party1 = { name = { "Anna", "Aim" }, class = "MAGE", level = 35 },
+		party2 = { name = { "Bert", "Beside" }, class = "PRIEST", level = 60 },
+		party3 = { name = { "Cora", "Vell" }, class = "DRUID", level = 60 },
+		party4 = { name = { "Dain", "Moor" }, class = "WARLOCK", level = 60 },
+	} }
+	session(scenario, env, function(ns)
+		local anna = ns.UnitFullName("party1")
+		local on = shown(ns)
+		if not (on and on.groupCast) then
+			fail(scenario, "SKIPPED -- no group cast on the prompt: " .. words(on))
+			return
+		end
+		local _, first = queued(ns)
+		for _, name in ipairs(on.groupCast.members) do
+			if name == anna then fail(scenario, "Gift of the Wild rank 1, learned at 50, cannot land on Anna, level 35") end
+		end
+		if not (first[anna] and not first[anna].groupCast) then
+			fail(scenario, "Anna, left out of the Gift, is not offered a single Mark of the Wild: " .. words(first[anna]))
 		end
 	end)
 end
