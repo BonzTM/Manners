@@ -919,7 +919,6 @@ function ns.CureSelf(full)
 	local entry = ns.CureFor("player", full, plain(UnitGUID("player")), true, true, nil)
 	if not entry then return nil end
 	entry.display = L["You"]
-	entry.reason = "self"
 	local decision = ns.ContextDecision("cure", "cure", full, PRIORITY, "self", true, nil)
 	entry.priority, entry.reason = decision.priority, decision.reason
 	-- In a party or raid a group cast counts you among them, as for any of your own.
