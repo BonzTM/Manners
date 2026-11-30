@@ -8,39 +8,31 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*30 November 2026. Last release: 1.15.7 (from branch `fightkey-mods`, worktree
-`Manners-wt-fightmods`; `fishing-quiet` merged before it).*
+*30 November 2026. Last release: 1.15.8 (from branch `issue84-range`, worktree
+`Manners-wt-issue84`, which holds `gotw` too). Installed in the game.*
 
-- **In 1.15.7:** *Hide the prompt while I'm fishing* (`filters.hideFishing`, off,
-  Quiet times; `ns.HiddenWhileFishing`; only a lure comes up, `SelfEntry` `onlyKind`;
-  issue #80); a withheld aura read offers nobody "unverified" at a fight's edges
-  (`ns.AtFightEdge`, issue #79); a lone warrior's shout with no rage (issue #77);
-  the fight key's Shift and Ctrl combinations click as `"shift"`/`"ctrl"` (`MOD_CLICK`,
-  `*type-shift`), since a key bound with its modifier may reach the button with no
-  modifier said (Dr Kief, Discord: both cast the plain pick in 1.15.6).
-- **Unreleased (branch `issue84-range`, issue 84, held for 1.15.8):** a remembered passer-by measured out of the spell's reach is let go (`Queue.lua` far branch, `ns.ReachNow`); `SHORT_LINGER_SECONDS` (3) for one past Nearby or last found on a nameplate (`memo.plate`); a press the scan just turned down casts nothing (`Press.lua`); a cast at somebody outside your group is `/cast [help] <spell>` (`Macro.lua` `HelpReads`, `guarded`; `Shaped` accepts it; an unanswered guarded press drops the memory, `ExpirePendingClick`); `/manners debug` says `[help] guard=yes|no`. Scenarios `passer-reach.lua`, mutations `passer-reach.py`.
-- **Unreleased (branch `gotw`, issue 83):** any group version worn (Gift of the Wild, Arcane Brilliance, Prayers, Greater Blessings) covers the single buff whatever its rank; `UnitHasBuff` only weighs it for "over".
-- **Unreleased (branch `issue84-range`, owner's game test of 30 November):** one move
-  mode (`PromptMove.Begin`: the prompt, each combat card, break free, the cure and the
-  consumables button, each alone, a card's place kept in `moments.places`, the fight
-  buttons' in `places["@breakfree"]`/`["@cure"]`; the cards hang on `PromptMove.Anchor()`
-  so a prompt drag moves none; Done reopens the options page; nothing locks on release;
-  Look's Unlock is a Move button; scenarios `move-mode.lua`); a look preview only shows
-  and ends with the window or page; Neon is a look on the Alarm shelf (`Looks.COMBAT_ONLY`);
-  *Each where I drag it* gone (saved `free` becomes `row`); *All in one spot* is one box;
-  real icons in the ask order (`order-icons.lua`); NA in the made-by line.
-  Label-left option rows were left for later. Not checked in the game: the neon picture
-  in the gallery (Card_neon.tga, ADD blend), the move of the cure's second button below the first.
-- **Only the game can say:** whether the client reports the modifier on a key bound
-  with it (the fight key now works either way); the neon bloom over bright scenery.
+- **In 1.15.8:** Gift of the Wild and the other group versions cover the single buff
+  at any rank (issue #83, closed; multicolornightmare answered on CurseForge); passers-by
+  out of reach let go and `/cast [help]` for people outside your group (issue #84, closed
+  with a comment to npuldon); one move mode for everything (`PromptMove.Begin`, Done
+  reopens the options page; break free, the cure and the consumables in it; a one-time
+  `moments.placesMigrated` keeps every card where it was); a look preview only shows;
+  Neon a look on the Alarm shelf; real icons in the ask order; NA in the made-by line.
+- **Not checked in the game:** the neon gallery picture (Card_neon.tga, ADD blend); the
+  cure's second button following the first; whether the client reports the modifier on
+  a key bound with it.
+- **Known misses, older than 1.15.8:** theme-picker "no gap between two cards" and
+  "serif line too wide" MISSED, two previews-room checks and "look: Colour marker
+  unsorted" WRONG CHECK, "combat actions: a switch has no spell icon" MISSED.
 - **Waiting on players:** #79 (luthietin2) and #75 confirm after the update; Dr Kief
-  (Discord) on Shift and Ctrl.
-- **Next:** remove the merged worktrees (`Manners-wt-fishing`, `Manners-wt-fightmods`,
-  `Manners-wt-shiftkey`, `<scratchpad>/wt1155-*`) once the owner agrees; then the bug
-  hunt one area at a time.
-- **Watch out:** release.py renames *Unreleased* but adds no date or Highlights: write
-  both before releasing, or CI's whatsnew scenario fails (1.15.7's first run did).
-  RAM is short: one agent and one suite at a time, `--jobs 4` at most.
+  (Discord) on Shift and Ctrl and on the double thank (#82: one Manners thank in his log).
+- **Next:** remove the merged worktrees once the owner agrees (`Manners-wt-fishing`,
+  `-fightmods`, `-shiftkey`, `-gotw`, `-issue84`, `<scratchpad>/wt1155-*`); fix the
+  known misses; label-left option rows.
+- **Watch out:** for a fresh release the CHANGELOG top must be `## Unreleased` (with the
+  date and Highlights under it); a top already named the version makes release.py
+  expect the tocs to say it. A builder agent must never run `selftest.py --changed`
+  on a big diff (2,940 mutations, hours at --jobs 2). One agent, one suite, --jobs 4.
 
 ## State
 
