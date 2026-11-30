@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Fixes
-- **Gift of the Wild counts as Mark of the Wild** (issue 83): somebody wearing any rank of Gift is no longer offered a Mark, or a second Gift, over it; the same goes for the Prayers and Greater Blessings.
+- **Gift of the Wild counts as Mark of the Wild** (issue 83): somebody wearing any rank of Gift is no longer offered a Mark, or a second Gift, over it; the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.
 
 ## 1.15.7
 
