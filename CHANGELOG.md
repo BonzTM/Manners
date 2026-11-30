@@ -4,6 +4,13 @@
 
 *29 November 2026*
 
+### Changes
+- **Move the prompt** and **Move the cards** are one move: the buff prompt and
+  the combat cards show together on the grid, each outlined and named, with
+  the bar's Grid, Snap, *Each where I drag it* and coordinates of the box you
+  clicked; arrow keys and a right-click type a place; *Done* or Escape locks
+  the prompt. Grid and Snap keep their settings.
+
 ### Fixes
 - **In a fight, my key casts:** Shift with your key casts its Shift spell
   again when a bar button with the Manners macro sits on a Shift key, and

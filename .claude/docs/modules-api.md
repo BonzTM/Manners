@@ -24,6 +24,14 @@ raw `ns` table.
   session and not pending-disable; enabling an unloaded addon remains inactive
   until Reload UI. `IsModuleEnabled` is the saved addon state.
 
+`ns.Mover` and `ns.PromptMove` (`Prompt/Move.lua`) are read-only to Combat: one
+move mode for the buff prompt and the cards. Combat calls `PromptMove.RegisterPartner`
+once ({ `active`, `start`, `stop`, `title`, `how`, `extras` }), `PromptMove.Join` and
+`PromptMove.Finish`, and `Mover.Open(PromptMove.host)`, `Mover.Close(quiet)`, `Mover.IsOpen`,
+`Mover.Dress(frame, spec)` (a spec is `name`, `where`, `size`, `origin`, `targets`, `canDrag`,
+`hit`, `nudgeHit`, `save`, `restore`, `back`, `follow`, `closeClick`) with the tools' names
+(`Mover.Snap`, `Nudge`, `KeyDown`, ...). Nothing is written on a secure frame in a fight.
+
 The saved feature paths remain under `MannersDB` so enabling a module restores
 the player's old choices. Achievements alone owns
 `MannersAchievementsDB`; it receives core favour events, registers no game

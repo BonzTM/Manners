@@ -80,7 +80,10 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 ## The first minute
 
 1. **See the prompt.** `/manners` opens the options on **Start here**; *Show me
-   the prompt* previews it and *Move the prompt* lets you drag it.
+   the prompt* previews it and *Move the prompt* opens one move for everything
+   you can place: the prompt (and the combat cards, with Manners: Combat) on a
+   light grid with a bar of tools. Drag, nudge with the arrow keys, right-click
+   to type a place; *Done* or Escape locks it. A fight's start ends the move.
 2. **Put it on a key.** Set a key on Start here (**Options > Keybindings >
    Manners**), or press *Put Manners on an action bar* (`/manners macro`).
    A controller button works too.

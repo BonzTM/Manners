@@ -339,3 +339,40 @@ do
 	end
 	done()
 end
+
+do
+	local scenario = "combat-placement: Each where I drag it on the bar seeds every card where it sits and goes back to the layout before"
+	local ns, a, b = ready(scenario, "stack")
+	if ns then
+		local Move = ns.Moments.Move
+		ns.Moments.TogglePreview()
+		local bar = ns.Moments.Mover()
+		local button = bar and bar.extras and bar.extras.layout
+		if not (button and button:IsShown() and button:GetText() == "Each where I drag it") then
+			fail(scenario, "the bar has no Each where I drag it switch")
+		else
+			local ax, ay = a.placedAt[1], a.placedAt[2]
+			local bx, by = b.placedAt[1], b.placedAt[2]
+			button:GetScript("OnClick")(button)
+			local moments = ns.db.profile.moments
+			if moments.layout ~= "free" then fail(scenario, "the switch did not set Each where I drag it") end
+			local pa, pb = moments.places and moments.places[a.row.key], moments.places and moments.places[b.row.key]
+			if not (pa and pb and pa.x == ax and pa.y == ay and pb.x == bx and pb.y == by) then
+				fail(scenario, "a card was not seeded where it sat, so it jumped")
+			end
+			if not (a.handle and a.handle:IsShown() and a.handle.moverArt:IsShown()) then fail(scenario, "no card has a handle of its own") end
+			if a.placedAt[1] ~= ax or a.placedAt[2] ~= ay then fail(scenario, "a card jumped when the layout changed") end
+			button:GetScript("OnClick")(button)
+			if moments.layout ~= "stack" then fail(scenario, "off, the layout before did not come back: " .. tostring(moments.layout)) end
+			if moments.places and (moments.places[a.row.key] or moments.places[b.row.key]) then fail(scenario, "places only seeded stayed") end
+			-- In a fight: nothing changes.
+			Mock.inCombat = true
+			button:GetScript("OnClick")(button)
+			Mock.inCombat = false
+			if moments.layout ~= "stack" then fail(scenario, "the switch worked in a fight") end
+		end
+		ns.Moments.EndPreview()
+		if Move.Open() then fail(scenario, "Done left the move open") end
+	end
+	done()
+end

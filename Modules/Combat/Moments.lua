@@ -2003,7 +2003,12 @@ end
 -- The options window's one button: show the preview, or finish it.
 function Moments.TogglePreview()
 	if previewing then
-		EndPreview()
+		-- The move is one with the buff prompt's: ending it is Done, which locks that too.
+		if moving and ns.PromptMove and ns.PromptMove.Finish then
+			ns.PromptMove.Finish()
+		else
+			EndPreview()
+		end
 		return false
 	end
 	return Moments.Preview(nil, true)

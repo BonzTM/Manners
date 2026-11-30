@@ -485,7 +485,14 @@ function Prompt:AccentColor(reason)
 	return c[1], c[2], c[3], 1
 end
 
+-- The style applied, and then the move tools put up or down to match the lock
+-- (Prompt/Move.lua: an unlocked prompt is moved with them).
 function Prompt:ApplyStyle()
+	self:ApplyStyleNow()
+	if ns.PromptMove then ns.PromptMove.Sync() end
+end
+
+function Prompt:ApplyStyleNow()
 	if not R.button then return end
 	-- The fight's dim is art's alpha, which a fight allows: a look's own
 	-- (combatArtAlpha) is put back at once rather than at the next fight.

@@ -40,8 +40,8 @@ mutate("Modules/Combat/Moments.lua",
        expect="Done moving did not end the preview", script=S)
 
 mutate("Modules/Combat/Placement.lua",
-       "\t\telseif Moments.Previewing() and Moments.EndPreview then\n",
-       "\t\telseif false then\n",
+       "\t\tif Moments.Previewing() and Moments.EndPreview then Moments.EndPreview() end\n",
+       "\t\tif false then Moments.EndPreview() end\n",
        "combat actions: a right-click does not finish the move preview",
        expect="a right-click on the preview did not finish it", script=S)
 

@@ -376,7 +376,7 @@ do
 			end
 			option.func({})
 			if p.locked ~= true then fail(scenario, "Lock it did not lock") end
-			if not option.desc({}):find("locks itself when you let go", 1, true) then
+			if not option.desc({}):find("Done locks it again", 1, true) then
 				fail(scenario, "locked, its tooltip reads " .. option.desc({}))
 			end
 			if option.hidden({}) then fail(scenario, "the control is hidden for a class with a prompt") end

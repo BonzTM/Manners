@@ -210,7 +210,7 @@ local function MoveControl(order)
 			if not P().locked then
 				return L["Locks the prompt where it is. An unlocked prompt does not buff anyone."]
 			end
-			local text = L["Unlocks the prompt so you can drag it where you want it; it locks itself when you let go."]
+			local text = L["Unlocks the prompt and opens the move tools: a grid, snapping, the arrow keys and a typed place. Done locks it again."]
 			if InCombatLockdown() then
 				text = text .. "\n\n" .. L["The prompt cannot be moved or changed during a fight. This comes back once it ends."]
 			end

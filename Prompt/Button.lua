@@ -19,6 +19,9 @@ local dragging
 -- "Edit Mode"): a drag then leaves it unlocked, to be nudged again.
 local editUnlocked
 
+-- Whether the prompt was unlocked for the game's Edit Mode, which moves it its own way.
+function Prompt:EditUnlocked() return editUnlocked == true end
+
 -- Ends a move under way: the frame let go, where it landed saved, and the
 -- prompt locked. Shared by the release and by a fight arriving mid-drag, which
 -- must leave the prompt in the same place.

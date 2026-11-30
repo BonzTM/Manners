@@ -144,6 +144,8 @@ local COMBAT_KEYS = {
 	BreakFreeLines = true, MendPetLines = true, CureFightLines = true,
 	FightKey = true, FightKeyLines = true,
 	OptionsPage = true, WindowLayout = true,
+	-- The move tools every move uses (Prompt/Move.lua): read only.
+	Mover = true, PromptMove = true,
 	-- The combat prompt's move: the settings put away while it is moved, and
 	-- opened again on its page after; repainted as the preview starts and ends.
 	RefreshOptionsDisplay = true, OpenOptions = true, CloseOptions = true,
