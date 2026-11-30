@@ -3063,6 +3063,7 @@ if ns then
 	if not said:find("drag the prompt", 1, true) then
 		fail(scenario, "the working case stopped telling you what to do: " .. said)
 	end
+	ns.addon:HandleSlash("lock")
 
 	local function findOption(node, key)
 		if type(node) ~= "table" or type(node.args) ~= "table" then return nil end
@@ -3074,19 +3075,20 @@ if ns then
 	end
 
 	local option = findOption(ns.optionsTable, "locked")
-	if not (option and option.set) then
-		fail(scenario, "SKIPPED -- no locked option in the panel")
+	if not (option and option.func) then
+		fail(scenario, "SKIPPED -- no Move button in the panel")
 	else
 		db.enabled = false
-		said = unlocking(function() option.set({ "locked" }, false) end)
+		said = unlocking(function() option.func({ "locked" }) end)
 		if said == "" then
 			fail(scenario, "the panel unlocked a prompt that cannot appear and said nothing")
 		end
 		db.enabled = true
-		said = unlocking(function() option.set({ "locked" }, false) end)
-		if said ~= "" then
-			fail(scenario, "the panel explains itself when there is nothing to explain: " .. said)
+		said = unlocking(function() option.func({ "locked" }) end)
+		if not said:find("drag the prompt", 1, true) then
+			fail(scenario, "the Move button stopped telling you what to do: " .. said)
 		end
+		ns.addon:HandleSlash("lock")
 	end
 
 	db.enabled, db.prompt.locked = true, true
@@ -13087,16 +13089,6 @@ if ns then
 			.. (said:match("%(.-%-%-") or said))
 	end
 
-	Mock.optionsOpen = true
-	app.locked.set({ "locked" }, false)
-	local button = ns.Prompt:GetButton()
-	Mock.optionsRepaints = 0
-	button.scripts.OnDragStart(button)
-	button.scripts.OnDragStop(button)
-	if Mock.optionsRepaints == 0 then
-		fail(scenario, "a drop locked the prompt and the page still shows it unlocked")
-	end
-	Mock.optionsOpen = false
 
 	Mock.optionsRepaints = 0
 	for size = 20, 24 do app.iconSize.set({ "iconSize" }, size) end
@@ -14993,10 +14985,12 @@ if ns then
 	end
 	Mock.inCombat = false
 	ns.addon:PLAYER_REGEN_ENABLED()
-	button.scripts.OnDragStart(button)
-	if moves ~= 1 then
-		fail(scenario, "SKIPPED -- the drag did not start once the fight was over")
+	-- The move mode (its own handle drags the prompt, the button itself takes no drag) is up
+	-- once the fight is over.
+	if not ns.PromptMove.Active() then
+		fail(scenario, "SKIPPED -- the move did not open once the fight was over")
 	end
+	ns.addon:HandleSlash("lock")
 	ns.db.profile.prompt.locked = true
 end
 Mock.reset()
@@ -15724,36 +15718,45 @@ if ns then
 	end
 	Mock.inCombat = false
 
-	-- Unlocked, picked up, and still held when the pull starts.
+	-- Unlocked, the prompt is dragged through the move mode's handle (the button itself
+	-- takes no drag outside Edit Mode), and still held when the pull starts: dropped
+	-- unsaved, and nothing done to the secure button in combat.
 	p.locked = false
 	ns.Prompt:Refresh()
+	button.GetCenter = function() return 600, 100 end
+	ns.Prompt:ApplyStyle()
 	stops = 0
-	p.x = 999
-	button.scripts.OnDragStart(button)
-	ns.addon:PLAYER_REGEN_DISABLED()
-	Mock.inCombat = true
-	Mock.protectedCalls = {}
-	button.scripts.OnDragStop(button)
-	if stoppedInCombat() then
-		fail(scenario, "a drag held into a pull was ended in combat on the secure button")
+	local handle = ns.PromptMove.Handle()
+	local x0 = p.x
+	if handle then
+		handle:GetScript("OnDragStart")(handle)
+		ns.addon:PLAYER_REGEN_DISABLED()
+		Mock.inCombat = true
+		Mock.protectedCalls = {}
+		handle:GetScript("OnDragStop")(handle)
+		if stoppedInCombat() then
+			fail(scenario, "a drag held into a pull was ended in combat on the secure button")
+		end
+		if p.x ~= x0 then
+			fail(scenario, "a drag held into a pull saved a place it never dropped on")
+		end
+		Mock.inCombat = false
+		ns.addon:PLAYER_REGEN_ENABLED()
+	else
+		fail(scenario, "SKIPPED -- the move gave the prompt no handle")
 	end
-	if p.x == 999 then
-		fail(scenario, "a drag held into a pull never had its position saved")
-	end
-	Mock.inCombat = false
-	ns.addon:PLAYER_REGEN_ENABLED()
 
-	-- And an ordinary drag still saves and says so.
+	-- The button itself takes no drag now, so nothing locks and nothing says moved.
 	p.locked = false
 	ns.Prompt:Refresh()
 	p.x = 999
 	Mock.printed = {}
 	button.scripts.OnDragStart(button)
 	button.scripts.OnDragStop(button)
-	if p.x == 999 or not p.locked
-		or not table.concat(Mock.printed, "\n"):find("moved and locked", 1, true) then
-		fail(scenario, "SKIPPED -- an ordinary drag no longer saves, locks and says so")
+	if p.x ~= 999 or table.concat(Mock.printed, "\n"):find("moved and locked", 1, true) then
+		fail(scenario, "a drag of the button itself, outside Edit Mode, moved or locked the prompt")
 	end
+	ns.addon:HandleSlash("lock")
 end
 Mock.reset()
 
