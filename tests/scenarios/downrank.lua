@@ -65,7 +65,8 @@ local function castLine(ns)
 	local showing = ns.Prompt.Showing and ns.Prompt:Showing()
 	if not (showing and showing.name == ANNA) then return nil end
 	local text = ns.Prompt:GetButton():GetAttribute("macrotext1") or ""
-	return text:match("/cast ([^\n]*)")
+	local cast = text:match("/cast ([^\n]*)")
+	return cast and (cast:gsub("^%[help%] ", ""))
 end
 
 local function check(scenario, level, want, ranks)

@@ -9,6 +9,13 @@
   Gift is offered a Mark, or a second Gift, over it.
 
 ### Fixes
+- **A passer-by who has walked off is not pressed** (issue 84): somebody the
+  buff no longer reaches is let go at once, a passer-by past *Passers-by
+  within* or off their nameplate goes after three seconds, and a press on
+  somebody just found out of reach casts nothing.
+- **A press whose target cannot be found casts nothing:** a cast at somebody
+  outside your group now waits for a friendly target, so it no longer lands on
+  you or on a mob.
 - **Group buffs worn count, whatever their rank** (issue 83): the same goes for
   Arcane Brilliance, the Prayers and the Greater Blessings.
 

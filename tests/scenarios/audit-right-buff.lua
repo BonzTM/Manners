@@ -984,7 +984,8 @@ do
 			Mock.advance(1)
 			local on = shown(ns)
 			if not (on and on.name == "Anna Aim") then return nil, on end
-			return (ns.Prompt:GetButton():GetAttribute("macrotext1") or ""):match("/cast ([^\n]*)")
+			local cast = (ns.Prompt:GetButton():GetAttribute("macrotext1") or ""):match("/cast ([^\n]*)")
+			return cast and (cast:gsub("^%[help%] ", "")) or nil
 		end
 		local withToken, on = castLine()
 		if withToken ~= "Arcane Intellect(Rank 2)" then

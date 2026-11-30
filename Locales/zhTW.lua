@@ -279,6 +279,7 @@ L["|cffff8080%s is still owed|r -- %s."] = "|cffff8080仍欠%s一份人情|r—�
 L["|cffff8080you were not buffed|r -- %s."] = "|cffff8080沒有為你加上增益|r——%s。"
 L["|cffff8080%s was not buffed|r -- %s."] = "|cffff8080沒有為%s加上增益|r——%s。"
 L["the spell"] = "該法術"
+L["they could not be targeted, so nothing was cast"] = "無法選取對方，所以沒有施放任何法術"
 L["the game answered that press with nothing at all"] = "遊戲對那次按下完全沒有回應"
 L["another press arrived before the game answered that one"] = "遊戲回應之前又按了一次"
 L["no answer yet for the press on |cffffffff%s|r -- another press arrived first."] = "對|cffffffff%s|r的那次按下還沒有得到回應——在那之前又按了一次。"

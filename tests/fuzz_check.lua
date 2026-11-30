@@ -326,6 +326,7 @@ function X.checkMacro(W)
 			end
 		end
 		local cast = macro:match("/cast ([^\n]*)")
+		cast = cast and (cast:gsub("^%[help%] ", ""))
 		if cast and not entry.buff.item and cast ~= ns.EntrySpellName(entry) then
 			return fail(W, "macro", ("the macro casts %q and the entry's spell is %q"):format(cast, ns.EntrySpellName(entry)))
 		end

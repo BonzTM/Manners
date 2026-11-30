@@ -243,7 +243,7 @@ do
 			fail(scenario, "the macro does not target Petra: " .. flat(text))
 		elseif text:find("Stonewell", 1, true) then
 			fail(scenario, "a realm-less stranger is targeted with a surname: " .. flat(text))
-		elseif not text:find("/cast Arcane Intellect", 1, true) then
+		elseif not text:find("/cast [help] Arcane Intellect", 1, true) then
 			fail(scenario, "the macro casts nothing: " .. flat(text))
 		end
 	end)

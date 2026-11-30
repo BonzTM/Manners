@@ -95,7 +95,8 @@ local function castLine(ns, wait)
 	local anna = ns.UnitFullName("party1") or ANNA
 	if not (showing and showing.name == anna) then return nil end
 	local text = ns.Prompt:GetButton():GetAttribute("macrotext1") or ""
-	return text:match("/cast ([^\n]*)")
+	local cast = text:match("/cast ([^\n]*)")
+	return cast and (cast:gsub("^%[help%] ", ""))
 end
 
 local function check(scenario, opts, want)
@@ -218,6 +219,7 @@ do
 		end
 		local text = ns.Prompt:GetButton():GetAttribute("macrotext1") or ""
 		local line = text:match("/cast ([^\n]*)")
+		line = line and (line:gsub("^%[help%] ", ""))
 		if line ~= FORT .. "(Rank 3)" then
 			fail(scenario, "remembered with no token, she is cast " .. tostring(line))
 		end

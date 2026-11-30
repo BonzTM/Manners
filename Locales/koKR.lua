@@ -279,6 +279,7 @@ L["|cffff8080%s is still owed|r -- %s."] = "|cffff8080%s님에게 아직 보답�
 L["|cffff8080you were not buffed|r -- %s."] = "|cffff8080나에게 버프를 주지 못함|r -- %s."
 L["|cffff8080%s was not buffed|r -- %s."] = "|cffff8080%s님에게 버프를 주지 못함|r -- %s."
 L["the spell"] = "주문"
+L["they could not be targeted, so nothing was cast"] = "대상으로 지정할 수 없어서 아무것도 시전되지 않음"
 L["the game answered that press with nothing at all"] = "게임이 그 누르기에 아무 응답도 하지 않음"
 L["another press arrived before the game answered that one"] = "게임이 응답하기 전에 다른 누르기가 들어옴"
 L["no answer yet for the press on |cffffffff%s|r -- another press arrived first."] = "|cffffffff%s|r님에 대한 누르기에 아직 응답이 없습니다 -- 다른 누르기가 먼저 들어왔습니다."

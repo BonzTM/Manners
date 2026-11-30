@@ -587,7 +587,7 @@ for _, case in ipairs({
 				fail(scenario, "the macro does not target Petra: " .. flat(text))
 			elseif text:find("Stonewell", 1, true) or text:find("[@", 1, true) then
 				fail(scenario, "the macro is not the /target route by her own name: " .. flat(text))
-			elseif not text:find("/cast " .. case.spell, 1, true) then
+			elseif not text:find("/cast [help] " .. case.spell, 1, true) then
 				fail(scenario, "the macro does not cast " .. case.spell .. ": " .. flat(text))
 			end
 		end)

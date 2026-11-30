@@ -165,8 +165,8 @@ mutate("Prompt/Macro.lua",
        expect="consume-buffs: a scroll is used on you by name", script=S)
 
 mutate("Prompt/Macro.lua",
-       "\tlocal restore = not StillTargeted(entry) or Prompt.armedForFight == true\n\treturn lines, restore,\n\t\t{ targeted = true, selfCast = false, onSelf = true, aimedAt = entry.targetName or entry.name }\nend\n\n-- Target them",
-       "\treturn lines, false,\n\t\t{ targeted = true, selfCast = false, onSelf = true, aimedAt = entry.targetName or entry.name }\nend\n\n-- Target them",
+       "\tlocal restore = not StillTargeted(entry) or Prompt.armedForFight == true\n\treturn lines, restore,\n\t\t{ targeted = true, selfCast = false, onSelf = true, aimedAt = entry.targetName or entry.name }\nend\n\n-- Whether the client reads",
+       "\treturn lines, false,\n\t\t{ targeted = true, selfCast = false, onSelf = true, aimedAt = entry.targetName or entry.name }\nend\n\n-- Whether the client reads",
        "consume-buffs: your target not handed back after a scroll",
        expect="consume-buffs: a scroll is used on you by name", script=S)
 

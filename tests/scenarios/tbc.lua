@@ -438,7 +438,7 @@ do
 			fail(scenario, "the macro does not target Petra first: " .. flat(text))
 		elseif text:find("Stonewell", 1, true) then
 			fail(scenario, "a realm-less stranger is targeted with a surname: " .. flat(text))
-		elseif not text:find("\n/cast Arcane Intellect\n", 1, true) then
+		elseif not text:find("\n/cast [help] Arcane Intellect\n", 1, true) then
 			fail(scenario, "the macro does not cast Arcane Intellect: " .. flat(text))
 		elseif not text:find("/targetlasttarget", 1, true) or text:find("[@", 1, true) then
 			fail(scenario, "the macro does not hand the target back the way every client does: " .. flat(text))

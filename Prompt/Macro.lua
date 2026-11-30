@@ -179,6 +179,21 @@ STRATEGIES.allyscroll = function(entry)
 		{ targeted = true, selfCast = false, onSelf = true, aimedAt = entry.targetName or entry.name }
 end
 
+-- Whether the client reads a [help] conditional on a /cast line: asked of its
+-- own parser once, and a client that answers anything else (API drift, no
+-- parser) gets the bare /cast for the session.
+local helpReads
+local function HelpReads()
+	if helpReads ~= nil then return helpReads end
+	helpReads = false
+	local parse = _G.SecureCmdOptionParse
+	if type(parse) ~= "function" then return false end
+	local ok, a, b = pcall(function() return parse("[help] 1; 0"), parse("[nohelp] 1; 0") end)
+	helpReads = ok and ((a == "1" and b == "0") or (a == "0" and b == "1")) or false
+	return helpReads
+end
+Prompt.HelpReads = HelpReads
+
 -- Target them, cast, and optionally hand the player's own target back. One
 -- targeting line with one spelling: with two, /targetlasttarget hands back
 -- what the first found, not the player's target. The account is in Clicks.lua.
@@ -194,11 +209,15 @@ STRATEGIES.target = function(entry, spell)
 	-- In a fight the macro armed at the pull runs every press, so it keeps it.
 	local restore = ns.db.profile.filters.restoreTarget == true
 		and (not StillTargeted(entry) or Prompt.armedForFight == true)
+	-- Somebody outside your group is guarded: a /target that finds nobody does
+	-- nothing, and a bare /cast would then land on you (or on a mob targeted),
+	-- so the cast asks for a friendly target first.
+	local guard = entry.reason ~= "self" and not entry.inGroup and not entry.courtesy and HelpReads()
 	return {
 		TargetCommand() .. " " .. who,
-		"/cast " .. spell,
+		"/cast " .. (guard and "[help] " or "") .. spell,
 	}, restore,
-		{ targeted = true, selfCast = false, aimedAt = who }
+		{ targeted = true, selfCast = false, aimedAt = who, guarded = guard or nil }
 end
 
 -- You, targeted by name, the line a press of one of your own starts with: the

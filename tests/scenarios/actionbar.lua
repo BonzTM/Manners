@@ -65,7 +65,8 @@ end
 
 local function castLine(ns)
 	local macro = ns.Prompt:GetButton():GetAttribute("macrotext1")
-	return macro and macro:match("/cast ([^\n]+)")
+	local cast = macro and macro:match("/cast ([^\n]+)")
+	return cast and (cast:gsub("^%[help%] ", ""))
 end
 
 -- A made-up top entry for the prompt: a spell is its buff's key (what the

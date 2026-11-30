@@ -2285,7 +2285,7 @@ if ns then
 			local fake = { short = "Somebody", name = "Somebody", reason = "owed",
 				buff = entry.buff }
 			if ns.PhraseBudget(fake) ~= ns.MACRO_LIMIT
-				- #(ns.TargetCommand() .. " Somebody\n/cast " .. ns.BuffName(entry.buff))
+				- #(ns.TargetCommand() .. " Somebody\n/cast [help] " .. ns.BuffName(entry.buff))
 				- 1 - #"/targetlasttarget" - 1 then
 				fail("the spoken line is measured, not assumed",
 					"the preview budget is not the cast path's: " .. tostring(ns.PhraseBudget(fake)))
@@ -9383,7 +9383,7 @@ if ns then
 		local spell = ns.BuffName(entry.buff)
 		local want = ns.MACRO_LIMIT
 			- #(ns.TargetCommand() .. " " .. tostring(entry.targetName)
-				.. "\n/cast " .. spell)
+				.. "\n/cast " .. (entry.inGroup and "" or "[help] ") .. spell)
 			- 1 - #"/targetlasttarget" - 1
 		if ns.PhraseBudget(entry) ~= want then
 			fail(scenario, ("the budget is %s, and the lines it has to fit beside come to %s")
@@ -10152,7 +10152,7 @@ for _, want in ipairs(CLIENTS) do
 				if lines[1] ~= ns.TargetCommand() .. " " .. aimedAt then
 					fail(scenario, "the targeting line is '" .. tostring(lines[1]) .. "'")
 				end
-				if lines[2] ~= "/cast Arcane Intellect" then
+				if lines[2] ~= "/cast " .. (who == "a stranger" and "[help] " or "") .. "Arcane Intellect" then
 					fail(scenario, "the cast line is '" .. tostring(lines[2]) .. "'")
 				end
 				if lines[3] ~= "/targetlasttarget" then
@@ -15543,9 +15543,14 @@ if ns then
 		-- behind -- the first-login preview among them -- and running those
 		-- puts a mock-up on the panel.
 		wipe(Mock.timers)
+		ns.db.profile.sources.strangers = true
 		Mock.inRange = true
 		ns.addon:Tick()
-		Mock.inRange = false
+		-- Nobody offers her any more, with no verdict against her: a press the
+		-- scan has just found out of reach casts nothing (issue 84), which is
+		-- another thing than a press that resolves to nobody.
+		ns.db.profile.sources.strangers = false
+		wipe(ns.passersBy)
 		if case ~= "before any scan" then
 			-- A scan lights the fuse.
 			Mock.advance(0.1)
@@ -15571,6 +15576,7 @@ if ns then
 		end
 	end
 	Mock.inRange = true
+	ns.db.profile.sources.strangers = true
 end
 restoreUnits()
 Mock.reset()

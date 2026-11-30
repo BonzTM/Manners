@@ -10,6 +10,8 @@ ns.WhatsNew = {
 			"|cffffd100Gift of the Wild counts as Mark of the Wild:|r nobody wearing any rank of Gift is offered a Mark, or a second Gift, over it.",
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52A passer-by who has walked off is not pressed|r (issue 84): somebody the buff no longer reaches is let go at once, a passer-by past |cffffffffPassers-by within|r or off their nameplate goes after three seconds, and a press on somebody just found out of reach casts nothing.",
+			"|cffff9a52A press whose target cannot be found casts nothing:|r a cast at somebody outside your group now waits for a friendly target, so it no longer lands on you or on a mob.",
 			"|cffff9a52Group buffs worn count, whatever their rank|r (issue 83): the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.",
 		} },
 	} },

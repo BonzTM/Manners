@@ -2282,6 +2282,9 @@ end
 -- later. Ten covers the trip, and a runner costs one refused cast; longer
 -- would fill the queue with a crowd long gone.
 local LINGER_SECONDS = 10
+-- Past the Nearby step, or last found on a nameplate, nobody is on their way
+-- to the prompt; the ten seconds are for the cursor's trip.
+local SHORT_LINGER_SECONDS = 3
 -- A city square puts dozens of people through the scan in ten seconds; the
 -- ones seen longest ago make room.
 local LINGER_CAP = 40
@@ -2316,6 +2319,7 @@ local function RememberPasserBy(entry, now, within, hasMana, guid)
 	memo.seen, memo.reason, memo.within = now, entry.reason, within
 	memo.buff, memo.class, memo.targetName = entry.buff, entry.class, entry.targetName
 	memo.hasMana = hasMana
+	memo.plate = type(entry.unit) == "string" and entry.unit:find("^nameplate") ~= nil
 	memo.isMelee = entry.isMelee
 	-- For the /ignore list, asked of a name alone when the person is no longer in
 	-- reach (OfferPassersBy).
@@ -2450,6 +2454,9 @@ local function OfferPassersBy(queue, seen, rejected, now, db, candidates, askOnl
 			passing[name] = nil
 			if not seen[name] then rejected[name] = true end
 		elseif now - memo.seen >= LINGER_SECONDS then
+			passing[name] = nil
+		elseif nearby and now - memo.seen >= SHORT_LINGER_SECONDS and rejected[name] ~= "unread"
+			and (rejected[name] == "far" or (memo.plate and not seen[name])) then
 			passing[name] = nil
 		elseif rejected[name] == "unread" then
 			-- A token reached them this scan and the client would not say
@@ -3586,6 +3593,14 @@ function ns.BuildQueue(watch)
 			-- Somebody pacing along the edge of the setting read near and far
 			-- on alternate scans and blinked on and off the prompt, and past
 			-- the edge the spell still reaches them three times as far out.
+			-- Unless a token measures them out of the remembered buff's own
+			-- reach (or past the follow prompt): that is a verdict, and the
+			-- memory lets them go (OfferPassersBy), the cursor's hold ends.
+			local memo = ns.passersBy[full]
+			if memo and memo.buff and ns.ReachNow(unit, memo.buff) == false then
+				rejected[full] = true
+				return
+			end
 			rejected[full] = "far"
 			return
 		end

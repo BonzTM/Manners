@@ -90,8 +90,9 @@ function, switch and test named. Change both together.
   frames; `tests/mockwidgets.lua` refuses the region anchor as the client does.
 - **Macro.** 255 characters (`ns.MACRO_LIMIT`); the spoken line gets what the
   cast lines leave (`ns.PhraseBudget`). A press is `/target <name>`,
-  `/cast <spell>`, and `/targetlasttarget` when your target is handed back
-  (`Prompt/Macro.lua`, `STRATEGIES`). No `[@player]` or any `[@unit]`
+  `/cast <spell>` (`/cast [help] <spell>` for somebody outside your group, so a
+  `/target` that found nobody casts nothing), and `/targetlasttarget` when your
+  target is handed back (`Prompt/Macro.lua`, `STRATEGIES`). No `[@player]` or any `[@unit]`
   conditional on Forever, where they do not resolve (the fight's cure button,
   off Forever, is the one exception). Secure buttons register `"AnyDown"`;
   only the left mouse button casts (`SilenceOtherButtons`). No macro ever /clicks the

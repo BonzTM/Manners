@@ -354,7 +354,10 @@ local function OnPreClick(self, mouseButton, down)
 		Prompt:ApplyTarget(nil)
 		return
 	end
-	if not top and S.current and not Retired(S.current, now) and named == S.current.name then
+	-- Not for somebody this very scan turned down (out of reach, say): the press
+	-- then casts nothing rather than at worst a cast the game refuses.
+	if not top and S.current and not Retired(S.current, now) and named == S.current.name
+		and not (verdicts == true or (type(verdicts) == "table" and verdicts[S.current.name] == true)) then
 		LightFuse(now)
 		pressStale = true
 		-- Re-keyed rather than rebuilt: whether the macro hands your target back
@@ -696,6 +699,8 @@ local function OnPostClick(self, mouseButton, down)
 		-- answer binds it to the Manners bar press.
 		fromBar = S.isBar == true,
 		selfCast = S.armed ~= nil and S.armed.selfCast == true,
+		-- The cast line carried [help]: a /target that found nobody casts nothing.
+		guarded = S.armed and S.armed.guarded,
 		-- Whether the macro that ran carried the spoken line, for a refusal to
 		-- tell a press that thanked them from one that went out silent
 		-- (Queue.lua, NoteRefusal). A /manners try template is the player's own

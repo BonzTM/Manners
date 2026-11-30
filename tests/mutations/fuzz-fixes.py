@@ -8,8 +8,8 @@ S = "runscenarios.py"
 
 # A conditional written into the macro's cast line.
 mutate("Prompt/Macro.lua",
-       "\t\t\"/cast \" .. spell,\n\t}, restore,\n\t\t{ targeted = true, selfCast = false, aimedAt = who }\n",
-       "\t\t\"/cast [@mouseover] \" .. spell,\n\t}, restore,\n\t\t{ targeted = true, selfCast = false, aimedAt = who }\n",
+       "\t\t\"/cast \" .. (guard and \"[help] \" or \"\") .. spell,\n\t}, restore,\n\t\t{ targeted = true, selfCast = false, aimedAt = who, guarded = guard or nil }\n",
+       "\t\t\"/cast [@mouseover] \" .. spell,\n\t}, restore,\n\t\t{ targeted = true, selfCast = false, aimedAt = who, guarded = guard or nil }\n",
        "fuzz-canary: a conditional in the macro",
        expect="fuzz-canary: a conditional in the macro",
        script=S)

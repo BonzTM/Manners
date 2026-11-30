@@ -87,6 +87,17 @@ for _, case in ipairs({ { label = "held", withBert = true }, { label = "fused", 
 		Mock.advance(0.2)
 		Mock.printed = {}
 		pressButton(ns)
+		if not case.withBert then
+			-- With nobody else in the queue the press's own scan has just
+			-- turned her down: it casts nothing and files nothing (issue 84),
+			-- and the debt stays.
+			if ns.pendingClick then
+				fail(scenario, "a press the scan had just found out of earshot was still filed for her")
+			end
+			if not ns.owed["Anna Aim"] then fail(scenario, "the debt went with a press that cast nothing") end
+			noErrors(scenario, ns)
+			return
+		end
 		if not (ns.pendingClick and ns.pendingClick.name == "Anna Aim") then
 			fail(scenario, "SKIPPED -- the press filed nothing for Anna")
 			return

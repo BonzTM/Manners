@@ -155,7 +155,10 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   client does.
 - **Macro.** 255 characters (`ns.MACRO_LIMIT`); the spoken line gets what the
   cast lines leave (`ns.PhraseBudget`). A press on anybody, yourself included,
-  is `/target <name>`, `/cast <spell>`, and `/targetlasttarget` when your
+  is `/target <name>`, `/cast <spell>` (`/cast [help] <spell>` for somebody
+  outside your group, once `HelpReads` has seen the client's parser read
+  `[help]`, so a `/target` that found nobody casts nothing instead of landing
+  on you or a mob), and `/targetlasttarget` when your
   target is handed back (`Prompt/Macro.lua`, `STRATEGIES`); a self-cast shout
   is a bare `/cast`, a scroll `/use item:<id>`, and a scroll that needs a
   friendly target (Classic's stat scrolls, `STRATEGIES.allyscroll`) `/target
@@ -184,7 +187,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   written out of combat only, never during a bar press or with the macro
   window open, only into the macro named Manners while its body is Manners'
   own (the bar line first, then a shape Manners writes: at most one `/target
-  <name>`, one `/cast <spell>` with at most one spoken line after it, in a
+  <name>`, one `/cast <spell>` (or `/cast [help] <spell>`) with at most one spoken line after it, in a
   channel of `ns.CHANNEL_COMMANDS` and with no `[`, or `/use item:<id>` with at
   most one `/use 16|17` (after a `/target` of your own name for a scroll), and
   after a `/target` at most one hand-back, bare or the fight's `[help]`, in

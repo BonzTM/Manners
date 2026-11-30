@@ -400,7 +400,7 @@ do
 		end
 		ns.addon:Tick()
 		local text = macro(ns)
-		if type(text) ~= "string" or not text:find("/target Petra\n/cast Arcane Intellect\n", 1, true) then
+		if type(text) ~= "string" or not text:find("/target Petra\n/cast [help] Arcane Intellect\n", 1, true) then
 			fail(scenario, "the macro does not target Petra and cast: " .. flat(text))
 		elseif text:find("Stonewell", 1, true) or text:find("[@", 1, true) then
 			fail(scenario, "the macro names a realm or a conditional: " .. flat(text))

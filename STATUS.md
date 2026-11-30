@@ -18,6 +18,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   the fight key's Shift and Ctrl combinations click as `"shift"`/`"ctrl"` (`MOD_CLICK`,
   `*type-shift`), since a key bound with its modifier may reach the button with no
   modifier said (Dr Kief, Discord: both cast the plain pick in 1.15.6).
+- **Unreleased (branch `issue84-range`, issue 84, held for 1.15.8):** a remembered passer-by measured out of the spell's reach is let go (`Queue.lua` far branch, `ns.ReachNow`); `SHORT_LINGER_SECONDS` (3) for one past Nearby or last found on a nameplate (`memo.plate`); a press the scan just turned down casts nothing (`Press.lua`); a cast at somebody outside your group is `/cast [help] <spell>` (`Macro.lua` `HelpReads`, `guarded`; `Shaped` accepts it; an unanswered guarded press drops the memory, `ExpirePendingClick`); `/manners debug` says `[help] guard=yes|no`. Scenarios `passer-reach.lua`, mutations `passer-reach.py`.
 - **Unreleased (branch `gotw`, issue 83):** any group version worn (Gift of the Wild, Arcane Brilliance, Prayers, Greater Blessings) covers the single buff whatever its rank; `UnitHasBuff` only weighs it for "over".
 - **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
   `Supplies:Move`). Label-left option rows were left for later.

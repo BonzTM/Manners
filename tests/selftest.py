@@ -1464,8 +1464,8 @@ mutate("Prompt/Refresh.lua",
 #      disarms it -- so the click does nothing and says nothing, which is the
 #      silent failure the fuse was added to avoid, arriving by the other door.
 mutate("Prompt/Press.lua",
-       "\tif not top and S.current and not Retired(S.current, now) and named == S.current.name then\n",
-       "\tif false then\n",
+       "\tif not top and S.current and not Retired(S.current, now) and named == S.current.name\n",
+       "\tif false\n",
        "a press that disarms a visible prompt",
        expect="a press while the prompt was still naming Ana disarmed it",
        script="runscenarios.py")
@@ -2843,7 +2843,7 @@ mutate("Flavour.lua",
        script="runscenarios.py")
 
 mutate("Prompt/Macro.lua",
-       '\treturn {\n\t\tTargetCommand() .. " " .. who,\n\t\t"/cast " .. spell,\n'
+       '\treturn {\n\t\tTargetCommand() .. " " .. who,\n\t\t"/cast " .. (guard and "[help] " or "") .. spell,\n'
        "\t}, restore,",
        '\treturn {\n\t\t"/cast [@" .. who .. ",help,nodead] " .. spell,\n\t}, false,',
        "the conditional route built after all",
@@ -3883,8 +3883,8 @@ mutate("Prompt/Press.lua",
 # The press asking the fuse's clock rather than the panel, so a press before
 # any scan lit the fuse, or after it burnt out, disarmed a named prompt.
 mutate("Prompt/Press.lua",
-       "\tif not top and S.current and not Retired(S.current, now) and named == S.current.name then\n",
-       "\tif not top and S.emptyAt and (now - S.emptyAt) < lib.EMPTY_FUSE_SECONDS and not Retired(S.current, now) then\n",
+       "\tif not top and S.current and not Retired(S.current, now) and named == S.current.name\n",
+       "\tif not top and S.emptyAt and (now - S.emptyAt) < lib.EMPTY_FUSE_SECONDS and not Retired(S.current, now)\n",
        "a press on a named prompt going nowhere",
        expect="did nothing and said nothing",
        script="runscenarios.py")

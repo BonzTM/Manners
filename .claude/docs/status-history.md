@@ -2278,3 +2278,16 @@ nothing reads them.
 **The `visuals` branch's merge 2f6f5e2 ("Merge forge-look into visuals") has no
 Co-Authored-By trailer.** Every other commit there carries it; the merge is
 merged history and is left as it is (no amend, no rebase).
+
+**Issue 84 (a passer-by who had walked off was pressed, and the cast landed on the player).**
+A remembered passer-by read far was only marked "far", so the spell's own reach was
+never asked and the ten-second memory kept offering them; a press on an empty fresh
+queue cast at whoever the panel named even when the scan had just turned them down;
+and a `/target` that found nobody left a bare `/cast` to self-cast. Now: the far
+branch asks `ns.ReachNow` of a remembered buff and lets them go on a no; three seconds
+(`SHORT_LINGER_SECONDS`) for somebody past Nearby or last found on a nameplate; the
+press honours the scan's verdict; the cast at somebody outside your group is
+`/cast [help] <spell>` (`HelpReads` checks the client's own parser once). An unanswered
+guarded press says "they could not be targeted, so nothing was cast" and lets a
+passer-by go. Game-only: whether the client reads `[help]` in a `/cast` after a
+failed `/target`; `/manners debug` shows `[help] guard=yes|no`.

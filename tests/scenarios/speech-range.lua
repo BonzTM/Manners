@@ -47,6 +47,9 @@ local function session(scenario, setup)
 	speech.onlyWhenReturning = false
 	speech.channel = "SAY"
 	speech.phrases = "Thanks, {name}."
+	-- The scan keeps somebody out of reach on the queue: a press the scan has
+	-- turned down casts nothing (issue 84), and these are about the line.
+	ns.db.profile.filters.requireInRange = false
 	if setup then setup(ns) end
 	H.owe(ns, MUNIN)
 	ns.Prompt:InvalidateMacro()
@@ -459,6 +462,7 @@ local function passing(scenario, units, setup)
 	-- Your own Intellect would take the panel once the queue empties, where
 	-- the press is meant to stay on him.
 	ns.db.profile.sources.self = false
+	ns.db.profile.filters.requireInRange = false
 	if setup then setup(ns) end
 	ns.Prompt:InvalidateMacro()
 	ns.addon:Tick()
@@ -792,8 +796,9 @@ do
 			rawset(_G, "IsUsableSpell", real)
 			if not ok then
 				fail(scenario, "the press threw: " .. tostring(ran))
-			elseif not cast then
-				fail(scenario, "SKIPPED -- the press did not cast at Weirbeard: " .. flat(ran))
+			elseif cast then
+				-- The scan turned him down for want of mana (issue 84): no cast.
+				fail(scenario, "the press cast what the mana would not pay for: " .. flat(ran))
 			elseif said then
 				fail(scenario, "the press spoke over a cast the mana would not pay for: " .. flat(ran))
 			end
@@ -1026,9 +1031,10 @@ for _, case in ipairs({
 			if not (verdicts == true or (type(verdicts) == "table" and verdicts[WEIRBEARD] == true)) then
 				fail(scenario, "SKIPPED -- the scan did not turn him down: " .. tostring(verdicts))
 			else
+				-- Neither a cast nor a line (issue 84): the press is disarmed.
 				local ran, cast, said = pressAt(ns)
-				if not cast then
-					fail(scenario, "SKIPPED -- the fuse did not keep the press on Weirbeard: " .. flat(ran))
+				if cast then
+					fail(scenario, "the press cast at somebody its own scan turned down: " .. flat(ran))
 				elseif said then
 					fail(scenario, "the press spoke to somebody its own scan turned down: " .. flat(ran))
 				end

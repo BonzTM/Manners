@@ -158,6 +158,14 @@ local function ExpirePendingClick(pending, why)
 	-- once they are back would go out silent too. No back-off, since nothing
 	-- here says the game refused them.
 	ns.NoteRefusal(pending.name, nil, true, pending.spoke)
+	-- A press whose cast asked for a friendly target ([help]) and was never
+	-- answered found nobody to target and cast nothing. A person offered only
+	-- from the passers-by memory is let go, or the same press would be offered
+	-- again for nothing.
+	if pending.guarded then
+		if pending.reason == "nearby" then ns.passersBy[pending.name] = nil end
+		why = why or L["they could not be targeted, so nothing was cast"]
+	end
 	SayStillOwed(pending.name, why or L["the game answered that press with nothing at all"])
 end
 -- For the break-free button (Prompt/BreakFree.lua), whose press lets the
@@ -1688,14 +1696,16 @@ do
 
 	-- Whether the lines under the bar line (rest[2] on) are a shape Manners
 	-- writes: the prompt's macro (Prompt/Macro.lua, STRATEGIES and HandBack).
-	-- In this order: at most one /target <name>; then one /cast <spell> with at
-	-- most one spoken line after it, or (with no /target) one /use item:<id>
+	-- In this order: at most one /target <name>; then one /cast <spell> (or
+	-- /cast [help] <spell>, for somebody outside your group, so a /target that
+	-- found nobody casts nothing) with at most one spoken line after it, or (with no /target) one /use item:<id>
 	-- with at most one /use 16 or 17 after it, or (after a /target of your own
 	-- name, or another of your account's characters': a scroll used on you,
 	-- Prompt/Macro.lua allyscroll, in the account-wide macro) one /use
 	-- item:<id> alone; then, after a /target, at most one hand-back.
 	-- None at all is the bar line alone. Nothing Manners writes has a
-	-- conditional in it but the fight's hand-back, "/targetlasttarget [help]".
+	-- conditional in it but the cast's "[help] " and the fight's hand-back,
+	-- "/targetlasttarget [help]".
 	-- A line of any other kind, or these in any other order or number (a
 	-- trinket's /use 13 added under the cast), is not.
 	local function Shaped(rest)
@@ -1709,7 +1719,9 @@ do
 			command, arg = Command(rest[i])
 		end
 		if command == "cast" then
-			if arg == "" or arg:find("[", 1, true) then return false end
+			-- The one conditional a cast carries: "[help] " ahead of the spell.
+			local spell = arg:match("^%[help%] (.+)$") or arg
+			if spell == "" or spell:find("[", 1, true) then return false end
 			i = i + 1
 			-- The spoken line, between the cast and the hand-back as the prompt's
 			-- macro has it: one, in a channel Manners speaks in, with no

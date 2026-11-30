@@ -279,6 +279,7 @@ L["|cffff8080%s is still owed|r -- %s."] = "|cffff8080Bei %s ist der Gefallen no
 L["|cffff8080you were not buffed|r -- %s."] = "|cffff8080Ihr wurdet nicht gestärkt|r – %s."
 L["|cffff8080%s was not buffed|r -- %s."] = "|cffff8080%s wurde nicht gestärkt|r – %s."
 L["the spell"] = "der Zauber"
+L["they could not be targeted, so nothing was cast"] = "sie konnten nicht anvisiert werden, also wurde nichts gewirkt"
 L["the game answered that press with nothing at all"] = "das Spiel hat auf diesen Klick gar nicht reagiert"
 L["another press arrived before the game answered that one"] = "ein weiterer Klick kam, bevor das Spiel auf diesen reagiert hatte"
 L["no answer yet for the press on |cffffffff%s|r -- another press arrived first."] = "noch keine Antwort auf den Klick auf |cffffffff%s|r – ein weiterer Klick kam zuerst."

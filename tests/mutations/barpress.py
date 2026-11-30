@@ -58,8 +58,8 @@ mutate(C,
 
 # A conditional in the cast taken for Manners'.
 mutate(C,
-       "\t\tif command == \"cast\" then\n\t\t\tif arg == \"\" or arg:find(\"[\", 1, true) then return false end\n",
-       "\t\tif command == \"cast\" then\n",
+       "\t\t\tif spell == \"\" or spell:find(\"[\", 1, true) then return false end\n",
+       "",
        "barpress: a /cast with a conditional taken for Manners'",
        expect=SHAPES, script=S)
 

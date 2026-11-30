@@ -261,7 +261,7 @@ for _, case in ipairs({
 		scan(ns, 1.2)
 		ns.pendingClick = nil
 		local ran = tostring(pressButton(ns) or "")
-		if not (ran:find(case.target, 1, true) and ran:find("/cast Arcane Intellect", 1, true)) then
+		if not (ran:find(case.target, 1, true) and ran:find("/cast [help] Arcane Intellect", 1, true)) then
 			fail(scenario, "the press on a stranger the cursor had left did not target them by name: "
 				.. oneLine(ran))
 		end

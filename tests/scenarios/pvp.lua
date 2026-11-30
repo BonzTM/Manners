@@ -671,8 +671,9 @@ for _, case in ipairs({
 			fail(scenario, "SKIPPED -- the prompt was not armed with the group cast: " .. flat(macro(ns)))
 			return
 		end
-		for token in pairs(PARTY) do env.held[token] = { [10157] = true } end
-		for token in pairs(PARTY) do ns.ForgetUnitAuras(ns.plain(UnitGUID(token))) end
+		-- The scan itself still offers the group spell: a press whose scan just
+		-- found everybody covered casts nothing (issue 84), so the members are
+		-- left uncovered and the rule standing aside is what is judged.
 		Mock.pvp = { party4 = true }
 		case.set(ns)
 		Mock.advance(0.5)

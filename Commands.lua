@@ -2170,9 +2170,10 @@ function addon:HandleSlash(rawInput)
 			.. (ns.FlavourSummary and ns.FlavourSummary()
 				or "|cffff4040" .. L["Flavour.lua did not load -- check the toc's file list"] .. "|r")
 			.. "|r")
-		self:Print(("  targeting: conditional=%s @unit=%s /targetexact=%s"):format(
+		self:Print(("  targeting: conditional=%s @unit=%s /targetexact=%s [help] guard=%s"):format(
 			tostring(caps.conditionalTargeting), tostring(caps.unitConditionals),
-			tostring(caps.targetExact)))
+			tostring(caps.targetExact),
+			(ns.Prompt and ns.Prompt.HelpReads and ns.Prompt.HelpReads()) and "yes" or "no"))
 		self:Print(("  combat log=%s (probe %s) | secret restrictions=%s"
 			.. " | UnitName 2nd=%s"):format(
 			tostring(caps.combatLog), tostring(caps.combatLogProbe),

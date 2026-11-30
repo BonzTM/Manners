@@ -371,7 +371,7 @@ end
 -- them is the prompt's, filed as theirs.
 do
 	local scenario = "barpress: after a fight a login was in, the same lines are the prompt's"
-	local lines = BAR_LINE .. "\n/target Anna Aim\n/cast Arcane Intellect\n/targetlasttarget"
+	local lines = BAR_LINE .. "\n/target Anna Aim\n/cast [help] Arcane Intellect\n/targetlasttarget"
 	loginInAFight(scenario, lines, function(ns)
 		Mock.printed = {}
 		Mock.pressBar(1)
