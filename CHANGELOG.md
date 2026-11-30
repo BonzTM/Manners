@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.15.8
+
+*30 November 2026*
+
+### Highlights
+- **Gift of the Wild counts as Mark of the Wild:** nobody wearing any rank of
+  Gift is offered a Mark, or a second Gift, over it.
 
 ### Fixes
-- **Gift of the Wild counts as Mark of the Wild** (issue 83): somebody wearing any rank of Gift is no longer offered a Mark, or a second Gift, over it; the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.
+- **Group buffs worn count, whatever their rank** (issue 83): the same goes for
+  Arcane Brilliance, the Prayers and the Greater Blessings.
 
 ## 1.15.7
 

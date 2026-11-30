@@ -5,6 +5,14 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.8", date = "30 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Gift of the Wild counts as Mark of the Wild:|r nobody wearing any rank of Gift is offered a Mark, or a second Gift, over it.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Group buffs worn count, whatever their rank|r (issue 83): the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.",
+		} },
+	} },
 	{ version = "1.15.7", date = "30 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Quiet while fishing:|r a new switch keeps the prompt away while a fishing pole is in your hand, but for your lure.",
@@ -45,22 +53,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Combat cards beside a scaled buff prompt|r land where you drop them.",
-		} },
-	} },
-	{ version = "1.15.4", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Combat cards always take your click:|r a lit card is never under another one, the row wraps to fit the screen, and Blink lights only when you lost control.",
-			"|cffffd100Favour Ledger scrollbar|r you can drag, with top and bottom buttons.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffFavour Ledger scrollbar|r (asked for on Discord): drag the bar, click above or below it, or use the top and bottom buttons.",
-			"|cff7cc4ffCards per line|r (Combat page, beside |cffffffffHow the cards are placed|r): lay the combat cards out as a grid, e.g.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Combat cards in one spot:|r with two or more actions on, |cffffffffAll in one spot|r now lays the cards in a row, so the lit one always takes your click (a card under another one could never be clicked in a fight); the options now say it is Blizzard that...",
-			"|cffff9a52Blink no longer lights for nothing:|r it lights on a stun or root, or where the game hides the kind, only when you lost control and Blink can be cast.",
-			"|cffff9a52Combat cards stay clickable:|r a row too long for the screen wraps into a second line instead of running off the edge; a card is never put on the buff prompt or on another card, and one dropped there (|cffffffffEach where I drag it|r) lands just clear of it.",
-			"|cffff9a52Companion moments By itself:|r no more \"Interface action blocked\" error; the gesture now goes out with your next key press or click.",
 		} },
 	} },
 }
