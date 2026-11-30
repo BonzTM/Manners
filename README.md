@@ -55,15 +55,18 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 
 - **Combat prompt**: interrupts, defensives, dispels, heals and Blessing of
   Freedom on a slowed friend, each lit only when needed; one click casts. Cards
-  sit in a row (right, left, up or down), on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row), or each where you drag it; *Cards per line* makes a grid, and a row too long for the screen wraps.
-  *Neon alarm card* (Combat, Look and alerts) makes each card a square: the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words.
+  sit in a row (right, left, up or down; a card you drag keeps its own place, the rest stay in the row) or on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row from it); *Cards per line* makes a grid, and a row too long for the screen wraps.
+  *Neon* is a look of its own in the combat prompt's gallery (Combat, Look and alerts, on the *Alarm* shelf): each card a square, the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words while Neon is the look.
   The Combat page is a few short tabs (the prompt and *Move*, the actions to offer, Look and alerts, *In a fight*, *Fight buttons*), with no all-in-one page.
-  *Move* shows the cards on a light grid with a bar of tools: a card
+  *Move* is the one move mode (every *Move* button opens the same): the cards sit on a light grid with a bar of tools, each moved alone: a card
   snaps to the others, the buff prompt and the middle of the screen as you
   drag it (Alt places it freely), the arrow keys nudge it (Shift: ten), and a
-  right-click types its exact place; Escape or *Done* finishes, and a fight's
+  right-click types its exact place; Escape or *Done* finishes and brings the
+  options window back on the page you came from, and a fight's
   start ends the move with every place kept. No card can sit on another or
-  on the buff prompt.
+  on the buff prompt. A look or a setting shown on the preview only shows:
+  nothing in it is dragged, and it goes when the options window is shut or its
+  page is left.
 - **Spells and items of my own**: add any buff spell, or an item or trinket
   whose use gives a buff, and Manners reminds you of it.
 - **Achievements** that say what to do, with a goal count.
@@ -84,10 +87,12 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 ## The first minute
 
 1. **See the prompt.** `/manners` opens the options on **Start here**; *Show me
-   the prompt* previews it and *Move the prompt* opens one move for everything
-   you can place: the prompt (and the combat cards, with Manners: Combat) on a
-   light grid with a bar of tools. Drag, nudge with the arrow keys, right-click
-   to type a place; *Done* or Escape locks it. A fight's start ends the move.
+   the prompt* previews it and *Move* opens one move for everything
+   you can place: the prompt, each combat card, the break-free and cure buttons
+   and the consumables button, each with an outline and a name on a
+   light grid with a bar of tools. Drag one (the others stay put), nudge with the arrow keys, right-click
+   to type a place; *Done* or Escape locks everything and brings you back to the
+   page you started from. A fight's start ends the move.
 2. **Put it on a key.** Set a key on Start here (**Options > Keybindings >
    Manners**), or press *Put Manners on an action bar* (`/manners macro`).
    A controller button works too.
@@ -96,7 +101,7 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 
 <img src=".github/media/manners-actionbar.png" alt="The prompt with a key on its chip, a row of action bar slots with the Manners macro on one showing the spell a press would cast with its cooldown sweep, and the prompt with a controller button's picture on its chip" width="640">
 
-<img src=".github/media/manners-options.png" alt="The options window on Start here in the Simple view: two questions and a key for the prompt, with the Simple view switch and the Move the prompt button ringed" width="640">
+<img src=".github/media/manners-options.png" alt="The options window on Start here in the Simple view: two questions and a key for the prompt, with the Simple view switch and the Move button ringed" width="640">
 
 ## How it works
 

@@ -20,8 +20,17 @@ stands now. Keep it short: what ships goes to the history file or away.
   modifier said (Dr Kief, Discord: both cast the plain pick in 1.15.6).
 - **Unreleased (branch `issue84-range`, issue 84, held for 1.15.8):** a remembered passer-by measured out of the spell's reach is let go (`Queue.lua` far branch, `ns.ReachNow`); `SHORT_LINGER_SECONDS` (3) for one past Nearby or last found on a nameplate (`memo.plate`); a press the scan just turned down casts nothing (`Press.lua`); a cast at somebody outside your group is `/cast [help] <spell>` (`Macro.lua` `HelpReads`, `guarded`; `Shaped` accepts it; an unanswered guarded press drops the memory, `ExpirePendingClick`); `/manners debug` says `[help] guard=yes|no`. Scenarios `passer-reach.lua`, mutations `passer-reach.py`.
 - **Unreleased (branch `gotw`, issue 83):** any group version worn (Gift of the Wild, Arcane Brilliance, Prayers, Greater Blessings) covers the single buff whatever its rank; `UnitHasBuff` only weighs it for "over".
-- **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
-  `Supplies:Move`). Label-left option rows were left for later.
+- **Unreleased (branch `issue84-range`, owner's game test of 30 November):** one move
+  mode (`PromptMove.Begin`: the prompt, each combat card, break free, the cure and the
+  consumables button, each alone, a card's place kept in `moments.places`, the fight
+  buttons' in `places["@breakfree"]`/`["@cure"]`; the cards hang on `PromptMove.Anchor()`
+  so a prompt drag moves none; Done reopens the options page; nothing locks on release;
+  Look's Unlock is a Move button; scenarios `move-mode.lua`); a look preview only shows
+  and ends with the window or page; Neon is a look on the Alarm shelf (`Looks.COMBAT_ONLY`);
+  *Each where I drag it* gone (saved `free` becomes `row`); *All in one spot* is one box;
+  real icons in the ask order (`order-icons.lua`); NA in the made-by line.
+  Label-left option rows were left for later. Not checked in the game: the neon picture
+  in the gallery (Card_neon.tga, ADD blend), the move of the cure's second button below the first.
 - **Only the game can say:** whether the client reports the modifier on a key bound
   with it (the fight key now works either way); the neon bloom over bright scenery.
 - **Waiting on players:** #79 (luthietin2) and #75 confirm after the update; Dr Kief

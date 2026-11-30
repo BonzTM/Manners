@@ -28,13 +28,18 @@ Pets reads `ns.HiddenWhileMounted()` and `ns.HiddenWhileFishing()` (both in its
 allow-list, `PET_KEYS` in `Modules.lua`): pet care and companion moments wait while the
 prompt is held back for a mount or a fishing pole in the main hand.
 
-`ns.Mover` and `ns.PromptMove` (`Prompt/Move.lua`) are read-only to Combat: one
-move mode for the buff prompt and the cards. Combat calls `PromptMove.RegisterPartner`
-once ({ `active`, `start`, `stop`, `title`, `how`, `extras` }), `PromptMove.Join` and
-`PromptMove.Finish`, and `Mover.Open(PromptMove.host)`, `Mover.Close(quiet)`, `Mover.IsOpen`,
-`Mover.Dress(frame, spec)` (a spec is `name`, `where`, `size`, `origin`, `targets`, `canDrag`,
-`hit`, `nudgeHit`, `save`, `restore`, `back`, `follow`, `closeClick`) with the tools' names
-(`Mover.Snap`, `Nudge`, `KeyDown`, ...). Nothing is written on a secure frame in a fight.
+`ns.Mover` and `ns.PromptMove` (`Prompt/Move.lua`) are read-only to Combat and My Buffs:
+one move mode for the buff prompt, the cards, the fight buttons and the consumables
+button. A module calls `PromptMove.RegisterProvider` once ({ `active`, `start`, `stop`,
+`extras` }; `RegisterPartner` is its old name) and, for what hangs on the prompt,
+`PromptMove.RegisterFollower` ({ `pin(dx, dy)` }), `PromptMove.Anchor()` (the prompt's
+spot to place from), `PromptMove.Begin(page)` (every Move control, the one way in),
+`PromptMove.Finish` (Done), `PromptMove.OnOptionsLeft(fn)` (what a look shown must end
+with), and `Mover.Open(PromptMove.host)`, `Mover.Close(quiet)`, `Mover.IsOpen`,
+`Mover.ShowGrid`, `Mover.Dress(frame, spec)` (a spec is `name`, `where`, `size`, `origin`,
+`targets`, `canDrag`, `hit`, `nudgeHit`, `save`, `restore`, `back`, `follow`) with the
+tools' names (`Mover.Snap`, `Nudge`, `KeyDown`, ...). Nothing is written on a secure
+frame in a fight.
 
 The saved feature paths remain under `MannersDB` so enabling a module restores
 the player's old choices. Achievements alone owns

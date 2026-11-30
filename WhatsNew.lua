@@ -8,8 +8,18 @@ ns.WhatsNew = {
 	{ version = "1.15.8", date = "30 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Gift of the Wild counts as Mark of the Wild:|r nobody wearing any rank of Gift is offered a Mark, or a second Gift, over it.",
+			"|cffffd100One way to move everything:|r |cffffffffMove|r shows the prompt, each combat card, the fight buttons and the consumables button together, each moved alone, and |cffffffffDone|r brings you back to the page you came from.",
+		} },
+		{ title = "Changes", accent = "7cc4ff", entries = {
+			"|cff7cc4ffOne move mode:|r every |cffffffffMove|r button (the window's header, Look, Combat, My own buffs, /manners move) opens the same mode, where the buff prompt, each combat card, the break-free and cure buttons and the consumables button wear an...",
+			"|cff7cc4ffNeon is a look:|r the |cffffffffNeon alarm card|r switch is gone; |cffffffffNeon|r sits on its own |cffffffffAlarm|r shelf in the combat prompt's look gallery, and |cffffffffShow the name beside the icon|r shows only while it is the look.",
+			"|cff7cc4ffEach where I drag it is gone:|r the row keeps the place of every card you drag (a saved choice becomes a row and keeps its places); |cffffffffAll in one spot|r is one box to drag, and its preview lines the cards up one after another.",
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52A look preview only shows:|r nothing in it drags, and it ends when the options window is shut or its page is left.",
+			"|cffff9a52Moving the prompt moves nothing else:|r the combat cards and fight buttons stay where they stand.",
+			"|cffff9a52Real icons in the ask-blessing order list|r for blessings of another class.",
+			"|cffff9a52The made-by line says the NA RP-PvP server|r of WoW Forever.",
 			"|cffff9a52A passer-by who has walked off is not pressed|r (issue 84): somebody the buff no longer reaches is let go at once, a passer-by past |cffffffffPassers-by within|r or off their nameplate goes after three seconds, and a press on somebody just found out of reach casts nothing.",
 			"|cffff9a52A press whose target cannot be found casts nothing:|r a cast at somebody outside your group now waits for a friendly target, so it no longer lands on you or on a mob.",
 			"|cffff9a52Group buffs worn count, whatever their rank|r (issue 83): the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.",
