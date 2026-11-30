@@ -2892,6 +2892,28 @@ local function ShoutHeld(db, list)
 	return out
 end
 
+-- A shout for yourself is not held for want of rage (GitHub issue 77). A
+-- warrior out of a fight has none, so Affordable left Battle Shout out of
+-- every scan and "Remind me of my shout when I'm alone" reminded nobody: the
+-- shout ran out between two fights and came back to no list, and the pull's
+-- snapshot (SelfEntry, `fight`) had nothing to keep. Rage is not mana: it
+-- comes with the first blow, and the press is for then. Only with that switch
+-- on and in no group, where the reminder is yours alone; in a group the walk's
+-- own rule stands. `mine` is ns.SelfBuffs' own table, added to in place.
+local function RageShout(db, mine)
+	if #UNPAID == 0 or db.ownBuffs.shoutAlone ~= true then return mine end
+	if (plain(GetNumGroupMembers and GetNumGroupMembers()) or 0) ~= 0 then return mine end
+	local added = false
+	for i = 1, #UNPAID do
+		local b = UNPAID[i]
+		if b.selfCast and ns.CastsOnSelf(b) then
+			mine[#mine + 1] = b
+			added = true
+		end
+	end
+	return added and ShoutHeld(db, mine) or mine
+end
+
 function ns.SelfBuffFirst(db, now, pastResting)
 	local held, full = ns.MyselfHeldBack(db, now)
 	if held == "resting" and pastResting then
@@ -2902,6 +2924,7 @@ function ns.SelfBuffFirst(db, now, pastResting)
 	-- The list BuildQueue hands SelfEntry: a group buff you cannot pay for is
 	-- not the one the prompt is on.
 	local mine = ShoutHeld(db, ns.SelfBuffs(Affordable(ns.CastableBuffs(), UNPAID)))
+	mine = RageShout(db, mine)
 	if #mine == 0 then return nil end
 	local buff = SelfBuff(db, mine, full, now)
 	local inGroup = (plain(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0
@@ -2966,6 +2989,7 @@ local function SelfEntry(db, candidates, now, verdict, ownOnly)
 	if held then return nil end
 	-- A shout already covers you, and a few spells refuse the caster.
 	local mine = ownOnly and {} or ShoutHeld(db, ns.SelfBuffs(candidates))
+	if not ownOnly then mine = RageShout(db, mine) end
 	-- Hold back short buffs in cities and inns reaches you too: a group buff for
 	-- yourself that lasts no longer than that is not offered while you rest
 	-- (own buffs in cities on lets the rest through; CurseForge, Thorns at 15).

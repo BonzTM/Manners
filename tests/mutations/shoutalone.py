@@ -33,3 +33,11 @@ mutate("Modules/MyBuffs/Options.lua",
        "\t\t\t\t\tns.db.profile.ownBuffs.shoutAlone = false\n",
        "shoutalone: the switch keeps nothing",
        expect="shoutalone: the switch is shown to a warrior and to nobody else", script=S)
+
+# GitHub issue 77: a shout for yourself is not held for want of rage
+# (Queue.lua, RageShout).
+mutate("Queue.lua",
+       "\tif #UNPAID == 0 or db.ownBuffs.shoutAlone ~= true then return mine end\n",
+       "\tif true then return mine end\n",
+       "shoutalone: a shout you have no rage for is never put back",
+       expect="shoutalone: on, a warrior alone with no rage is still reminded of his shout", script=S)
