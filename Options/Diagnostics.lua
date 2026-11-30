@@ -692,7 +692,7 @@ function Page.BuildDiagnosticsTab()
 				order = 31.2,
 				fontSize = "medium",
 				name = function()
-					return L["Manners is made by %s, who plays on the RP-PvP server of WoW Forever."]
+					return L["Manners is made by %s, who plays on the NA RP-PvP server of WoW Forever."]
 						:format("|cffffd100" .. tostring(ns.AUTHOR) .. "|r")
 				end,
 			},

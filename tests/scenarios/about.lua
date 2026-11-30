@@ -9,7 +9,7 @@ local dir, H = ...
 local fail, load = H.fail, H.load
 local findOption = H.findOption
 
-local KEY = "Manners is made by %s, who plays on the RP-PvP server of WoW Forever."
+local KEY = "Manners is made by %s, who plays on the NA RP-PvP server of WoW Forever."
 -- Words a request for a tip would need, in the nine languages.
 local ASKS = { "gold", "tip", "donat", "send", "mail", "pay", "gift", "trade", "spend", "spende", "schick", "oro", "propina",
 	"envia", "envoy", "pourboire", "mancia", "invia", "ouro", "gorjeta", "\234\184\136", "\237\140\129", "\233\135\145",

@@ -43,6 +43,22 @@ local function IconOf(key, class)
 	local info = buff and ns.BuffInfo(buff)
 	local icon = info and ns.plain(info.icon)
 	if type(icon) == "number" or type(icon) == "string" then return icon end
+	-- A buff of another class (a paladin's blessing listed on a mage) has no probe
+	-- here: the client's own picture of its spell, the first id it knows of.
+	local ids = {}
+	for _, id in ipairs(buff and buff.ranks or {}) do ids[#ids + 1] = id end
+	for _, id in ipairs(buff and buff.group or {}) do ids[#ids + 1] = id end
+	local spells = _G.C_Spell
+	for _, id in ipairs(ids) do
+		local texture
+		if type(spells) == "table" and type(spells.GetSpellTexture) == "function" then
+			texture = ns.safecall(spells.GetSpellTexture, id)
+		elseif type(_G.GetSpellTexture) == "function" then
+			texture = ns.safecall(_G.GetSpellTexture, id)
+		end
+		texture = ns.plain(texture)
+		if type(texture) == "number" or type(texture) == "string" then return texture end
+	end
 	return UNKNOWN_ICON
 end
 
