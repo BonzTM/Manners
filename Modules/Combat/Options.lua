@@ -319,6 +319,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		end,
 	}
 	local function SameLook() return ns.db.profile.moments.look == "same" end
+	local function NeonLook() return ns.db.profile.moments.look == "neon" end
 	args.combatActionLookSame = {
 		type = "toggle", name = L["Wear the Manners prompt's look"], order = 32.5034,
 		desc = L["The combat prompt looks like your normal Manners prompt. Turn this off to pick a look of its own below."],
@@ -342,16 +343,44 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		values = CombatLooks(),
 		sorting = select(2, CombatLooks()),
 		width = "full",
-		hidden = function() return Off() or SameLook() end,
+		hidden = function() return Off() or SameLook() or NeonLook() end,
 		get = function()
 			local look = ns.db.profile.moments.look
-			if look == "same" then return ns.db.profile.prompt.style end
+			if look == "same" or look == "neon" then return ns.db.profile.prompt.style end
 			return type(look) == "string" and ns.Looks.Allowed()[look] and look or ns.db.profile.prompt.style
 		end,
 		set = function(_, value)
 			ns.db.profile.moments.look =
 				type(value) == "string" and ns.Looks.Allowed()[value] and value or "same"
 			ns.Moments.tried = nil
+			Restyle()
+		end,
+	}
+	-- Neon, a look of the combat card alone: a choice beside the same-as-Manners switch
+	-- and the gallery. Turning it off goes back to the Manners prompt's look.
+	args.combatActionNeon = {
+		type = "toggle", name = L["Neon alarm card"], order = 32.50345,
+		desc = L["A square combat card: just the spell's icon in a glowing red neon frame, like an alarm light. The glow pulses with the alert below while the card is lit."],
+		width = "full", hidden = Off,
+		get = function() return NeonLook() end,
+		set = function(_, value)
+			local m = ns.db.profile.moments
+			if value then
+				m.look = "neon"
+			elseif NeonLook() then
+				m.look = "same"
+			end
+			ns.Moments.tried = nil
+			Restyle()
+		end,
+	}
+	args.combatActionNeonText = {
+		type = "toggle", name = L["Show the name beside the icon"], order = 32.50346,
+		desc = L["Write the action's name and why it is lit to the right of the neon square. Off, the card is the square alone."],
+		width = "full", hidden = function() return Off() or not NeonLook() end,
+		get = function() return ns.db.profile.moments.neonText == true end,
+		set = function(_, value)
+			ns.db.profile.moments.neonText = value == true
 			Restyle()
 		end,
 	}
@@ -570,7 +599,7 @@ do
 		end
 	end
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
-		"appearance.combatActionLookSame",
+		"appearance.combatActionLookSame", "appearance.combatActionNeon", "appearance.combatActionNeonText",
 		{ "appearance.combatActionLook", widget = "themes" }, "appearance.combatActionSize",
 		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound",
 	} }
@@ -620,7 +649,7 @@ do
 	local reset = Page.RESET
 	if type(reset) == "table" then
 		local list = {
-			"moments.health", "moments.mana", "moments.cardSize", "moments.look",
+			"moments.health", "moments.mana", "moments.cardSize", "moments.look", "moments.neonText",
 			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow", "moments.perLine",
 			"moments.moveGrid", "moments.moveSnap",
 			-- What came here from In a fight: hiding the prompt, the rota and

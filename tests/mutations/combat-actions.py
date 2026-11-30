@@ -190,8 +190,8 @@ mutate("Modules/Combat/Moments.lua",
        "combat actions: trying a look shows the move bar",
        expect="trying a look showed the move bar", script=S)
 mutate("Modules/Combat/Options.lua",
-       "hidden = function() return Off() or SameLook() end,",
-       "hidden = Off,",
+       "hidden = function() return Off() or SameLook() or NeonLook() end,",
+       "hidden = function() return Off() or NeonLook() end,",
        "combat actions: the look gallery shows while the Manners look is worn",
        expect="Wear the Manners prompt's look did not take the gallery's place", script=S)
 

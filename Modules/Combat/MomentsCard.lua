@@ -48,6 +48,42 @@ local FALLBACK_LOOK = "framed"
 -- The pictures are 256 x 64; a card's size is its height, and its width four times it.
 Card.RATIO = 4
 
+-- NEON, a look of the combat card alone (never a buff prompt's): a square, the spell's
+-- icon in a glowing red neon frame, painted (tools/make_neon_card.py cuts
+-- Textures/Cards/Card_neon.tga from art/looks/neon-card/final.jpg). The card is the
+-- square; the frame's picture is larger, so its bloom spills out round the square, and
+-- is drawn with ADD blending, where black adds nothing. NEON_INNER is the picture's
+-- square inside the inner line, as fractions of the picture: the icon fills it. With
+-- moments.neonText the name and the reason sit to the right of the square, in a card
+-- NEON_TEXT_WIDE times its height wide.
+Card.NEON = "neon"
+local NEON_FILE = "Interface\\AddOns\\Manners\\Textures\\Cards\\Card_neon"
+local NEON_INNER = { l = 0.1708, t = 0.1708, r = 0.8301, b = 0.8301 }
+local NEON_TEXT_WIDE = 4.2
+-- The frame's alpha: dim and still on a dark card, steady when lit with no alert, and
+-- between the two ends while the alert pulses (one cycle 1.2 s at pulse, 0.7 s strong).
+local NEON_DIM, NEON_LOW, NEON_STRONG_LOW = 0.45, 0.55, 0.35
+local NEON_HALF, NEON_STRONG_HALF = 0.6, 0.35
+local NEON_INK = { name = { 1, 0.86, 0.84, 1 }, reason = { 1, 0.38, 0.32, 1 } }
+
+-- Whether a look the combat card may wear: "same", a look of the registry, or Neon.
+function Card.ValidLook(key)
+	if key == "same" or key == Card.NEON then return true end
+	return type(key) == "string" and Looks.Allowed()[key] == true
+end
+
+-- Whether the neon card shows its words beside the square.
+function Card.NeonText()
+	local m = ns.db and ns.db.profile and ns.db.profile.moments
+	return type(m) == "table" and m.neonText == true
+end
+
+-- The card's width for its height: the square alone, or the square and the words.
+function Card.NeonWidth(h)
+	if Card.NeonText() then return math.floor(h * NEON_TEXT_WIDE + 0.5) end
+	return h
+end
+
 ---------------------------------------------------------------------------
 -- the words
 ---------------------------------------------------------------------------
@@ -154,6 +190,14 @@ function Card.Build(slot)
 	tag:SetPoint("TOPRIGHT", mark, "TOPRIGHT", -4, -3)
 	tag:SetText(L["PREVIEW"])
 	tag:Hide()
+	-- Neon's breath: the frame's own alpha, bounced between two ends.
+	local neon = slot.card.shot:CreateAnimationGroup()
+	if type(neon.SetLooping) == "function" then neon:SetLooping("BOUNCE") end
+	local neonFade = neon:CreateAnimation("Alpha")
+	neonFade:SetFromAlpha(1)
+	neonFade:SetToAlpha(NEON_LOW)
+	neonFade:SetDuration(NEON_HALF)
+	slot.neonPulse, slot.neonFade = neon, neonFade
 	slot.flare, slot.pulse, slot.pulseFade = flare, pulse, fade
 	slot.hover, slot.keyText, slot.ring, slot.tag = hover, keyText, ring, tag
 	slot.glow = flare
@@ -190,6 +234,7 @@ Card.CardFile = CardFile
 function Card.Signature(slot, key, w, h)
 	local p = ns.db and ns.db.profile and ns.db.profile.prompt
 	local file = CardFile(key) or CardFile(FALLBACK_LOOK)
+	if key == Card.NEON then file = NEON_FILE .. tostring(Card.NeonText()) end
 	return table.concat({ tostring(key), tostring(file), w, h, tostring(p and p.font), tostring(slot.name),
 		tostring(slot.row and slot.row.key), tostring(ns.LOCALE) }, ":")
 end
@@ -199,6 +244,9 @@ end
 -- lines. A look with no picture wears framed's.
 function Card.Dress(slot, key, w, h)
 	if InCombatLockdown() then return end
+	if key == Card.NEON then return Card.DressNeon(slot, w, h) end
+	-- Whatever Neon changed on the regions goes back.
+	if slot.neonOn then Card.UndressNeon(slot) end
 	local file, at, textAt = CardFile(key), Looks.PreviewIcon(key), Looks.PreviewText(key)
 	slot.picture = "own"
 	if not file then
@@ -235,6 +283,81 @@ function Card.Dress(slot, key, w, h)
 	cover:ClearAllPoints()
 	button:SetHitRectInsets(0, 0, 0, 0)
 	cover:SetAllPoints(button)
+end
+
+-- A region over the picture's rectangle: the neon's, a little larger than the square.
+local function Over(region, anchor, box, side)
+	region:ClearAllPoints()
+	region:SetPoint("TOPLEFT", anchor, "TOPLEFT", -box.l * side, box.t * side)
+	region:SetPoint("BOTTOMRIGHT", anchor, "TOPLEFT", (1 - box.l) * side, -(1 - box.t) * side)
+end
+
+-- The square card (w x h: h x h, or the words beside it): the spell's icon fills the
+-- square at the card's left, the painted frame over it with ADD blending, larger by its
+-- bloom, the words (when asked for) to the right. The whole card is the click target.
+-- Out of a fight only.
+function Card.DressNeon(slot, w, h)
+	slot.picture = "own"
+	slot.neon = true
+	slot.cardW, slot.cardH, slot.cardLook = w, h, Card.NEON
+	local words = Longest(slot)
+	local text = Card.NeonText()
+	local at = { l = 0, t = 0, r = h / w, b = 1 }
+	local left = h * 1.12 / w
+	local textAt = text and {
+		name = { l = left, t = 0.14, r = 0.98, b = 0.5, h = "LEFT", v = "BOTTOM", size = 0.2, color = NEON_INK.name },
+		reason = { l = left, t = 0.52, r = 0.98, b = 0.86, h = "LEFT", v = "TOP", size = 0.15, color = NEON_INK.reason },
+	} or nil
+	local side = h / (NEON_INNER.r - NEON_INNER.l)
+	local fresh = not slot.neonOn
+	CardArt.Dress(slot.card, NEON_FILE, at, textAt, slot.iconFile, text and { name = slot.name, reason = words } or {}, w, h)
+	CardArt.Dress(slot.hintCard, NEON_FILE, at, textAt, slot.iconFile, text and { name = slot.name } or {}, w, h)
+	for _, card in ipairs({ slot.card, slot.hintCard }) do
+		card.shot:SetBlendMode("ADD")
+		card.shot:SetDrawLayer("OVERLAY", 0)
+		Over(card.shot, card.anchor, NEON_INNER, side)
+	end
+	slot.reasonText = text and words or nil
+	Tint(slot.card)
+	Tint(slot.hintCard)
+	slot.neonOn = true
+	slot.flare:SetTexture(NEON_FILE)
+	slot.hover:SetTexture(NEON_FILE)
+	Over(slot.hover, slot.inner, NEON_INNER, side)
+	Over(slot.flare, slot.inner, NEON_INNER, side)
+	local k = h / 50
+	slot.keyText:ClearAllPoints()
+	slot.keyText:SetPoint("BOTTOMRIGHT", slot.inner, "BOTTOMLEFT", h - 4 * k, 3 * k)
+	local ring, mark = slot.ring, slot.mark
+	ring:ClearAllPoints()
+	ring:SetTexture(RING_SQUARE)
+	ring:SetPoint("TOPLEFT", mark, "TOPLEFT", -3 * k, 3 * k)
+	ring:SetPoint("BOTTOMRIGHT", mark, "TOPLEFT", h + 3 * k, -h - 3 * k)
+	local button, cover = slot.button, slot.cover
+	cover:ClearAllPoints()
+	button:SetHitRectInsets(0, 0, 0, 0)
+	cover:SetAllPoints(button)
+	-- The frame dim and still until a pulse says otherwise.
+	if fresh then
+		slot.neonLevel = nil
+		slot.card.shot:SetAlpha(NEON_DIM)
+	end
+end
+
+-- The regions back as a look of the registry has them.
+function Card.UndressNeon(slot)
+	slot.neonOn, slot.neon = nil, nil
+	slot.neonPulse:Stop()
+	slot.neonLevel = nil
+	for _, card in ipairs({ slot.card, slot.hintCard }) do
+		card.shot:SetBlendMode("BLEND")
+		card.shot:SetDrawLayer("ARTWORK", 0)
+		card.shot:SetAlpha(1)
+	end
+	slot.hover:ClearAllPoints()
+	slot.hover:SetAllPoints(slot.inner)
+	slot.flare:ClearAllPoints()
+	slot.flare:SetAllPoints(slot.inner)
 end
 
 ---------------------------------------------------------------------------
@@ -274,6 +397,40 @@ function Card.Pulse(slot, on)
 	local level = type(m) == "table" and m.alert or "pulse"
 	local lib = ns.Prompt and ns.Prompt.lib
 	local steady = lib and lib.FullEffects and not lib.FullEffects()
+	if slot.neon then
+		-- Neon: the frame's own alpha. Dim and still when dark, steady when lit with no
+		-- alert (or calm effects), else bounced between two ends. Regions and alpha only.
+		local frame, neon = slot.card.shot, slot.neonPulse
+		pulse:Stop()
+		flare:Hide()
+		if not on then
+			neon:Stop()
+			frame:SetAlpha(NEON_DIM)
+			slot.neonLevel = "dark"
+			return
+		end
+		if level == "none" or steady then
+			neon:Stop()
+			frame:SetAlpha(1)
+			slot.neonLevel = level == "none" and "none" or "steady"
+			return
+		end
+		if slot.neonLevel ~= level then
+			neon:Stop()
+			local fade = slot.neonFade
+			if level == "strong" then
+				fade:SetToAlpha(NEON_STRONG_LOW)
+				fade:SetDuration(NEON_STRONG_HALF)
+			else
+				fade:SetToAlpha(NEON_LOW)
+				fade:SetDuration(NEON_HALF)
+			end
+			slot.neonLevel = level
+		end
+		frame:SetAlpha(1)
+		if not neon:IsPlaying() then neon:Play() end
+		return
+	end
 	if not on or level == "none" then
 		pulse:Stop()
 		flare:Hide()

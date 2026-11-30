@@ -54,6 +54,7 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 - **Combat prompt**: interrupts, defensives, dispels, heals and Blessing of
   Freedom on a slowed friend, each lit only when needed; one click casts. Cards
   sit in a row (right, left, up or down), on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row), or each where you drag it; *Cards per line* makes a grid, and a row too long for the screen wraps.
+  *Neon alarm card* (Combat, Look and alerts) makes each card a square: the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words.
   *Move the cards* shows them on a light grid with a bar of tools: a card
   snaps to the others, the buff prompt and the middle of the screen as you
   drag it (Alt places it freely), the arrow keys nudge it (Shift: ten), and a

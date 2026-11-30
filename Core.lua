@@ -1062,7 +1062,7 @@ local defaults = {
 		supplies = { point = "BOTTOM", relPoint = "BOTTOM", x = -170, y = 300, size = 48 },
 		-- Manners: Combat's one detected-action prompt. Every action is off until
 		-- the player enables its own switch.
-		moments = { health = 20, mana = 20, cardSize = 150, look = "same", alert = "pulse", alertSound = false,
+		moments = { health = 20, mana = 20, cardSize = 150, look = "same", alert = "pulse", alertSound = false, neonText = false,
 			layout = "row", grow = "right", perLine = 0,
 			-- Move the cards: the grid drawn and the snap, only while the cards are moved.
 			moveGrid = true, moveSnap = true },

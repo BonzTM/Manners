@@ -5,6 +5,10 @@
 *29 November 2026*
 
 ### Changes
+- **Combat cards:** a new look, *Neon alarm card* (Look and alerts on the Combat
+  page): a square card, just the spell's icon in a glowing red neon frame
+  that pulses while lit. *Show the name beside the icon* adds the name and
+  reason to its right. Both off by default.
 - **Move the prompt** and **Move the cards** are one move: the buff prompt and
   the combat cards show together on the grid, each outlined and named, with
   the bar's Grid, Snap, *Each where I drag it* and coordinates of the box you

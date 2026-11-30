@@ -1060,6 +1060,11 @@ function Moments.CardSize(p)
 	local scale = tonumber(p.scale) or 1
 	local w = math.max(120, math.floor((tonumber(p.width) or 220) * percent / 100 * scale + 0.5))
 	local h = math.max(24, math.floor((tonumber(p.height) or 44) * percent / 100 * scale + 0.5))
+	-- Neon is a square of that height (the words beside it widen the card, never the square).
+	if Moments.tried == nil and type(db) == "table" and type(db.moments) == "table"
+		and db.moments.look == Card.NEON then
+		return Card.NeonWidth(h), h, scale
+	end
 	return w, h, scale
 end
 
@@ -1170,6 +1175,7 @@ local function CombatStyle(p)
 	local tried = Moments.tried
 	if tried and ns.Looks and ns.Looks.Allowed()[tried] then return tried end
 	local look = db and db.moments and db.moments.look
+	if look == Card.NEON then return look end
 	if look ~= nil and look ~= "same" and ns.Looks and ns.Looks.Allowed()[look] then return look end
 	return p.style or "glass"
 end
@@ -2627,7 +2633,8 @@ function Moments:Look(n)
 	return { icon = slot.card.icon, glow = slot.flare, key = slot.keyText, face = slot.face, inner = slot.inner,
 		ring = slot.ring, hint = slot.hint, alpha = slot.fadeTo, fader = fader, card = slot.card,
 		hintCard = slot.hintCard, flare = slot.flare, tag = slot.tag, mark = slot.mark, hover = slot.hover,
-		reason = slot.card.lines.reason, name = slot.card.lines.name, w = slot.cardW, h = slot.cardH }
+		reason = slot.card.lines.reason, name = slot.card.lines.name, w = slot.cardW, h = slot.cardH,
+		neon = slot.card.shot, neonPulse = slot.neonPulse }
 end
 function Moments:Slot(n) return slots[n] end
 function Moments:Header() return header end

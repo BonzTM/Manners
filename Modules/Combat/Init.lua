@@ -27,9 +27,10 @@ local function Refresh()
 		if moments.cardSize == 100 and moments.combatPromptSizeSet ~= true then
 			moments.cardSize = 150
 		end
-		if moments.look ~= "same" and not (ns.Looks and ns.Looks.Allowed()[moments.look]) then
+		if moments.look ~= "same" and not (ns.MomentCard and ns.MomentCard.ValidLook(moments.look)) then
 			moments.look = "same"
 		end
+		if type(moments.neonText) ~= "boolean" then moments.neonText = false end
 		if moments.alert ~= "none" and moments.alert ~= "strong" then moments.alert = "pulse" end
 		if type(moments.alertSound) ~= "boolean" then moments.alertSound = false end
 		if type(moments.moveGrid) ~= "boolean" then moments.moveGrid = true end

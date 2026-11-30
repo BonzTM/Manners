@@ -1284,6 +1284,15 @@ the well under the words if it is too light, cuts it into `Left`, `Middle` and
 <key> [--debug DIR]`, `--all`, `--check`. INTEGRATION.md is the recipe for wiring a
 look to it.
 
+## make_neon_card.py
+
+The Neon combat card's texture: `art/looks/neon-card/final.jpg` (not shipped) cut
+square round the frame's two red lines with the bloom kept, black kept black (the
+game draws it ADD blended), 256 x 256 into `Textures/Cards/Card_neon.tga`. It
+prints the inner square's fractions of the texture, which `NEON_INNER` in
+`Modules/Combat/MomentsCard.lua` holds. `--check` says whether the file and the
+constant are current. Needs Pillow and numpy.
+
 ## make_minimal_textures.py
 
 The six files of `Textures/Minimal/`, what Minimal wears
