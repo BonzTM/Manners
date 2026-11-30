@@ -269,7 +269,7 @@ local function Held()
 	if plain(UnitIsCharmed and UnitIsCharmed("player")) == true then return true end
 	if UnitInVehicle and plain(UnitInVehicle("player")) == true then return true end
 	if UnitOnTaxi and plain(UnitOnTaxi("player")) == true then return true end
-	return ns.HiddenWhileMounted() and true or false
+	return (ns.HiddenWhileMounted() or ns.HiddenWhileFishing()) and true or false
 end
 
 -- A thank off the panel (behind a better entry, or not offered at all) keeps no

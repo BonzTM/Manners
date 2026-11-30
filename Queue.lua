@@ -2009,6 +2009,15 @@ function ns.HiddenWhileMounted()
 	return plain(safecall(IsMounted)) == true
 end
 
+-- Whether "Hide the prompt while I'm fishing" holds the prompt back now: a
+-- fishing pole (weapon subclass 20) in the main hand. A weapon the game will
+-- not name counts as no pole.
+function ns.HiddenWhileFishing()
+	local db = addon.db and addon.db.profile
+	if not (db and db.filters and db.filters.hideFishing == true) then return false end
+	return type(ns.HandWeapon) == "function" and ns.HandWeapon(16) == 20
+end
+
 -- Whether you are up in the air, where a cast fails ("You are mounted") rather
 -- than taking you off the mount: warcraft.wiki.gg, Mount macros, "If you are
 -- flying, you can no longer cast spells". Not with the client's Auto Dismount
@@ -2689,17 +2698,17 @@ end
 -- OwnVerdict), in the table's order, as your entry: the spell, the reading,
 -- the time left for a top-up, the charges left for a charge shield's, and for
 -- a top-up how long it lasts, its lead and the kind of lead. nil when none does.
-local function OwnPick(db, full, now)
+local function OwnPick(db, full, now, onlyKind)
 	-- In a battleground or an arena the order is the fight's: what you fight
 	-- with before the long extras, the missing before the low (Battle.lua).
-	if ns.Battle.State(now) then return ns.Battle.OwnPick(db, full, now) end
+	if not onlyKind and ns.Battle.State(now) then return ns.Battle.OwnPick(db, full, now) end
 	local ctx = { name = full, now = now, whenBuffed = ns.SelfWhenBuffed(db.filters),
 		refreshUnder = db.filters.refreshUnder }
 	-- "Put consumables on a button of their own": the families used from the
 	-- bags are the consumables button's (ns.SupplyEntry), never the prompt's.
 	local apart = ns.ItemsApart(db)
 	for _, family in ipairs(ns.KnownOwnFamilies()) do
-		if not (apart and ns.ItemFamily(family)) then
+		if not (apart and ns.ItemFamily(family)) and (not onlyKind or family.kind == onlyKind) then
 			local spell, has, remaining, _, _, charges, seconds, lead, kind = ns.OwnVerdict(family, ctx)
 			if spell then return spell, has, remaining, charges, seconds, lead, kind end
 		end
@@ -2965,14 +2974,14 @@ end
 -- on the prompt switches this source off instead (StopOfferingSelf).
 -- `ownOnly` leaves your group buff out, for when it is held back for PvP
 -- (BuildQueue): your class's own land on you alone.
-local function SelfEntry(db, candidates, now, verdict, ownOnly)
+local function SelfEntry(db, candidates, now, verdict, ownOnly, onlyKind)
 	if sweep.saving and ns.ManaFloorKeeps(db) == "none" then return nil end
 	-- A debuff on you that your class can take off (Cures.lua, *Cure myself
 	-- too*) is the one entry you get, and wins over any buff for yourself. Not
 	-- held by Myself's own switch, which is about buffs; the never-offer list
 	-- holds it here, and a skip of the cure or of you (ctrl-right-click) in
 	-- Cures.lua's CureFor, which asks IsBlocked for the person as a whole too.
-	if ns.CureSelf then
+	if ns.CureSelf and not onlyKind then
 		local full = ns.UnitFullName("player")
 		local cure = full and ns.CureSelf(full) or nil
 		if cure and not ListedAs(full, verdict) then return cure end
@@ -3007,13 +3016,13 @@ local function SelfEntry(db, candidates, now, verdict, ownOnly)
 	local buff, has, remaining, charges, seconds, lead, kind
 	if #mine > 0 then buff, has, remaining, seconds, lead, kind = SelfBuff(db, mine, full, now) end
 	if not buff then
-		buff, has, remaining, charges, seconds, lead, kind = OwnPick(db, full, now)
+		buff, has, remaining, charges, seconds, lead, kind = OwnPick(db, full, now, onlyKind)
 		if fight and buff and ns.ItemFamily(buff.family) then buff = nil end
 	end
 	-- In a battleground or an arena (Battle.lua), your group buff only running
 	-- low steps behind something you fight with and are missing altogether:
 	-- after a death there it is the armor that is gone.
-	local battle = not fight and ns.Battle.State(now)
+	local battle = not fight and not onlyKind and ns.Battle.State(now)
 	if battle and buff and has == true then
 		local spell, up, left, count, length, early, how = ns.Battle.OwnPick(db, full, now, true)
 		if spell then buff, has, remaining, charges, seconds, lead, kind = spell, up, left, count, length, early, how end
@@ -3285,6 +3294,14 @@ function ns.BuildQueue(watch)
 	-- for anybody else, and still walks for a poison or a disease.
 	-- The cure scan is asked first, once: only what it hands back is walked for,
 	-- so a fight, where it hands back nothing, is no walk for a class with no buff.
+	-- A fishing pole in the main hand with "Hide the prompt while I'm fishing" on:
+	-- nobody is offered, and of your own buffs only a lure for the pole.
+	if ns.HiddenWhileFishing() then
+		local own = SelfEntry(db, candidates, now, neverVerdict, true, "lure")
+		if own then return { own }, {} end
+		return {}, true
+	end
+
 	if ns.CureScan then ns.CureScan(db, now) end
 	local curesScanned = ns.CureScanned and ns.CureScanned() or nil
 	-- A courtesy asked for (Courtesy.lua: water, a portal) is no buff, and is offered with none to give; with a spell only a request names, the walk below adds it.

@@ -11,11 +11,11 @@
 local dir, H = ...
 local fail, load, drive = H.fail, H.load, H.drive
 
--- The sixteen controls, by path.
+-- The seventeen controls, by path.
 local QUIET = {
 	"who.quietInTowns", "who.quietInTownsWhere", "who.quietShortInTowns", "who.quietShortMinutes",
 	"who.quietInInstances", "who.quietTargets",
-	"when.hideMounted", "when.manaFloor", "when.manaFloorKeeps",
+	"when.hideMounted", "when.hideFishing", "when.manaFloor", "when.manaFloorKeeps",
 	"when.battleTeam", "when.battleSpeak", "when.battleThank", "when.battleItems",
 	"click.quietInParty", "click.quietInRaid", "click.thankNotInGroup",
 }
@@ -61,7 +61,7 @@ do
 				fail(scenario, path .. " is on " .. tostring(UI.PageOf(path)) .. ", not Quiet times")
 			end
 		end
-		if #QUIET ~= 16 then fail(scenario, "the scenario lists " .. #QUIET .. " controls, not 16") end
+		if #QUIET ~= 17 then fail(scenario, "the scenario lists " .. #QUIET .. " controls, not 17") end
 		if ns.OptionsPage.TAB.quiet ~= ns.L["Quiet times"] then
 			fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.quiet))
 		end
@@ -250,7 +250,7 @@ do
 			end
 			for _, owner in ipairs({ "when", "click" }) do
 				for _, p in ipairs(ns.OptionsPage.RESET[owner]) do
-					if p == "speech.quietInParty" or p == "prompt.thankNotInGroup" or p == "filters.hideMounted" then
+					if p == "speech.quietInParty" or p == "prompt.thankNotInGroup" or p == "filters.hideMounted" or p == "filters.hideFishing" then
 						fail(scenario, owner .. "'s list still holds " .. p)
 					end
 				end

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changes
+- **Hide the prompt while I'm fishing** (Quiet times, off): with a fishing pole
+  in your main hand nobody is offered a buff, so a press never ends your cast;
+  a fishing lure for the pole still comes up.
+
 ### Fixes
 - **Remind me of my shout when I'm alone** (My own buffs): a warrior on their
   own is reminded of Battle Shout with no rage too, so it is on the prompt

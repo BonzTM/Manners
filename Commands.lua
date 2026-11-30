@@ -2349,6 +2349,9 @@ function addon:HandleSlash(rawInput)
 		if ns.HiddenWhileMounted() then
 			self:Print(L["|cffffd100mounted|r -- \"Hide the prompt while I'm mounted\" keeps it away until you get off"])
 		end
+		if ns.HiddenWhileFishing() then
+			self:Print(L["|cffffd100fishing|r -- \"Hide the prompt while I'm fishing\" keeps it away, but for a lure, until the pole is put away"])
+		end
 		-- The queue below leaves out everybody nobody asked for while this
 		-- holds, which looks like a broken queue unless it is said.
 		local _, resume = ns.SavingMana()

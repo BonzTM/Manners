@@ -11,7 +11,7 @@ mutate("Core.lua",
        expect="supplies: off by default, food stays on the prompt", script=S)
 
 mutate("Queue.lua",
-       "\t\tif not (apart and ns.ItemFamily(family)) then\n",
+       "\t\tif not (apart and ns.ItemFamily(family)) and (not onlyKind or family.kind == onlyKind) then\n",
        "\t\tif true then\n",
        "supplies: food stays on the prompt as well",
        expect="supplies: on, food leaves the prompt for the button", script=S)

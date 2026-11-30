@@ -238,6 +238,7 @@ local function Held(now)
 	if Ask("IsEncounterInProgress") == true then return "encounter" end
 	if Ask("UnitIsDeadOrGhost", "player") == true or Ask("UnitOnTaxi", "player") == true then return "unable" end
 	if ns.HiddenWhileMounted() then return "mounted" end
+	if ns.HiddenWhileFishing() then return "fishing" end
 	return nil
 end
 

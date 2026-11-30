@@ -241,7 +241,7 @@ Page.RESET.pet = {
 -- stays; Don't thank anybody in a party or a raid is the /thank's and resets.
 Page.RESET.quiet = {
 	"filters.quietInTowns", "filters.quietInInstances", "filters.quietTargets", "filters.quietInTownsWhere",
-	"filters.quietShortInTowns", "filters.quietShortMinutes", "filters.hideMounted", "filters.manaFloor", "filters.manaFloorKeeps",
+	"filters.quietShortInTowns", "filters.quietShortMinutes", "filters.hideMounted", "filters.hideFishing", "filters.manaFloor", "filters.manaFloorKeeps",
 	"battle.team", "battle.speak", "battle.thank", "battle.items",
 	"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
 	keep = function(path) return (path == "speech.quietInParty" or path == "speech.quietInRaid") and not HasClassBuffs() end,

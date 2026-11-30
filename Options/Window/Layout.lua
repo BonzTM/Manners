@@ -608,6 +608,7 @@ ns.WindowLayout = {
 				} },
 				{ key = "quiet.mounted", title = L["Mounted and mana"], items = {
 					"when.hideMounted",
+					"when.hideFishing",
 					"when.manaFloor",
 					-- What it still offers below it: favours and requests, your
 					-- own buff only, or nothing.
@@ -1212,6 +1213,7 @@ ns.WindowLayout = {
 		["click.quietInParty"] = L["quiet silent group party raid mute"],
 		["click.quietInRaid"] = L["quiet silent group party raid mute"],
 		["when.hideMounted"] = L["mount mounted riding hide"],
+		["when.hideFishing"] = L["fishing pole fish lure hide quiet"],
 		["who.own_aspect"] = L["aspect pick choose one hawk monkey cheetah pack"],
 		["who.own_tracking"] = L["tracking track pick choose one herbs minerals"],
 		["who.own_pet"] = L["companion pet critter vanity"],

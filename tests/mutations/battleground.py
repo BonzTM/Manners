@@ -119,7 +119,7 @@ mutate(B,
        expect="in a battleground your own missing buff is not first after a death", script=S)
 
 mutate("Queue.lua",
-       "\tif ns.Battle.State(now) then return ns.Battle.OwnPick(db, full, now) end\n",
+       "\tif not onlyKind and ns.Battle.State(now) then return ns.Battle.OwnPick(db, full, now) end\n",
        "",
        "battleground: your own buffs in the table's order",
        expect="in a battleground food came ahead of what you fight with", script=S)

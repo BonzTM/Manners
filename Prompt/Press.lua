@@ -168,6 +168,9 @@ local function ExplainEmpty(now)
 		elseif ns.HiddenWhileMounted() then
 			ns.addon:Print(L["the prompt stays away while you are mounted -- get off, or switch off %s (%s)."]
 				:format("|cffffd100" .. L["Hide the prompt while I'm mounted"] .. "|r", ns.TabName("when.hideMounted")))
+		elseif ns.HiddenWhileFishing() then
+			ns.addon:Print(L["the prompt stays away while you fish, but for a lure -- put the pole away, or switch off %s (%s)."]
+				:format("|cffffd100" .. L["Hide the prompt while I'm fishing"] .. "|r", ns.TabName("when.hideFishing")))
 		elseif not ns.CanCastAnything() then
 			local class = ns.caps.class
 			if (class and ns.CLASSES_WITHOUT_BUFFS and ns.CLASSES_WITHOUT_BUFFS[class]) or ns.OnlyTalentBuffs() then

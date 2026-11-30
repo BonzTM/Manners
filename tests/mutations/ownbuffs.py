@@ -11,7 +11,7 @@ S = "runscenarios.py"
 # --- the offer (Queue.lua) ---
 
 mutate("Queue.lua",
-       "\t\tbuff, has, remaining, charges, seconds, lead, kind = OwnPick(db, full, now)",
+       "\t\tbuff, has, remaining, charges, seconds, lead, kind = OwnPick(db, full, now, onlyKind)",
        "",
        "own: never offered",
        expect="a mage with no armor up was not offered one", script=S)

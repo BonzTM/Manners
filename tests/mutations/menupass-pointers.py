@@ -14,8 +14,8 @@ mutate("Options/Shared.lua",
        expect="menupass-pointers: a page name follows its control", script=S)
 
 mutate("Options/Launcher.lua",
-       "Page.TabOf(\"when.hideMounted\") or \"\"), 1, 0.82, 0, true, nil, \"mounted\"\n\t\tend\n\t\tif ownOnly",
-       "L[\"When to offer\"]), 1, 0.82, 0, true, nil, \"mounted\"\n\t\tend\n\t\tif ownOnly",
+       "Page.TabOf(\"when.hideMounted\") or \"\"), 1, 0.82, 0, true, nil, \"mounted\"\n\t\tend\n\t\tif not held and ns.HiddenWhileFishing",
+       "L[\"When to offer\"]), 1, 0.82, 0, true, nil, \"mounted\"\n\t\tend\n\t\tif not held and ns.HiddenWhileFishing",
        "menupass-pointers: the mounted line names its page by hand",
        expect="menupass-pointers: no sentence names a page by hand", script=S)
 

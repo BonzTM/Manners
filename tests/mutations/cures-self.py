@@ -48,7 +48,7 @@ mutate("Queue.lua",
        expect="cures-self: your own name on the never-offer list", script=S)
 
 mutate("Queue.lua",
-       "\tif ns.CureSelf then\n\t\tlocal full = ns.UnitFullName(\"player\")\n",
+       "\tif ns.CureSelf and not onlyKind then\n\t\tlocal full = ns.UnitFullName(\"player\")\n",
        "\tif false then\n\t\tlocal full = ns.UnitFullName(\"player\")\n",
        "cures-self: SelfEntry never asks",
        expect="cures-self: a poison on you is offered the cure", script=S)

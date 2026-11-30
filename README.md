@@ -182,7 +182,9 @@ People left alone, the never-offer list, and how long a right-click skips.
 Favours, top-ups, timing and targeting.
 
 ### Quiet times
-Cities and inns, dungeons, battlegrounds, the mana floor, snooze.
+Cities and inns, dungeons, battlegrounds, the mana floor, snooze. *Hide the prompt
+while I'm fishing* (off) keeps every offer away while a fishing pole is in your main
+hand, so a press never ends a cast; a lure for the pole still comes up.
 
 ### What I say
 A quick choice that sets the rest, thanks, the line said when you buff, In

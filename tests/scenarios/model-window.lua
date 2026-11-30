@@ -438,7 +438,7 @@ local EXPECTED = {
 	-- Quiet times: where and when Manners holds back or says nothing.
 	quiet = {
 		"filters.quietInTowns", "filters.quietInInstances", "filters.quietTargets", "filters.quietInTownsWhere", "filters.quietShortInTowns", "filters.quietShortMinutes",
-		"filters.hideMounted", "filters.manaFloor", "filters.manaFloorKeeps",
+		"filters.hideMounted", "filters.hideFishing", "filters.manaFloor", "filters.manaFloorKeeps",
 		-- In battlegrounds and arenas.
 		"battle.team", "battle.speak", "battle.thank", "battle.items",
 		"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",

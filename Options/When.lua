@@ -243,6 +243,15 @@ function Page.BuildWhenTab()
 				get = fGet,
 				set = fSet,
 			},
+			hideFishing = {
+				type = "toggle",
+				name = L["Hide the prompt while I'm fishing"],
+				desc = L["While a fishing pole is in your main hand, nobody is offered a buff, so a press never stops your fishing. A fishing lure for the pole still comes up."],
+				order = 12,
+				width = "full",
+				get = fGet,
+				set = fSet,
+			},
 			manaFloor = {
 				type = "range",
 				name = L["Save mana below"],

@@ -296,7 +296,9 @@ end
 
 -- Your own state, where BuildQueue refused everybody for it (its second
 -- return true) before any walk: dead, charmed, in a vehicle, on a taxi, or
--- mounted with the prompt hidden. Asked only then.
+-- mounted with the prompt hidden. Asked only then. (Fishing with the prompt
+-- held is asked outright at the call below: a lure leaves the second return
+-- empty rather than true.)
 local function YouCannot()
 	if plain(UnitIsDeadOrGhost("player")) == true then return true end
 	if plain(UnitIsCharmed and UnitIsCharmed("player")) == true then return true end
@@ -408,7 +410,7 @@ local function Find(db, info, rejected, now)
 	end
 
 	if not scan.walked then
-		if rejected == true and YouCannot() then return nil, nil end
+		if (rejected == true and YouCannot()) or ns.HiddenWhileFishing() then return nil, nil end
 		OwnWalk(db)
 		if #scan == 0 then return nil, nil end
 	end

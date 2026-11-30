@@ -20,6 +20,12 @@ stands now. Keep it short: what ships goes to the history file or away.
   (`W.CheckBox`); asking pace (`ask.rest`, `ask.targetNow`, `ask.minLevel`, issue #78);
   fight key keeps its Shift pick beside a Shift bar key (Dr Kief, Discord); the
   `Moments.lua` Fit error with no clear place (owner's check-up).
+- **On branch `fishing-quiet`** (not released): *Hide the prompt while I'm fishing*
+  (`filters.hideFishing`, off, Quiet times; `ns.HiddenWhileFishing`, pole = main hand
+  weapon subclass 20): BuildQueue offers nobody and, of your own buffs, only a lure
+  (`SelfEntry`/`OwnPick` `onlyKind`). Resurrect, thank press and pet care wait too.
+  Scenarios `fishingquiet.lua`. The favour line and the ledger tip still promise the
+  prompt only for a mount, not for a pole.
 - **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
   `Supplies:Move`). Label-left option rows were left for later (two to three days,
   they touch every geometry test).

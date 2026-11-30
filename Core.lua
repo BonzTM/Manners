@@ -774,6 +774,10 @@ local defaults = {
 			-- buffing from the saddle may want. Dead, taxi and vehicle need no
 			-- switch: nothing can be cast there, so BuildQueue offers nobody.
 			hideMounted = false,
+			-- Off; a press while fishing ends the cast; a lure still comes up.
+			hideFishing = false,
+			-- Off; a press while fishing ends the cast; a lure still comes up.
+			hideFishing = false,
 			-- Nobody flagged for PvP, while you are not flagged yourself
 			-- (Queue.lua, "flagged for PvP"). On: a buff on them flags you
 			-- too, for minutes, which nobody asked for by buffing back.
@@ -3020,6 +3024,8 @@ do
 		end
 		return held
 	end
+	-- The queue's fishing hold reads the main hand.
+	ns.HandWeapon = HandWeapon
 
 	-- Whether the off hand holds a shield (item class 4, armor, subclass 6), for
 	-- what goes on one (Buffs.lua, `shield`: Thunderstrike Ward). Kept with the
