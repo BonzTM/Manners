@@ -1108,6 +1108,9 @@ do
 			elseif reachable and ns.HiddenWhileMounted() then
 				addon:Print(L["|cff80ff80%s buffed you|r -- returning the favour is on the prompt once you get off your mount"]
 					:format(seen.name))
+			elseif reachable and ns.HiddenWhileFishing() then
+				addon:Print(L["|cff80ff80%s buffed you|r -- returning the favour is on the prompt once you put your fishing pole away"]
+					:format(seen.name))
 			elseif reachable and InCombatLockdown() and not FrozenOn(seen.name) then
 				-- The prompt is frozen on somebody else, or hidden, until the
 				-- fight ends; only a prompt already on them casts at them now.

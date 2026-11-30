@@ -609,7 +609,7 @@ Mock.reset()
 -- while Not while mounted does. Neither is true, and the favour usually runs
 -- out without ever being shown. Nor while the prompt is unlocked: it is on
 -- screen then, but as "Drag to move", arming nobody.
-for _, case in ipairs({ "snoozed", "mounted", "unlocked", "neither" }) do
+for _, case in ipairs({ "snoozed", "mounted", "fishing", "unlocked", "neither" }) do
 	Mock.reset()
 	local scenario = "core: the favour line does not promise a prompt that is kept away (" .. case .. ")"
 	local realMounted = IsMounted
@@ -623,6 +623,8 @@ for _, case in ipairs({ "snoozed", "mounted", "unlocked", "neither" }) do
 			ns.db.profile.filters.hideMounted = true
 			IsMounted = function() return true end
 			ns.addon:Tick()
+		elseif case == "fishing" then
+			ns.HiddenWhileFishing = function() return true end
 		elseif case == "unlocked" then
 			ns.addon:HandleSlash("unlock")
 			if ns.db.profile.prompt.locked then
@@ -638,12 +640,15 @@ for _, case in ipairs({ "snoozed", "mounted", "unlocked", "neither" }) do
 			end
 		elseif line:find("returning the favour is on the prompt", 1, true)
 			and not line:find("once you get off your mount", 1, true)
+			and not line:find("once you put your fishing pole away", 1, true)
 			and not line:find("once you lock it", 1, true) then
 			fail(scenario, "the line promises the prompt while it is kept away: " .. line)
 		elseif case == "snoozed" and not line:find("snoozed", 1, true) then
 			fail(scenario, "the line does not say the prompt is snoozed: " .. line)
 		elseif case == "mounted" and not line:find("once you get off your mount", 1, true) then
 			fail(scenario, "the line does not say the mount is keeping the prompt away: " .. line)
+		elseif case == "fishing" and not line:find("once you put your fishing pole away", 1, true) then
+			fail(scenario, "the line does not say the fishing pole is keeping the prompt away: " .. line)
 		elseif case == "unlocked" and not line:find("once you lock it", 1, true) then
 			fail(scenario, "the line does not say the prompt waits for the lock: " .. line)
 		end

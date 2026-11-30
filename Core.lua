@@ -776,8 +776,6 @@ local defaults = {
 			hideMounted = false,
 			-- Off; a press while fishing ends the cast; a lure still comes up.
 			hideFishing = false,
-			-- Off; a press while fishing ends the cast; a lure still comes up.
-			hideFishing = false,
 			-- Nobody flagged for PvP, while you are not flagged yourself
 			-- (Queue.lua, "flagged for PvP"). On: a buff on them flags you
 			-- too, for minutes, which nobody asked for by buffing back.

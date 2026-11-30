@@ -587,6 +587,12 @@ do
 			IsMounted = realMounted
 			p.filters.hideMounted = false
 
+			local realFishing = ns.HiddenWhileFishing
+			ns.HiddenWhileFishing = function() return true end
+			expect("fishing with Hide the prompt while I'm fishing on", "fishing", T.TIP_OWED_FISHING,
+				ns.PARTY_IS_SUBGROUP and T.TIP_OWED_FISHING_SUBGROUP or T.TIP_OWED_FISHING_PARTY)
+			ns.HiddenWhileFishing = realFishing
+
 			local tip = hover(r)
 			local want = ns.PARTY_IS_SUBGROUP and T.TIP_OWED_SUBGROUP or T.TIP_OWED_PARTY
 			if not tip:find(want, 1, true) then
