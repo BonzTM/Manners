@@ -8,77 +8,31 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*29 November 2026. Last release: 1.15.5. Next release: 1.15.6 (patch numbers
-only, `.claude/docs/release.md`).*
+*29 November 2026. Last release: 1.15.5. Next: 1.15.6 from branch `fix-shiftkey`
+(worktree `Manners-wt-shiftkey`), released once the whole suite is green.*
 
-- **In 1.15.4:** combat cards: *All in one spot* holds one card (Blizzard's
-  restricted code cannot read an addon frame in a fight, RestrictedFrames.lua
-  line 81, so a card under another is dead); rows wrap to the screen, *Cards per
-  line*, drops nudged clear; Blink lights only on a real loss of control
-  (`BreakFree.ReadLoss` re-exported, no `blind = "weak"` on Blink); companion
-  *By itself* sends on the next key press or click; Favour Ledger scrollbar.
-  Only the game can say: `HasFullControl()` and Blink's lock read plainly under
-  a hidden stun on Forever; real screen numbers for the wrap.
-- **Unreleased:** *Move the cards* is a move mode (`Modules/Combat/Placement.lua`,
-  `Moments.Move`): bar at the top (Grid, Snap, Reset all, Done), a light 32-point
-  grid from the screen's middle, an outline and name on each mover, snap within
-  8 points to other cards, the buff prompt, the screen's middle, then the grid,
-  with guide lines (Alt: free); arrow keys nudge 1 (Shift 10), a right-click
-  types X/Y, Escape or a fight's start ends it (`Moments:Take`). Places keep their
-  form (whole points from the buff prompt's centre); the save now converts a
-  scaled buff prompt's centre (`Moments.PromptCentre`). Options `moments.moveGrid`,
-  `moments.moveSnap` (on; only seen while moving). Only the game can say: keyboard
-  capture with `SetPropagateKeyboardInput` on Forever, the grid's look, the drag's feel.
-- **Waiting on the owner:** posting gameusurper's Discord reply; allowing
-  @everyone to send in #suggestions (Chrome is signed out of Discord).
-- **Unreleased:** companion moments *By itself* no longer send chat from a scan
-  (Forever blocks `SendChatMessage` outside a hardware event, ADDON_ACTION_BLOCKED
-  from a player's error): the moment is parked and goes out on the next key press
-  or world click out of a fight (`Modules/Pets/Companion.lua`, `Park`/`SendParked`);
-  a block turns the session to the prompt. Needs a real-client check by players.
-- **Unreleased:** the favour ledger's scroll bar takes the mouse (`Ledger.lua`
-  `BuildBar`: drag the thumb, a press on the track jumps there, top and bottom
-  buttons beside Clear; scrolling repaints from `listCache`, not the whole
-  ledger; gameusurper on Discord).
-- **Unreleased:** the fight key and the cure's prompt-key route also take the
-  key of an action bar button holding the Manners macro (`ns.PromptKeys`,
-  Clicks.lua; bonz on Discord). Slot to command table in its head comment.
-- **In 1.15.2:** *In a fight, my key casts* back in the Combat module
-  (`Modules/Combat/FightKey.lua`, off): any spell, *Who it lands on*, Shift and
-  Ctrl picks, per class; the cure's key route stands aside while a spell is
-  picked; priest Silence in the interrupts (Dr Kief).
-
-- **In 1.15.1:** my own words read [buff], (buff) or {Buff} as {buff} and the
-  same for {name} (#76); *Show the item's name under the consumables button*
-  (`ownBuffs.apartName`, on; vexis58); *In a fight where the prompt holds
-  nothing, its key casts my cure* (`prompt.cureFightPromptKey`, off;
-  snugglerays: an override binding set at the pull, cleared at the release);
-  the Combat page no longer promises a key for the cards (Dr Kief, PW:S); on
-  Forever a player seen in the last 15 s counts as the only possible caster
-  (`ns.NoteSeenPlayer`, Favours.lua; Buck Nakkidd).
-- **Unreleased:** *In a fight, my key casts* (`Modules/Combat/FightKey.lua`,
-  `prompt.fightKeyPicks` / `prompt.fightKeyWho` per class, Nothing by default;
-  Dr Kief, Discord): the prompt's keys onto a secure button at the pull, a
-  spell of the suggestions or the spellbook, Who it lands on, Shift and Ctrl
-  spells; the cure's prompt-key route stands aside while a spell is picked.
-  A priest's Silence (15487; retail also 226452) joins the generated interrupts
-  (`tools/make_combat_actions.py`, `silences`). Not tried in a real fight.
-- **Answered (all posted):** CurseForge vexis58, snugglerays, luthietin2 (the
-  game's party frames), unsolved0785, ambreikas, psardoin x2, xh43k,
-  ZachrielCl; Discord Buck Nakkidd (#help) and Dr Kief (#general).
-- **Waiting on the owner:** pasting `.github/curseforge-description.md` and
-  `wago-description.md` into the store pages.
-- **Waiting on players:** Rantag's debug log (owner asked); eggz5844's
-  `/manners debug`; jadejoker88 on #75; Buck Nakkidd's debug if a buff from
-  someone beside him still goes unnamed.
-- **Next:** ask before deleting the ~45 stale worktrees (`git worktree list`);
-  the two old favour-caster mutations ("a withheld source is not asked about"
-  MISSED, "the cast watch never asked" WRONG CHECK), options-fixes.py:109 and
-  ux-redesign.py:234 MISSED, combat-actions "no spell icon" MISSED: all
-  predate 1.15.1.
-- **Watch out:** a remembered caster is named and owed but not /thanked when
-  no token holds them. The blessing order trusts the recorded giver. The new
-  translations are not reviewed by native speakers.
+- **In 1.15.6:** one move mode (`Prompt/Move.lua`: `ns.Mover` tools, `ns.PromptMove`;
+  Combat's `Placement.lua` keeps the card parts): Unlock or Move shows the buff prompt
+  and every combat card together, bar with Grid, Snap, *Each where I drag it*, Reset
+  all, coordinates, Done; Neon alarm card (`moments.look = "neon"`, square, ADD-blended
+  `Textures/Cards/Card_neon.tga` from `tools/make_neon_card.py`, `moments.neonText`);
+  Combat and Look pages as short tabs (`noAll` page flag), every toggle a switch
+  (`W.CheckBox`); asking pace (`ask.rest`, `ask.targetNow`, `ask.minLevel`, issue #78);
+  fight key keeps its Shift pick beside a Shift bar key (Dr Kief, Discord); the
+  `Moments.lua` Fit error with no clear place (owner's check-up).
+- **Not in the move yet:** break-free, cure and consumables buttons (consumables keep
+  `Supplies:Move`). Label-left option rows were left for later (two to three days,
+  they touch every geometry test).
+- **Only the game can say:** the switch's look at the window's scales; keyboard capture
+  of the move on Forever; the neon bloom over bright scenery.
+- **Waiting on the owner:** gameusurper's Discord reply and #suggestions send rights
+  (Chrome signed out of Discord); Dr Kief's Discord reply after 1.15.6.
+- **Waiting on players:** FlagsForEveryoneBeFairNow (CurseForge, #78): reply once 1.15.6 is out.
+- **Next:** release 1.15.6, merge `fix-shiftkey` to master, remove the worktree; then the
+  bug hunt round r1155 one area at a time (it was stopped for RAM; its worktrees
+  `<scratchpad>/wt1155-*` hold nothing merged and can be removed).
+- **Watch out:** the machine is short on RAM: one agent and one suite at a time,
+  `--jobs 4` at most.
 
 ## State
 

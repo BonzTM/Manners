@@ -4,19 +4,22 @@
 
 *29 November 2026*
 
+### Highlights
+- **One move for everything:** the buff prompt and the combat cards move
+  together on one grid, with snapping, arrow keys and typed places.
+- **Neon alarm card:** a new square combat card, the spell's icon in a
+  glowing red neon frame.
+
 ### Changes
 - **Options window:** the Combat and Look pages are a few short tabs each, with
-  no "All" tab, and every on/off setting is a small switch. Nothing else changes.
-- **Combat cards:** a new look, *Neon alarm card* (Look and alerts on the Combat
-  page): a square card, just the spell's icon in a glowing red neon frame
-  that pulses while lit. *Show the name beside the icon* adds the name and
-  reason to its right. Both off by default.
-- **Move the prompt** and **Move the cards** are one move: the buff prompt and
-  the combat cards show together on the grid, each outlined and named, with
-  the bar's Grid, Snap, *Each where I drag it* and coordinates of the box you
-  clicked; arrow keys and a right-click type a place; *Done* or Escape locks
-  the prompt. Grid and Snap keep their settings.
-
+  no "All" tab, and every on/off setting is a small switch.
+- **Neon alarm card** (Combat page, Look and alerts): the spell's icon in a
+  red neon frame that pulses while lit; *Show the name beside the icon* adds
+  the name and reason. Both off by default.
+- **Move** (Look page, or Combat page): the buff prompt and the combat cards
+  show together, each outlined and named; the bar holds Grid, Snap, *Each
+  where I drag it* and the place of the box you clicked; *Done* or Escape
+  locks the prompt.
 - **Asking for a buff:** three settings under *Ask people for a buff I'm
   missing*: *Wait between asks* (two minutes as before, 0 for none),
   *Someone I target can be asked at once* (off) and *Lowest level to ask*
