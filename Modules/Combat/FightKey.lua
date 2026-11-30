@@ -49,6 +49,11 @@ local NAME = "MannersFightKey"
 -- "*...-plain" attributes answer it with the plain pick whatever is held. The
 -- Shift and Ctrl picks stay armed for the keys that hold no modifier.
 local PLAIN_CLICK = "plain"
+-- The Shift and Ctrl combinations of a plain key are bound to clicks of their
+-- own name: a key bound with its modifier may reach the button with no
+-- modifier said to be down, and then "shift-type1" is never read and the plain
+-- pick casts instead (Dr Kief, Discord). "*type-shift" answers either way.
+local MOD_CLICK = { shift = "shift", ctrl = "ctrl" }
 -- The prompt's key, as Bindings.xml declares it (Options/Start.lua, Setup).
 
 -- plain: the key alone; shift, ctrl: with that modifier held. The prefix is
@@ -352,7 +357,7 @@ local armedSig, taken, armedSlots
 local dirty, settledSig, settledState = true, nil, nil
 
 local function PreClick(_, mouse)
-	if mouse ~= "LeftButton" and mouse ~= PLAIN_CLICK then return end
+	if mouse ~= "LeftButton" and mouse ~= PLAIN_CLICK and mouse ~= MOD_CLICK.shift and mouse ~= MOD_CLICK.ctrl then return end
 	local pending = ns.pendingClick
 	if pending and ns.ExpirePendingClick then ns.ExpirePendingClick(pending, L["you used your fight key instead"]) end
 	ns.Trail("press", "pressed: fight key")
@@ -390,6 +395,8 @@ local function Disarm()
 	if armedSig ~= nil and button then
 		for _, slot in ipairs(SLOTS) do Write(PREFIX[slot], nil) end
 		Write("*", nil, "-" .. PLAIN_CLICK)
+		Write("*", nil, "-" .. MOD_CLICK.shift)
+		Write("*", nil, "-" .. MOD_CLICK.ctrl)
 	end
 	armedSig, armedSlots = nil, nil
 end
@@ -421,6 +428,8 @@ local function Arm(actions)
 		sig[#sig + 1] = a and (a.type .. ":" .. tostring(a.spell or a.macrotext) .. ":" .. tostring(a.unit)) or "-"
 	end
 	Write("*", actions.plain, "-" .. PLAIN_CLICK)
+	Write("*", actions.shift, "-" .. MOD_CLICK.shift)
+	Write("*", actions.ctrl, "-" .. MOD_CLICK.ctrl)
 	armedSlots = { shift = actions.shift ~= nil, ctrl = actions.ctrl ~= nil }
 	armedSig = table.concat(sig, "|")
 end
@@ -503,8 +512,9 @@ function FightKey:Take()
 		if not HoldsModifier(key) then
 			for _, mod in ipairs({ "SHIFT", "CTRL" }) do
 				local combo = mod .. "-" .. key
-				if armedSlots and armedSlots[mod == "SHIFT" and "shift" or "ctrl"] and not bound[combo:upper()] then
-					_G.SetOverrideBindingClick(owner, false, combo, NAME, "LeftButton")
+				local slot = mod == "SHIFT" and "shift" or "ctrl"
+				if armedSlots and armedSlots[slot] and not bound[combo:upper()] then
+					_G.SetOverrideBindingClick(owner, false, combo, NAME, MOD_CLICK[slot])
 					bound[combo:upper()] = true
 				end
 			end

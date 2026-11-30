@@ -460,6 +460,27 @@ each("fightkey: Shift and Ctrl have a spell of their own, each with its own targ
 	release(ns)
 end, { picks = { plain = "shield", shift = "renew", ctrl = "name:Smite" }, who = { shift = "target" }, owed = false, book = true })
 
+-- The Shift and Ctrl combinations the pull binds reach the button as clicks
+-- of their own name, so the pick casts whether or not the client says the
+-- modifier is down when a key bound with it is pressed (Dr Kief, Discord:
+-- Shift and Ctrl with the key cast only the plain pick).
+each("fightkey: Shift and Ctrl with the key cast their picks however the client reports the modifier", function(ns, scenario)
+	if not armed(ns, scenario) then return end
+	pull(ns)
+	if not (Mock.overrides["SHIFT-F"] and Mock.overrides["CTRL-F"]) then
+		fail(scenario, "the pull did not take Shift-F and Ctrl-F") release(ns) return
+	end
+	for _, case in ipairs({ { nil, "SHIFT-F", "Renew", "SHIFT-F with no modifier said" },
+		{ "shift", "SHIFT-F", "Renew", "SHIFT-F with Shift said" },
+		{ nil, "CTRL-F", "Smite", "CTRL-F with no modifier said" },
+		{ "ctrl", "CTRL-F", "Smite", "CTRL-F with Ctrl said" } }) do
+		local before = #Mock.castLog
+		pressF(case[1], case[2])
+		one(scenario, before, case[3], nil, case[4])
+	end
+	release(ns)
+end, { picks = { plain = "shield", shift = "renew", ctrl = "name:Smite" }, who = { shift = "target" }, owed = false, book = true })
+
 each("fightkey: a key that already holds Shift keeps its own pick", function(ns, scenario)
 	local button = fightButton()
 	if not button then fail(scenario, "no button") return end

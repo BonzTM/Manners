@@ -127,7 +127,7 @@ mutate(FK,
        expect="fightkey: a second key that holds Shift leaves Shift's pick on the plain key", script=S)
 
 mutate(FK,
-       "\t\t\t\t\t_G.SetOverrideBindingClick(owner, false, combo, NAME, \"LeftButton\")\n",
+       "\t\t\t\t\t_G.SetOverrideBindingClick(owner, false, combo, NAME, MOD_CLICK[slot])\n",
        "",
        "fightkey: Shift with the key is left to the player's own binding",
        expect="fightkey: Shift with the key casts Shift's pick over the player's own binding", script=S)
@@ -248,3 +248,15 @@ mutate(CK,
        "\t\tif plain(kind) == \"macro\" then",
        "fightkey: any macro on a bar button counts, not only Manners'",
        expect="fightkey: bar key: the macro on no slot leaves every key alone", script=S)
+
+mutate(FK,
+       "\t\t\t\t\t_G.SetOverrideBindingClick(owner, false, combo, NAME, MOD_CLICK[slot])\n",
+       "\t\t\t\t\t_G.SetOverrideBindingClick(owner, false, combo, NAME, \"LeftButton\")\n",
+       "fightkey: Shift and Ctrl combinations click as the plain key",
+       expect="fightkey: Shift and Ctrl with the key cast their picks however the client reports the modifier", script=S)
+
+mutate(FK,
+       "\tWrite(\"*\", actions.shift, \"-\" .. MOD_CLICK.shift)\n",
+       "",
+       "fightkey: Shift's own click is left unarmed",
+       expect="fightkey: Shift and Ctrl with the key cast their picks however the client reports the modifier", script=S)
