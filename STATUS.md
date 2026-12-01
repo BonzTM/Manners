@@ -21,8 +21,6 @@ game's modules are `AddOns/Manners_<Module>`).*
   `UNIT_AURA` in a fight carries a plain `removedAuraInstanceIDs`, whether a spent charge
   is a remove. `/manners debug` prints the route ("never secret / by the removal list /
   by its clock only / blind") per armed own row: ask a player who turns it on.
-- **Leftover worktrees to remove (merged):** `Manners-wt-issue85`, `Manners-wt-givencount`,
-  `Manners-wt-ownbuff` and their branches.
 - **In 1.15.9:** the cure never offers to cleanse Mother's Milk (16468, a poison carried
   to Ragged John for quest 4866) nor a poison beside it (Cures.lua `DENY`, Forever, Era,
   TBC). From an r/wowforever thread; a reply for the owner to post was drafted.
