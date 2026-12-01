@@ -5,6 +5,22 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.11", date = nil, sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Pack off, in a fight:|r |cffffffffWarn me in a fight while my Aspect of the Pack is on|r (Combat page, Actions to offer) flashes a card while your own Pack is up; one click switches to your fighting aspect.",
+		} },
+		{ title = "Asking for buffs", accent = "7cc4ff", entries = {
+			"|cff7cc4ffAsk for my missing buffs now|r (Who to buff, and the minimap menu): for a minute the prompt puts an ask first, in a city too, one person a press (issue 89).",
+		} },
+		{ title = "Myself", accent = "7cc4ff", entries = {
+			"|cff7cc4ffIce Barrier|r for a mage who has learned it (Who to buff, Myself): off until you turn it on, reminded outside a fight like Mana Shield.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"In the move mode, break free and the cure button no longer vanish when clicked or dragged, and they show their spell's icon in your combat card look, with the name under it.",
+			"A passer-by the game refuses for line of sight stays off the prompt for half a minute, then two and five minutes; your group and anyone you owe come back quickly as before (issue 90).",
+			"The full check-up says why the bar macro dropped back to its first line.",
+		} },
+	} },
 	{ version = "1.15.10", date = "30 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Your own buff, back in a fight:|r |cffffffffMy own buffs|r on the Combat page (under |cffffffffActions to offer|r) lights a card when Inner Fire, Lightning or Water Shield, your armor, Demon Skin or Armor or Shadowguard falls off mid fight.",
@@ -41,20 +57,6 @@ ns.WhatsNew = {
 			"|cffff9a52A passer-by who has walked off is not pressed|r (issue 84): somebody the buff no longer reaches is let go at once, a passer-by past |cffffffffPassers-by within|r or off their nameplate goes after three seconds, and a press on somebody just found out of reach casts nothing.",
 			"|cffff9a52A press whose target cannot be found casts nothing:|r a cast at somebody outside your group now waits for a friendly target, so it no longer lands on you or on a mob.",
 			"|cffff9a52Group buffs worn count, whatever their rank|r (issue 83): the same goes for Arcane Brilliance, the Prayers and the Greater Blessings.",
-		} },
-	} },
-	{ version = "1.15.7", date = "30 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Quiet while fishing:|r a new switch keeps the prompt away while a fishing pole is in your hand, but for your lure.",
-			"|cffffd100Dungeon pulls:|r party members already wearing your buff are no longer offered it again as a fight starts or ends.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffHide the prompt while I'm fishing|r (Quiet times, off): with a fishing pole in your main hand nobody is offered a buff, so a press never ends your cast; a fishing lure for the pole still comes up.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52A dungeon pull no longer offers buffs people already have|r : when the game hides your party's buffs as a fight starts or ends, or on someone still fighting, nobody is offered \"unverified\"; Manners reads them again a moment later.",
-			"|cffff9a52In a fight, my key casts:|r Shift and Ctrl with your key cast their own spells again; since 1.15.6 they could cast the key's plain spell instead.",
-			"|cffff9a52Remind me of my shout when I'm alone|r (My own buffs): a warrior on their own is reminded of Battle Shout with no rage too, so it is on the prompt when the fight starts.",
 		} },
 	} },
 }

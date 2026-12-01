@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.11
 
 ### Highlights
 - **Pack off, in a fight:** *Warn me in a fight while my Aspect of the Pack is on*
