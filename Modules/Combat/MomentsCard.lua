@@ -104,6 +104,7 @@ local function Words(slot)
 		return Pair(L["your health is low"])
 	end
 	if category == "self_resource" then return Pair(L["your resource is low"]) end
+	if category == "self_buff" then return Pair(L["your own buff is gone"]) end
 	return Pair(L["combat need detected"])
 end
 

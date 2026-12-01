@@ -139,7 +139,13 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   target-cast event is the safe positive for an interrupt, so a secret
   interruptible flag never inserts a reveal click; an explicit uninterruptible
   cast is still dark. Other withheld reads are never treated as a need without
-  a safe positive signal.
+  a safe positive signal. The own-buff cards (`Modules/Combat/OwnBuffs.lua`,
+  `category = "self_buff"`, off, *My own buffs* on the Combat page) light when
+  `Sense.owngone` finds your buff gone: a plain read by id where the client never
+  withholds (or calls every rank NeverSecret), else a record kept out of a fight
+  (instance, end time, a plain removed list, your own recast) and blind, so dark,
+  with none; a secret removed list is never read as a removal and `/manners debug`
+  names each row's route and rank secrecy.
   Gone in 1.12, when Manners went back to its essentials: the fight key (*In a
   fight, my key casts*, `Prompt/FightKey.lua`), *No flashes in a fight* and
   *Dim the prompt in combat*; ClampSettings lets their saved fields go (it

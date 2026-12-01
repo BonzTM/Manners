@@ -94,6 +94,7 @@ local GROUPS = {
 	party_heal = { order = 4, title = L["Healing"], key = "combat.heal" },
 	self_heal = { order = 4, title = L["Healing"], key = "combat.heal" },
 	self_resource = { order = 5, title = L["Resource and recovery"], key = "combat.resource" },
+	self_buff = { order = 5.5, title = L["My own buffs"], key = "combat.ownbuff" },
 	other = { order = 6, title = L["Other combat actions"], key = "combat.other" },
 }
 
@@ -120,6 +121,9 @@ local function ActionDescription(row)
 	end
 	if category == "enemy_dispel" or ActionGroup(row) == "enemy_dispel" then
 		return L["Detected when: a hostile target has a beneficial effect this action can remove, and the action is ready and in range."]
+	end
+	if category == "self_buff" then
+		return L["Detected when: your own buff is gone in a fight and can be cast again. The game's own aura read decides where it allows one; where it does not, Manners keeps its own record of the buff and stays dark when it cannot tell."]
 	end
 	if category == "target_heal" then
 		return L["Detected when: your current friendly target is alive, in range and below the health threshold."]

@@ -5,6 +5,10 @@
 *30 November 2026*
 
 ### Highlights
+- **Your own buff, back in a fight:** *My own buffs* on the Combat page (under
+  *Actions to offer*) lights a card when Inner Fire, Lightning or Water Shield, your
+  armor, Demon Skin or Armor or Shadowguard falls off mid fight. Off until you
+  turn it on.
 - **No more errors in a fight on WoW Forever:** the combat cards that look at
   your target's buffs or debuffs (Dispel Magic, Purge, Spellsteal, Blessing of
   Freedom and the like) no longer throw an error on every fight.

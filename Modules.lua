@@ -152,6 +152,8 @@ local COMBAT_KEYS = {
 	OptionsOpen = true, OptionsTab = true,
 	ContextDecision = true, ContextTarget = true,
 	ModuleActive = true, PromptKeys = true,
+	-- Your own self-buff families, for the cards that light when one is gone (read only).
+	OWN_BUFFS = true, OWN_BY_ID = true, OwnPick = true,
 }
 local COMBAT_WRITES = {
 	BreakFree = true, MendPet = true, CureFight = true, CureNeed = true,

@@ -20,6 +20,7 @@ Wards.lua
 MomentsData.lua
 ImpairData.lua
 ActionsData.lua
+OwnBuffs.lua
 MomentsSense.lua
 MomentCardArt.lua
 MomentsCard.lua

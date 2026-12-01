@@ -204,7 +204,10 @@ to ask a paladin for).
 ### In a fight
 What the prompt does when a fight starts. *Hide the prompt in a fight* (off)
 takes it and its list off the screen until the fight ends; nothing casts from
-it meanwhile.
+it meanwhile. In the Combat module, *My own buffs* on the Combat page (in *Actions
+to offer*) has one switch for each of Inner Fire, Lightning or Water Shield, your
+armor, Demon Skin or Armor and Shadowguard: switched on, its card lights in a fight
+only once that buff is found gone, and one click casts it again. Off until you turn it on.
 
 ### Look
 Four short tabs: *Panel style* (the look, its own settings, the icon), *Position*

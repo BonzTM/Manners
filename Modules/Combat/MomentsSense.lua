@@ -547,6 +547,213 @@ function Sense.missingown(slot)
 	return "yes"
 end
 
+---------------------------------------------------------------------------
+-- your own buff, gone (the "My own buffs" cards)
+--
+-- Three routes, chosen per row when it is armed (Sense.OwnArm):
+--   plain  the worn rank is read by id each look. Every client that never
+--          withholds auras; on Forever and retail only a family whose every rank
+--          the client calls NeverSecret. One pcall round the read (a restricted
+--          aura read). A table is "up"; nothing, where no rank may be hidden, is
+--          "gone"; anything else is blind (dark).
+--   watch  a rank the client withholds in a fight. Out of a fight (the peace
+--          UNIT_AURA, and the pull before the lockdown) the aura is read and its
+--          instance and end time kept as slot.own. In the fight it is gone when
+--          the pull's read was plainly empty, when a player UNIT_AURA's removed
+--          list (never a secret one) names the kept instance, or when the clock
+--          reaches the end time. With no record it is blind.
+--   recast your own cast of a rank, or a press the game saw go out (Went), starts
+--          the clock again and clears "gone" (Sense.OwnRecast).
+---------------------------------------------------------------------------
+
+local FOUND = {}
+
+local function Withholds()
+	local flavour = ns.Flavour
+	return flavour ~= nil and flavour.family == "modern"
+end
+
+-- Whether a rank's aura may be hidden just now: only a plain false says no.
+local function MaybeHidden(id)
+	local secrets = _G.C_Secrets
+	local ask = type(secrets) == "table" and secrets.ShouldSpellAuraBeSecret or nil
+	if type(ask) ~= "function" then return Withholds() end
+	return plain(ask(id)) ~= false
+end
+
+-- Under one pcall: "up" (FOUND holds the aura's facts), "gone" or "blind".
+-- `first` is the rank last seen worn, read ahead of the rest.
+local function ReadOwn(ids, first, found)
+	local auras = _G.C_UnitAuras
+	local read = type(auras) == "table" and auras.GetUnitAuraBySpellID or nil
+	if type(read) ~= "function" then return "blind" end
+	found.id, found.instance, found.endsAt, found.duration = nil, nil, nil, nil
+	for i = 0, #ids do
+		local id
+		if i == 0 then id = first else id = ids[i] end
+		if id and (i == 0 or id ~= first) then
+			local aura = read("player", id)
+			if Secret(aura) then return "blind" end
+			if type(aura) == "table" then
+				found.id = id
+				found.instance = plain(aura.auraInstanceID)
+				local ends = plain(aura.expirationTime)
+				if type(ends) == "number" and ends > 0 then found.endsAt = ends end
+				local length = plain(aura.duration)
+				if type(length) == "number" and length > 0 then found.duration = length end
+				return "up"
+			end
+		end
+	end
+	for i = 1, #ids do
+		if MaybeHidden(ids[i]) then return "blind" end
+	end
+	return "gone"
+end
+
+-- Armed out of a fight: the ids the row watches (every rank of its family), the
+-- route, and each rank's secrecy level for /manners debug.
+function Sense.OwnArm(slot, now)
+	local ids = slot.row.ranks or {}
+	slot.ownIds = ids
+	local secrets = _G.C_Secrets
+	local ask = type(secrets) == "table" and secrets.GetSpellAuraSecrecy or nil
+	local enum = _G.Enum
+	local never = type(enum) == "table" and type(enum.SecrecyLevel) == "table" and enum.SecrecyLevel.NeverSecret or nil
+	local levels, plainAll = {}, true
+	for i, id in ipairs(ids) do
+		local level
+		if type(ask) == "function" then level = ns.safecall(ask, id) end
+		levels[i] = level == nil and "?" or level
+		if Withholds() and (never == nil or level ~= never) then plainAll = false end
+	end
+	slot.ownSecrecy = levels
+	slot.ownRoute = plainAll and "plain" or "watch"
+	if not slot.own or slot.ownRow ~= slot.row then slot.own = {} end
+	slot.ownRow = slot.row
+	if slot.ownRoute == "watch" and not InCombatLockdown() then Sense.OwnWatch(slot, now) end
+end
+
+-- A read of the buff for the record: out of a fight and at the pull, before the
+-- lockdown. A refused or hidden read leaves the record as it was.
+function Sense.OwnWatch(slot, now)
+	local own = slot.own
+	if not own or slot.ownRoute ~= "watch" then return end
+	local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND)
+	if not ok then return end
+	if status == "up" then
+		own.worn = FOUND.id
+		own.instance, own.endsAt = FOUND.instance, FOUND.endsAt
+		own.duration = FOUND.duration or own.duration
+		own.gone = false
+	elseif status == "gone" then
+		own.instance, own.endsAt, own.gone = nil, nil, true
+	end
+end
+
+local function Listed(ids, id)
+	for _, each in ipairs(ids) do
+		if each == id then return true end
+	end
+	return false
+end
+
+-- One player UNIT_AURA in a fight: the kept instance in a plain removed list
+-- is the buff gone; a secret list is never read; the one aura added just after
+-- a recast is the new instance.
+function Sense.OwnAura(slot, info, now)
+	local own = slot.own
+	if not own or slot.ownRoute ~= "watch" then return end
+	info = plain(info)
+	if type(info) ~= "table" then return end
+	local added = plain(info.addedAuras)
+	local removed = plain(info.removedAuraInstanceIDs)
+	if own.instance and type(removed) == "table" then
+		for i = 1, #removed do
+			if plain(removed[i]) == own.instance then
+				-- Another rank put on in the same breath is the buff replaced, not gone.
+				local swapped = false
+				if type(added) == "table" then
+					for j = 1, #added do
+						local aura = plain(added[j])
+						if type(aura) == "table" then
+							local spell = plain(aura.spellId)
+							if spell ~= nil and Listed(slot.ownIds, spell) then
+								swapped = true
+								own.instance = plain(aura.auraInstanceID)
+							end
+						end
+					end
+				end
+				if not swapped then own.instance, own.endsAt, own.gone = nil, nil, true end
+				break
+			end
+		end
+	end
+	if own.adoptUntil then
+		if now > own.adoptUntil then
+			own.adoptUntil = nil
+		elseif type(added) == "table" and #added == 1 then
+			local aura = plain(added[1])
+			if type(aura) == "table" then
+				local instance = plain(aura.auraInstanceID)
+				local spell = plain(aura.spellId)
+				if type(instance) == "number" and (spell == nil or Listed(slot.ownIds, spell)) then
+					own.instance, own.adoptUntil = instance, nil
+				end
+			end
+		end
+	end
+end
+
+-- Your own cast of this family went out (or a press of the card did): it is up
+-- for as long as it was last seen to last.
+function Sense.OwnRecast(slot, now)
+	local own = slot.own
+	if not own then return end
+	own.gone, own.instance = false, nil
+	own.endsAt = own.duration and (now + own.duration) or nil
+	own.adoptUntil = now + 1
+end
+
+function Sense.owngone(slot, now)
+	local own = slot.own
+	if not (own and slot.ownIds) then return "blind", "your own buff's record" end
+	if slot.ownRoute == "plain" then
+		local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND)
+		if not ok or status == "blind" then return "blind", "your auras" end
+		if status == "up" then
+			own.worn = FOUND.id
+			return "no", "your own buff is up"
+		end
+		return "yes"
+	end
+	if own.gone then return "yes" end
+	if own.endsAt and now >= own.endsAt then return "yes" end
+	if own.instance or own.endsAt then return "no", "your own buff is up (by its record)" end
+	return "blind", "no record of your own buff"
+end
+
+-- For /manners debug: the route and each rank's secrecy level.
+function Sense.OwnWords(slot)
+	local own = slot.own or {}
+	local route
+	if slot.ownRoute == "plain" then
+		route = "never secret"
+	elseif own.instance then
+		route = "by the removal list"
+	elseif own.endsAt then
+		route = "by its clock only"
+	else
+		route = "blind"
+	end
+	local levels = {}
+	for i, id in ipairs(slot.ownIds or {}) do
+		levels[#levels + 1] = id .. "=" .. tostring(slot.ownSecrecy and slot.ownSecrecy[i] or "?")
+	end
+	return ("own buff route: %s; rank secrecy: %s"):format(route, table.concat(levels, " "))
+end
+
 -- The game's per-spell lock flag, read only while a loss of control is on you:
 -- true, false or nil. Seen false once, it is proven to tell cases apart.
 local function LockFlag(slot)
@@ -1389,7 +1596,7 @@ Sense.WORDS = {
 	partnercooling = "the spell it brings back is cooling down", stealable = "a buff you can steal",
 	removable = "a buff you can remove", impaired = "your friendly target is slowed or rooted",
 	schoolhit = "your target casts that kind, or that kind of damage just hit you", calm = "out of a fight", drinkheld = "a drink in your bags",
-	still = "standing still", notdrinking = "not drinking already",
+	still = "standing still", notdrinking = "not drinking already", owngone = "your own buff is gone",
 }
 
 -- "lit", "game" or "dark" and, for dark, why; the third answer names what was
