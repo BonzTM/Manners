@@ -898,13 +898,9 @@ function Ask.Now()
 		addon:Print(L["Nobody is asked in a battleground or an arena."])
 		return
 	end
-	local found
-	ns.Guard("ask now", function()
-		local queue = ns.BuildQueue()
-		for _, entry in ipairs(type(queue) == "table" and queue or {}) do
-			if entry.ask then found = entry end
-		end
-	end)
+	-- What the prompt shows, not a fresh queue: off or snoozed, no panel is up.
+	local showing = ns.Prompt.Showing and ns.Prompt:Showing()
+	local found = type(showing) == "table" and showing.ask and showing or nil
 	if found then
 		addon:Print(L["Your next press of the prompt asks %s for %s."]:format(found.short or found.name, ns.BuffName(found.buff)))
 	else

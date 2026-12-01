@@ -450,3 +450,23 @@ do
 		restoreUnits()
 	end)
 end
+
+-- ---------------------------------------------------------------------- off
+do
+	local scenario = "ask-now: with Manners off, the button does not say a press will ask somebody"
+	with(scenario, {}, function()
+		local ns, restoreUnits = ready(scenario, function()
+			Mock.groupSize = 2
+			return { party1 = { "Anna", "Aim" } }
+		end)
+		if not ns then return end
+		ns.db.profile.enabled = false
+		Mock.printed = {}
+		ns.Ask.Now()
+		if said():find("Your next press", 1, true) then
+			fail(scenario, "it promised a press with Manners off: |" .. said() .. "|")
+		end
+		noErrors(scenario, ns)
+		restoreUnits()
+	end)
+end
