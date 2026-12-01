@@ -221,7 +221,7 @@ local function FailPendingClick(message)
 		and L["the game said: %s"]:format((message:gsub("%.$", ""))) or L["the game refused it"])
 	RewindClick(pending)
 	ns.NoteRefusal(pending.name, message, nil, pending.spoke, pending.buffKey,
-		pending.group and pending.group.members)
+		pending.group and pending.group.members, pending.reason == "nearby")
 	return pending.name, pending.buffKey
 end
 
@@ -796,6 +796,7 @@ local function SettlePendingClick(landedOn, spellId, castGUID, boundToPress)
 	RememberSettled({ name = pending.name, buffKey = pending.buffKey,
 		gave = pending.gave, at = GetTime(), owed = wasOwed, cleared = cleared, castGUID = castGUID,
 		listedAtSettle = ListedAs(pending.name) ~= nil, spoke = pending.spoke,
+		passer = pending.reason == "nearby",
 		-- A shout nothing measured them inside of is not a cast on them.
 		landed = not unheard,
 		group = pending.group, members = members, givenAs = givenAs })
@@ -866,7 +867,7 @@ local function UnsettleLateRefusal(castGUID)
 	-- This is the refusal that repeats for somebody the game will never let
 	-- you buff (beta.8): every press settles on SENT and comes back here.
 	ns.NoteRefusal(settled.name, nil, nil, settled.spoke, settled.buffKey,
-		settled.group and settled.group.members)
+		settled.group and settled.group.members, settled.passer)
 	SayStillOwed(settled.name, L["the game refused the cast after sending it"])
 	return settled.name, settled.buffKey
 end

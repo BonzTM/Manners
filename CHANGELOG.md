@@ -11,6 +11,9 @@
 - **Ask for my missing buffs now** (Who to buff, and the minimap menu): for a
   minute the prompt puts an ask first, in a city too, one person a press (issue 89).
 
+### Fixes
+- A passer-by the game refuses for line of sight now stays off the prompt for half a minute, then two and five minutes, instead of coming back every few seconds; your group and anyone you owe still come back quickly (issue 90).
+
 ## 1.15.10
 
 *30 November 2026*

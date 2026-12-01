@@ -1391,7 +1391,7 @@ mutate("Prompt/Press.lua",
 mutate("Clicks.lua",
        """	RewindClick(pending)
 	ns.NoteRefusal(pending.name, message, nil, pending.spoke, pending.buffKey,
-		pending.group and pending.group.members)
+		pending.group and pending.group.members, pending.reason == "nearby")
 	return pending.name, pending.buffKey
 end""",
        """	RewindClick(pending)

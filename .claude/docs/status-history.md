@@ -678,7 +678,7 @@ What was built:
   cursor on the prompt before Bert arrives (it relied on the old rule).
   (2) Line of sight and range refusals are a run of their own (Queue.lua
   `WHERE`, `WHERE_STEPS` 5/15/30 s, `StoodAway`, `r.away`), with the range's
-  ten-second floor, no step of the person's run and no chat line; an error
+  ten-second floor (a passer-by out of sight, issue 90, takes `PASSER_SIGHT_STEPS` 30/120/300 s instead, unless a favour is owed), no step of the person's run and no chat line; an error
   line arriving just after a reasonless refusal takes that step back
   (`r.undo`, `NoteGameError`). (3) A list line under the cursor keeps the
   person it named (`Prompt/Rows.lua` `HoldRows`, from List.lua's

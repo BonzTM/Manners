@@ -437,6 +437,9 @@ do
 	-- few seconds.
 	local WHERE = { "SPELL_FAILED_LINE_OF_SIGHT", "ERR_OUT_OF_RANGE", "SPELL_FAILED_OUT_OF_RANGE" }
 	local WHERE_STEPS = { 5, 15, 30 }
+	-- A passer-by out of sight (offered as they pass: not your group, not owed, not your own target) is held far longer: in a city somebody round a wall or on another floor stays there (issue 90, Undercity: fifteen presses in twenty seconds on eight passers-by, each refused for sight). Range keeps WHERE_STEPS: passers-by out of reach are let go by the scan (issue 84).
+	local SIGHT = { "SPELL_FAILED_LINE_OF_SIGHT" }
+	local PASSER_SIGHT_STEPS = { 30, 120, 300 }
 
 	-- The game said this buff cannot land on them, and nothing about them: a
 	-- stronger one of the same kind is on them already (a campfire's or a
@@ -694,7 +697,12 @@ do
 	local function StoodAway(name, r, why, now, hold)
 		r.away = (r.away or 0) + 1
 		if name == pointedAt and ns.UnitFullName("target") == pointedAt then return end
-		local seconds = WHERE_STEPS[math.min(r.away, #WHERE_STEPS)]
+		local steps = WHERE_STEPS
+		if r.passer and OneOf(why, SIGHT) then
+			local debt = owed[name]
+			if not (debt and LiveExpiry(debt) > now) then steps = PASSER_SIGHT_STEPS end
+		end
+		local seconds = steps[math.min(r.away, #steps)]
 		if seconds < OUT_OF_RANGE_SECONDS and OneOf(why, OUT_OF_RANGE) then seconds = OUT_OF_RANGE_SECONDS end
 		if now + seconds > r.blockUntil then r.blockUntil = now + seconds end
 		-- The spoken line held past it, as for the person's run.
@@ -721,6 +729,8 @@ do
 				r.blockUntil, r.quietUntil = undo.blockUntil, undo.quietUntil
 				if r.count < TELL_AT then r.said = nil end
 				StoodAway(newest, r, message, now, undo.hold)
+				ns.Trail("refused", ("the game's reason came after the refusal: %s -- where they stand, held %ds")
+					:format(tostring(lastErrorId or "an error with no id"), math.max(0, math.ceil(r.blockUntil - now))), newest)
 				-- Nor does it count towards the same buff refused twice (LateReason).
 				local late = r.late
 				r.late = nil
@@ -749,8 +759,9 @@ do
 	-- records it): refused for something the next press asks again
 	-- (RECHECKED), or not refused at all (quietOnly), that holds no line, or
 	-- the press that lands once they are back in reach would go out silent
-	-- too. The back-off stands either way.
-	function ns.NoteRefusal(name, why, quietOnly, spoke, buffKey, members)
+	-- too. The back-off stands either way. `passer` is true when the press was
+	-- offered as a passer-by (entry reason "nearby"): out of sight holds longer.
+	function ns.NoteRefusal(name, why, quietOnly, spoke, buffKey, members, passer)
 		if not name then return end
 		local now = GetTime()
 		if why == nil and lastError and now - lastErrorAt <= ERROR_SECONDS then why = lastError end
@@ -765,6 +776,7 @@ do
 			r.last = now
 			return
 		end
+		r.passer = passer == true
 		-- This buff on this person, not the person: held off for a good while,
 		-- and no count towards backing them off from everything.
 		if buffKey and OneOf(why, THIS_BUFF) then
