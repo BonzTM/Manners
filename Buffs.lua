@@ -1454,6 +1454,10 @@ local VANILLA_OWN = {
 		-- the wards, which share one cooldown (SpellCooldowns 30000).
 		{ key = "manashield", optIn = true, brief = true,
 			spells = { { key = "manashield", ranks = { 10193, 10192, 10191, 8495, 8494, 1463 } } } },
+		-- Ice Barrier, a frost talent: as Mana Shield, off until switched on and
+		-- reminded outside a fight only (a minute; shown only once learned).
+		{ key = "icebarrier", optIn = true, brief = true,
+			spells = { { key = "icebarrier", ranks = { 13033, 13032, 13031, 11426 } } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 10225, 10223, 8458, 8457, 543 } },
@@ -2028,6 +2032,8 @@ local TBC_OWN = {
 		-- (VANILLA_OWN), with the ranks Burning Crusade added.
 		{ key = "manashield", optIn = true, brief = true,
 			spells = { { key = "manashield", ranks = { 27131, 10193, 10192, 10191, 8495, 8494, 1463 } } } },
+		{ key = "icebarrier", optIn = true, brief = true,
+			spells = { { key = "icebarrier", ranks = { 33405, 27134, 13033, 13032, 13031, 11426 } } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 27128, 10225, 10223, 8458, 8457, 543 } },
@@ -3586,6 +3592,7 @@ do
 		{ 600, 10174, 10173, 8451, 8450, 604 }, -- Dampen Magic (10 min)
 		{ 600, 10170, 10169, 8455, 1008 }, -- Amplify Magic (10 min)
 		{ 60, 10193, 10192, 10191, 8495, 8494, 1463 }, -- Mana Shield (1 min)
+		{ 60, 13033, 13032, 13031, 11426 }, -- Ice Barrier (1 min)
 		{ 30, 10225, 10223, 8458, 8457, 543 }, -- Fire Ward (30 s)
 		{ 30, 28609, 10177, 8462, 8461, 6143 }, -- Frost Ward (30 s)
 		{ 1800, 25780 }, -- Righteous Fury (30 min)
@@ -3651,6 +3658,7 @@ do
 		{ 1800, 27125, 22783, 22782, 6117 }, -- Mage Armor (30 min)
 		{ 1800, 30482 }, -- Molten Armor (30 min)
 		{ 60, 27131, 10193, 10192, 10191, 8495, 8494, 1463 }, -- Mana Shield (1 min)
+		{ 60, 33405, 27134, 13033, 13032, 13031, 11426 }, -- Ice Barrier (1 min)
 		{ 30, 27128, 10225, 10223, 8458, 8457, 543 }, -- Fire Ward (30 s)
 		{ 30, 32796, 28609, 10177, 8462, 8461, 6143 }, -- Frost Ward (30 s)
 		{ 1800, 25780 }, -- Righteous Fury (30 min)
@@ -3705,6 +3713,7 @@ do
 		{ 1800, 10220, 10219, 7320, 7302, 7301, 7300, 168 }, -- Ice Armor / Frost Armor (30 min)
 		{ 1800, 22783, 22782, 6117 }, -- Mage Armor (30 min)
 		{ 60, 10193, 10192, 10191, 8495, 8494, 1463 }, -- Mana Shield (1 min)
+		{ 60, 13033, 13032, 13031, 11426 }, -- Ice Barrier (1 min)
 		{ 30, 10225, 10223, 8458, 8457, 543 }, -- Fire Ward (30 s)
 		{ 30, 28609, 10177, 8462, 8461, 6143 }, -- Frost Ward (30 s)
 		{ 600, 10174, 10173, 8451, 8450, 604 }, -- Dampen Magic (10 min)

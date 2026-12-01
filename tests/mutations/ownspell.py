@@ -230,3 +230,17 @@ mutate("Modules/MyBuffs/OwnSpells.lua",
        "",
        "ownspell: an item that casts nothing is not refused",
        expect="ownspell: items: an item that casts nothing is refused", script="runscenarios.py")
+
+# Ice Barrier dropped from Classic Era's and Forever's mage (VANILLA_OWN).
+mutate("Buffs.lua",
+       "\t\t{ key = \"icebarrier\", optIn = true, brief = true,\n\t\t\tspells = { { key = \"icebarrier\", ranks = { 13033, 13032, 13031, 11426 } } } },\n",
+       "",
+       "ownspell: Ice Barrier missing on Classic Era and Forever",
+       expect="no switch for Ice Barrier once learned", script=S)
+
+# Ice Barrier on by default.
+mutate("Buffs.lua",
+       "\t\t{ key = \"icebarrier\", optIn = true, brief = true,\n\t\t\tspells = { { key = \"icebarrier\", ranks = { 13033,",
+       "\t\t{ key = \"icebarrier\", brief = true,\n\t\t\tspells = { { key = \"icebarrier\", ranks = { 13033,",
+       "ownspell: Ice Barrier on by default",
+       expect="Ice Barrier not off on a new profile", script=S)

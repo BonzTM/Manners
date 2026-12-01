@@ -2156,6 +2156,7 @@ for name, ids in pairs({
 	["Mana Shield"] = { 27131, 10193, 10192, 10191, 8495, 8494, 1463 },
 	["Fire Ward"] = { 27128, 10225, 10223, 8458, 8457, 543 },
 	["Frost Ward"] = { 32796, 28609, 10177, 8462, 8461, 6143 },
+	["Ice Barrier"] = { 33405, 27134, 13033, 13032, 13031, 11426 },
 }) do
 	for _, id in ipairs(ids) do SPELL_NAMES[id] = name end
 end

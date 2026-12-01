@@ -11,6 +11,10 @@
 - **Ask for my missing buffs now** (Who to buff, and the minimap menu): for a
   minute the prompt puts an ask first, in a city too, one person a press (issue 89).
 
+### Myself
+- **Ice Barrier** for a mage who has learned it (Who to buff, Myself): off until
+  you turn it on, reminded outside a fight like Mana Shield.
+
 ### Fixes
 - A passer-by the game refuses for line of sight stays off the prompt for half a
   minute, then two and five minutes; your group and anyone you owe come back

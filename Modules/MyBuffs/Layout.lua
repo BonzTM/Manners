@@ -30,6 +30,7 @@ local layout = {
 					-- turned on; the line under them says they are reminded outside a
 					-- fight only (Options/Who.lua, ownBriefNote).
 					{ "who.own_manashield", indent = true },
+					{ "who.own_icebarrier", indent = true },
 					{ "who.own_ward", indent = true },
 					{ "who.ownBriefNote", indent = true },
 					{ "who.own_aura", indent = true },

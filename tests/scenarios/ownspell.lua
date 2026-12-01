@@ -163,7 +163,7 @@ do
 					fail(scenario, client .. ": a length is missing from the table")
 				end
 				local mage = ns.OWN_BUFFS.MAGE
-				if not (base and mage[base + 1] == shield and mage[base + 2] == ward) then
+				if not (base and mage[base + 1] == shield and mage[base + 2] and mage[base + 2].key == "icebarrier" and mage[base + 3] == ward) then
 					fail(scenario, client .. ": not in place after Dampen Magic's family")
 				end
 			end
@@ -194,6 +194,33 @@ do
 		if not (values.auto and values.fireward and values.frostward and values.off) then
 			fail(scenario, "the ward's choice lacks auto, Fire Ward, Frost Ward or off")
 		end
+	end)
+end
+
+do
+	-- Ice Barrier, a frost talent, as Mana Shield: shown once learned, off
+	-- until switched on, then offered out of a fight (asked by the owner).
+	local scenario = "ownspell: Ice Barrier: a switch once learned, offered once on"
+	with(scenario, { class = "MAGE", known = VANILLA }, function(ns)
+		if findOption(ns.optionsTable, "own_icebarrier") and not findOption(ns.optionsTable, "own_icebarrier").hidden() then
+			fail(scenario, "a switch for Ice Barrier before it is learned")
+		end
+	end)
+	local known = { 11426 }
+	for _, id in ipairs(VANILLA) do known[#known + 1] = id end
+	with(scenario, { class = "MAGE", known = known }, function(ns)
+		if ns.db.profile.ownBuffs.pick.icebarrier ~= "off" then fail(scenario, "Ice Barrier not off on a new profile") end
+		if mine(ns, "icebarrier") then fail(scenario, "Ice Barrier offered while off") end
+		local control = findOption(ns.optionsTable, "own_icebarrier")
+		if not control or control.hidden() then fail(scenario, "no switch for Ice Barrier once learned") return end
+		control.set({ "own_icebarrier" }, true)
+		local entry = mine(ns, "icebarrier")
+		if not entry then fail(scenario, "Ice Barrier switched on, none up: not offered") return end
+		ns.Prompt:ApplyTarget(entry)
+		if not has(tostring(macro(ns)), "/cast Ice Barrier") then fail(scenario, "the macro is " .. tostring(macro(ns))) end
+		Mock.inCombat = true
+		if mine(ns, "icebarrier") then fail(scenario, "Ice Barrier offered in a fight") end
+		Mock.inCombat = false
 	end)
 end
 
@@ -246,10 +273,10 @@ do
 					local item = at and section.items[at + i]
 					return type(item) == "table" and item[1] or item
 				end
-				ok = at ~= nil and at_(1) == "who.own_ward" and at_(2) == "who.ownBriefNote"
+				ok = at ~= nil and at_(1) == "who.own_icebarrier" and at_(2) == "who.own_ward" and at_(3) == "who.ownBriefNote"
 			end
 		end
-		if not ok then fail(scenario, "the layout does not list Mana Shield, the wards and the note in a row") end
+		if not ok then fail(scenario, "the layout does not list Mana Shield, Ice Barrier, the wards and the note in a row") end
 	end)
 	with(scenario, { class = "MAGE", known = {} }, function(ns)
 		local note = findOption(ns.optionsTable, "ownBriefNote")
