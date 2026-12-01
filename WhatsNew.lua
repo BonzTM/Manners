@@ -5,7 +5,7 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.11", date = nil, sections = {
+	{ version = "1.15.11", date = "1 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Pack off, in a fight:|r |cffffffffWarn me in a fight while my Aspect of the Pack is on|r (Combat page, Actions to offer) flashes a card while your own Pack is up; one click switches to your fighting aspect.",
 		} },

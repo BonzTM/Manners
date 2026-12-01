@@ -2,6 +2,8 @@
 
 ## 1.15.11
 
+*1 December 2026*
+
 ### Highlights
 - **Pack off, in a fight:** *Warn me in a fight while my Aspect of the Pack is on*
   (Combat page, Actions to offer) flashes a card while your own Pack is up; one
