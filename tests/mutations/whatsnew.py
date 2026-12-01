@@ -68,10 +68,10 @@ mutate("Options/Window/Layout.lua",
        expect="general.newsNote1 is not folded", script=S)
 
 mutate("WhatsNew.lua",
-       "\t\t{ title = \"Changes\", accent",
-       "\t\t{ title = \"Changes-\", accent",
+       "\t\t{ title = \"Asking for buffs\", accent",
+       "\t\t{ title = \"Asking for buffs-\", accent",
        "whatsnew: a section's title that is not the changelog's",
-       expect="and the changelog says Battlegrounds", script=S)
+       expect="and the changelog says Asking for buffs", script=S)
 
 mutate("CHANGELOG.md",
        "### Highlights\n",

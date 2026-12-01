@@ -6,9 +6,11 @@ local _, ns = ...
 
 ns.WhatsNew = {
 	{ version = "1.15.12", date = "1 December 2026", sections = {
-		{ title = "Myself", accent = "7cc4ff", entries = {
-			"|cff7cc4ffOnly when an enemy is near:|r Dampen Magic, Amplify Magic and Ice Barrier are offered once your target is an enemy you can attack, or an enemy's nameplate is on screen (Who to buff, Myself; on, a switch turns it off).",
-			"|cff7cc4ffMagical Awareness|r (WoW Forever): with an Elemental Attractor or an Arcane Censer in your bags, Manners reminds you when the buff is off you; on, its switch is with the flasks (issue 92).",
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Only when an enemy is near:|r Dampen Magic, Amplify Magic and Ice Barrier are offered once your target is an enemy you can attack, or an enemy's nameplate is on screen (Who to buff, Myself; on, a switch turns it off).",
+		} },
+		{ title = "WoW Forever", accent = "7cc4ff", entries = {
+			"|cff7cc4ffMagical Awareness:|r with an Elemental Attractor or an Arcane Censer in your bags, Manners reminds you when the buff is off you; on, its switch is with the flasks (issue 92).",
 		} },
 	} },
 	{ version = "1.15.11", date = "1 December 2026", sections = {
