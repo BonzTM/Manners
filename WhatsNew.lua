@@ -5,6 +5,16 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.10", date = "30 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Your own buff, back in a fight:|r |cffffffffMy own buffs|r on the Combat page (under |cffffffffActions to offer|r) lights a card when Inner Fire, Lightning or Water Shield, your armor, Demon Skin or Armor or Shadowguard falls off mid fight.",
+			"|cffffd100No more errors in a fight on WoW Forever:|r the combat cards that look at your target's buffs or debuffs (Dispel Magic, Purge, Spellsteal, Blessing of Freedom and the like) no longer throw an error on every fight.",
+			"|cffffd100Buffs given, at a glance:|r |cffffffffShow a small box with my buffs given|r (General, under Favour ledger) puts today's count and the count in all on screen.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Combat cards:|r where the game refuses to show an addon your target's auras in a fight, the card stays dark instead of logging \"Auras cannot be accessed when secret\".",
+		} },
+	} },
 	{ version = "1.15.9", date = "30 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Mother's Milk is left alone:|r the cure never offers to cleanse somebody carrying Mother's Milk to Ragged John for its quest, nor any poison beside it.",
@@ -45,22 +55,6 @@ ns.WhatsNew = {
 			"|cffff9a52A dungeon pull no longer offers buffs people already have|r : when the game hides your party's buffs as a fight starts or ends, or on someone still fighting, nobody is offered \"unverified\"; Manners reads them again a moment later.",
 			"|cffff9a52In a fight, my key casts:|r Shift and Ctrl with your key cast their own spells again; since 1.15.6 they could cast the key's plain spell instead.",
 			"|cffff9a52Remind me of my shout when I'm alone|r (My own buffs): a warrior on their own is reminded of Battle Shout with no rage too, so it is on the prompt when the fight starts.",
-		} },
-	} },
-	{ version = "1.15.6", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100One move for everything:|r the buff prompt and the combat cards move together on one grid, with snapping, arrow keys and typed places.",
-			"|cffffd100Neon alarm card:|r a new square combat card, the spell's icon in a glowing red neon frame.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffOptions window:|r the Combat and Look pages are a few short tabs each, with no \"All\" tab, and every on/off setting is a small switch.",
-			"|cff7cc4ffNeon alarm card|r (Combat page, Look and alerts): the spell's icon in a red neon frame that pulses while lit; |cffffffffShow the name beside the icon|r adds the name and reason.",
-			"|cff7cc4ffMove|r (Look page, or Combat page): the buff prompt and the combat cards show together, each outlined and named; the bar holds Grid, Snap, |cffffffffEach where I drag it|r and the place of the box you clicked; |cffffffffDone|r or Escape locks the...",
-			"|cff7cc4ffAsking for a buff:|r three settings under |cffffffffAsk people for a buff I'm missing|r: |cffffffffWait between asks|r (two minutes as before, 0 for none), |cffffffffSomeone I target can be asked at once|r (off) and |cffffffffLowest level to ask|r (anybody).",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52In a fight, my key casts:|r Shift with your key casts its Shift spell again when a bar button with the Manners macro sits on a Shift key, and wins over your own binding on that Shift combination for the fight.",
-			"|cffff9a52Combat cards:|r with no clear place left on the screen for a card, the cards no longer stop with an error (\"Something keeps failing in combat actions\").",
 		} },
 	} },
 }
