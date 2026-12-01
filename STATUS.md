@@ -8,9 +8,21 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*30 November 2026. Last release: 1.15.9 (Mother's Milk, from `fix-mothers-milk`).
-Installed in the game (`_forever_`; the game's modules are `AddOns/Manners_<Module>`).*
+*1 December 2026. Last release: 1.15.10. Installed in the game (`_forever_`; the
+game's modules are `AddOns/Manners_<Module>`).*
 
+- **In 1.15.10:** issue 85 (Forever, every fight: the target aura reads of the Dispel /
+  Purge / Spellsteal / Freedom cards threw "Auras cannot be accessed when secret";
+  MomentsSense `GuardedWalk`, one pcall a walk, blind on refusal); the buffs given box
+  (#87, `LedgerBox.lua`, `givenBox` off); own-buff cards in a fight (#86,
+  `Modules/Combat/OwnBuffs.lua`, `Sense.owngone`, off). All three closed and answered
+  (GitHub, CurseForge 201s).
+- **Game-only for #86 on Forever:** each rank's `GetSpellAuraSecrecy`, whether a player
+  `UNIT_AURA` in a fight carries a plain `removedAuraInstanceIDs`, whether a spent charge
+  is a remove. `/manners debug` prints the route ("never secret / by the removal list /
+  by its clock only / blind") per armed own row: ask a player who turns it on.
+- **Leftover worktrees to remove (merged):** `Manners-wt-issue85`, `Manners-wt-givencount`,
+  `Manners-wt-ownbuff` and their branches.
 - **In 1.15.9:** the cure never offers to cleanse Mother's Milk (16468, a poison carried
   to Ragged John for quest 4866) nor a poison beside it (Cures.lua `DENY`, Forever, Era,
   TBC). From an r/wowforever thread; a reply for the owner to post was drafted.
