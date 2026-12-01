@@ -160,6 +160,9 @@ function Page.BaggedShown(family)
 	-- A scroll's own switch is gone while Scrolls is off (Options/Who.lua), and
 	-- counts here all the same: Scrolls stands under Myself in its place, to
 	-- be turned on again.
+	-- One on by default (Buffs.lua, onByDefault: Magical Awareness) shows only
+	-- while its item is in the bags: on, it would give every class the page.
+	if family.onByDefault then return Page.BaggedHeld(family) end
 	if family.food then return true end
 	return ns.OwnPick(family) ~= "off" or Page.BaggedHeld(family)
 end
@@ -184,7 +187,8 @@ end
 function Page.OwnSwitchWaiting()
 	if HasPrompt() then return false end
 	for _, family in ipairs(ns.GetOwnFamilies() or {}) do
-		if family.bagged and (ns.OwnPick(family) ~= "off" or Page.BaggedHeld(family)) then return true end
+		if family.bagged and Page.BaggedShown(family) and not family.food then return true end
+		if family.food and (ns.OwnPick(family) ~= "off" or Page.BaggedHeld(family)) then return true end
 	end
 	return false
 end

@@ -196,3 +196,17 @@ mutate("Buffs.lua",
        "{ { 281371, 1, 1297774 } }",
        "consume-buffs: the censer left out of Magical Awareness",
        expect="a censer in the bags: not offered", script=S)
+
+# Magical Awareness's switch shown to everyone, item or not.
+mutate("Modules/MyBuffs/Options.lua",
+       "\t\t\t\t\tif family.onByDefault then return not Consumable.Held(family) end\n",
+       "",
+       "consume-buffs: Magical Awareness's switch shown with nothing in the bags",
+       expect="the switch shows with no attractor or censer in the bags", script=S)
+
+# Magical Awareness's page shown to every class, on and with nothing in the bags.
+mutate("Options/Shared.lua",
+       "\tif family.onByDefault then return Page.BaggedHeld(family) end\n",
+       "",
+       "consume-buffs: Magical Awareness gives every class Myself",
+       expect="the page counts Magical Awareness with nothing in the bags", script=S)

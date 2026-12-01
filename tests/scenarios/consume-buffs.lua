@@ -702,7 +702,14 @@ do
 		if not family then fail(scenario, "Forever has no Magical Awareness family") return end
 		if ns.db.profile.ownBuffs.pick.awareness ~= "auto" then fail(scenario, "Magical Awareness is not on on a new profile") end
 		if mine(ns) then fail(scenario, "offered with no attractor in the bags") end
+		local row = findOption(ns.optionsTable, "own_awareness")
+		if not row then fail(scenario, "Who to buff has no Magical Awareness switch") return end
+		if not row.hidden() then fail(scenario, "the switch shows with no attractor or censer in the bags") end
+		local Page = ns.OptionsPage
+		if not (Page and Page.BaggedShown) then fail(scenario, "no Page.BaggedShown to ask") return end
+		if Page.BaggedShown(family) then fail(scenario, "the page counts Magical Awareness with nothing in the bags") end
 		stock(ns, { [ATTRACTOR] = 1 })
+		if row.hidden() then fail(scenario, "the switch is hidden with an attractor in the bags") end
 		local entry = mine(ns)
 		if not (entry and key(entry) == "aware" .. ATTRACTOR) then
 			fail(scenario, "an attractor in the bags and no Magical Awareness: not offered (" .. key(entry) .. ")")

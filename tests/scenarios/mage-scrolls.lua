@@ -77,7 +77,10 @@ end
 local function itemsOf(ns, class)
 	local seen, n = {}, 0
 	for _, own in ipairs(ns.GetOwnFamilies(class) or {}) do
-		for _, spell in ipairs(own.scroll and own.spells or {}) do
+		-- And what is read because it is on by default (Buffs.lua, onByDefault:
+		-- Magical Awareness), whatever the class.
+		local read = own.scroll or (own.onByDefault and ns.OwnPick(own) ~= "off")
+		for _, spell in ipairs(read and own.spells or {}) do
 			if not seen[spell.item] then
 				seen[spell.item] = true
 				n = n + 1

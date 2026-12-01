@@ -155,6 +155,9 @@ local function AddOwnControls(args)
 						return not (type(n) == "number" and n > 0)
 					end
 					-- A flask, an elixir or a scroll: the same, for any of its items.
+					-- One on by default (Buffs.lua, onByDefault: Magical Awareness) only
+					-- while its item is in the bags: on, it would show to every class.
+					if family.onByDefault then return not Consumable.Held(family) end
 					if family.consumable then return pick() == "off" and not Consumable.Held(family) end
 					for _, known in ipairs(ns.KnownOwnFamilies()) do
 						if known == family then return false end
