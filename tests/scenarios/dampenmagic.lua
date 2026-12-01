@@ -35,6 +35,9 @@ local function with(scenario, opts, body)
 	Mock.reset()
 	Mock.setFlavour(opts.flavour or "camelot")
 	Mock.class = "MAGE"
+	-- An enemy targeted unless the scenario says none (ownBuffs.foeOnly: these
+	-- are offered only with an enemy near).
+	if not opts.noEnemy then Mock.enemies = { target = true } end
 	world = { auras = {}, known = {} }
 	local known = opts.known
 	if not known then
@@ -280,5 +283,29 @@ do
 	with(unknown, { known = { 10170 } }, function(ns)
 		local control = findOption(ns.optionsTable, "ownDampenAlone")
 		if control and not control.hidden() then fail(unknown, "shown to a mage without Dampen Magic") end
+	end)
+end
+
+-- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
+-- (ownBuffs.foeOnly, on; ns.EnemyNear): against nobody they only cost mana.
+do
+	local scenario = "dampenmagic: with no enemy near it waits, an enemy targeted or on a nameplate brings it, the switch off offers it anyway"
+	with(scenario, { pick = "dampenmagic", noEnemy = true }, function(ns)
+		if ns.db.profile.ownBuffs.foeOnly ~= true then fail(scenario, "the enemy switch is not on on a new profile") end
+		if mine(ns, "dampenmagic") then fail(scenario, "offered with no enemy near") end
+		Mock.enemies = { target = true }
+		if not mine(ns, "dampenmagic") then fail(scenario, "an enemy targeted, and not offered") end
+		Mock.enemies = { nameplate1 = true }
+		ns.nameplateUnits.nameplate1 = true
+		if not mine(ns, "dampenmagic") then fail(scenario, "an enemy on a nameplate, and not offered") end
+		ns.nameplateUnits.nameplate1 = nil
+		Mock.enemies = nil
+		if mine(ns, "dampenmagic") then fail(scenario, "offered once the enemy's nameplate went") end
+		local control = findOption(ns.optionsTable, "ownFoeOnly")
+		if not control then fail(scenario, "Who to buff has no enemy switch") return end
+		if control.hidden() then fail(scenario, "the enemy switch is hidden from a mage who knows Dampen Magic") end
+		control.set(nil, false)
+		if ns.db.profile.ownBuffs.foeOnly ~= false then fail(scenario, "turning the enemy switch off wrote nothing") end
+		if not mine(ns, "dampenmagic") then fail(scenario, "the enemy switch off, and not offered with nobody near") end
 	end)
 end

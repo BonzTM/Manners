@@ -26,6 +26,7 @@ local layout = {
 					{ "who.own_magicmod", indent = true },
 					{ "who.ownDampenAlone", indent = 2 },
 					{ "who.ownAmplifyAlone", indent = 2 },
+					{ "who.ownFoeOnly", indent = 2 },
 					-- A mage's Mana Shield, and Fire Ward or Frost Ward, off until
 					-- turned on; the line under them says they are reminded outside a
 					-- fight only (Options/Who.lua, ownBriefNote).

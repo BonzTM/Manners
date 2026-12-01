@@ -171,6 +171,9 @@ function Mock.reset()
 	-- IterateUnits really visits from one it does not.
 	Mock.unitNames = nil
 	Mock.nameplates = { "nameplate1", "nameplate2" }
+	-- Units that are enemies you can attack (UnitCanAttack, UnitIsEnemy), by token:
+	-- none unless a scenario names them.
+	Mock.enemies = nil
 	Mock.now = 1000
 	Mock.groupSize = 0
 	Mock.held = nil
@@ -1379,6 +1382,8 @@ function UnitIsDeadOrGhost(u)
 	return maybeSecret(false)
 end
 function UnitCanAssist() return maybeSecret(true) end
+function UnitCanAttack(_, u) return maybeSecret(Mock.enemies ~= nil and Mock.enemies[u] == true) end
+function UnitIsEnemy(_, u) return maybeSecret(Mock.enemies ~= nil and Mock.enemies[u] == true) end
 function UnitIsConnected() return maybeSecret(true) end
 -- Who is flagged for PvP (Mock.pvp) and for free-for-all PvP (Mock.pvpFFA),
 -- by unit token, "player" being you. Absent is a definite no.

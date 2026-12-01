@@ -233,7 +233,7 @@ mutate("Modules/MyBuffs/OwnSpells.lua",
 
 # Ice Barrier dropped from Classic Era's and Forever's mage (VANILLA_OWN).
 mutate("Buffs.lua",
-       "\t\t{ key = \"icebarrier\", optIn = true, brief = true,\n\t\t\tspells = { { key = \"icebarrier\", ranks = { 13033, 13032, 13031, 11426 } } } },\n",
+       "\t\t{ key = \"icebarrier\", optIn = true, brief = true,\n\t\t\tspells = { { key = \"icebarrier\", ranks = { 13033, 13032, 13031, 11426 }, foe = true } } },\n",
        "",
        "ownspell: Ice Barrier missing on Classic Era and Forever",
        expect="no switch for Ice Barrier once learned", script=S)

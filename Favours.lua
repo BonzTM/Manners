@@ -2638,6 +2638,25 @@ function addon:PLAYER_ENTERING_WORLD(_, isInitialLogin, isReloadingUi)
 	if ns.UnparkMacroBody then ns.Guard("bar macro", ns.UnparkMacroBody) end
 end
 
+-- An enemy near (Core.lua, OwnVerdict, Buffs.lua `foe`): your target one you
+-- can attack, alive, or a hostile, attackable, living unit on a nameplate on
+-- screen. A withheld answer is no; nothing here is compared but plain values.
+local function Foe(unit, chosen)
+	local plain = ns.plain
+	if plain(UnitExists(unit)) ~= true then return false end
+	if plain(UnitIsDeadOrGhost(unit)) == true then return false end
+	if type(UnitCanAttack) ~= "function" or plain(UnitCanAttack("player", unit)) ~= true then return false end
+	if chosen then return true end
+	return type(UnitIsEnemy) == "function" and plain(UnitIsEnemy("player", unit)) == true
+end
+function ns.EnemyNear()
+	if Foe("target", true) then return true end
+	for token in pairs(ns.nameplateUnits) do
+		if Foe(token) then return true end
+	end
+	return false
+end
+
 function addon:NAME_PLATE_UNIT_ADDED(_, unit)
 	if unit then ns.nameplateUnits[unit] = true end
 end

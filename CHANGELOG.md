@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+*1 December 2026*
+
+### Myself
+- **Only when an enemy is near:** Dampen Magic, Amplify Magic and Ice Barrier are offered
+  once your target is an enemy you can attack, or an enemy's nameplate is on screen
+  (Who to buff, Myself; on, a switch turns it off).
+
 ## 1.15.11
 
 *1 December 2026*

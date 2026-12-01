@@ -1445,8 +1445,8 @@ local VANILLA_OWN = {
 		-- it stays out of favourOnly for others, as before. 10 minutes.
 		{ key = "magicmod", optIn = true,
 			spells = {
-				{ key = "dampenmagic", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = "dampenAlone" },
-				{ key = "amplifymagic", ranks = { 10170, 10169, 8455, 1008 }, solo = "amplifyAlone" },
+				{ key = "dampenmagic", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = "dampenAlone", foe = true },
+				{ key = "amplifymagic", ranks = { 10170, 10169, 8455, 1008 }, solo = "amplifyAlone", foe = true },
 			} },
 		-- Mana Shield, and Fire Ward or Frost Ward, asked for on CurseForge: off
 		-- until switched on (optIn), and short (brief: a minute, thirty seconds),
@@ -1457,7 +1457,7 @@ local VANILLA_OWN = {
 		-- Ice Barrier, a frost talent: as Mana Shield, off until switched on and
 		-- reminded outside a fight only (a minute; shown only once learned).
 		{ key = "icebarrier", optIn = true, brief = true,
-			spells = { { key = "icebarrier", ranks = { 13033, 13032, 13031, 11426 } } } },
+			spells = { { key = "icebarrier", ranks = { 13033, 13032, 13031, 11426 }, foe = true } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 10225, 10223, 8458, 8457, 543 } },
@@ -2025,15 +2025,15 @@ local TBC_OWN = {
 		-- ranks Burning Crusade added.
 		{ key = "magicmod", optIn = true,
 			spells = {
-				{ key = "dampenmagic", ranks = { 33944, 10174, 10173, 8451, 8450, 604 }, solo = "dampenAlone" },
-				{ key = "amplifymagic", ranks = { 33946, 27130, 10170, 10169, 8455, 1008 }, solo = "amplifyAlone" },
+				{ key = "dampenmagic", ranks = { 33944, 10174, 10173, 8451, 8450, 604 }, solo = "dampenAlone", foe = true },
+				{ key = "amplifymagic", ranks = { 33946, 27130, 10170, 10169, 8455, 1008 }, solo = "amplifyAlone", foe = true },
 			} },
 		-- Mana Shield, and Fire Ward or Frost Ward, as on Classic Era
 		-- (VANILLA_OWN), with the ranks Burning Crusade added.
 		{ key = "manashield", optIn = true, brief = true,
 			spells = { { key = "manashield", ranks = { 27131, 10193, 10192, 10191, 8495, 8494, 1463 } } } },
 		{ key = "icebarrier", optIn = true, brief = true,
-			spells = { { key = "icebarrier", ranks = { 33405, 27134, 13033, 13032, 13031, 11426 } } } },
+			spells = { { key = "icebarrier", ranks = { 33405, 27134, 13033, 13032, 13031, 11426 }, foe = true } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 27128, 10225, 10223, 8458, 8457, 543 } },

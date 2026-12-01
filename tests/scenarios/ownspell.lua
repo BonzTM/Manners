@@ -210,6 +210,7 @@ do
 	for _, id in ipairs(VANILLA) do known[#known + 1] = id end
 	with(scenario, { class = "MAGE", known = known }, function(ns)
 		if ns.db.profile.ownBuffs.pick.icebarrier ~= "off" then fail(scenario, "Ice Barrier not off on a new profile") end
+		Mock.enemies = { target = true }
 		if mine(ns, "icebarrier") then fail(scenario, "Ice Barrier offered while off") end
 		local control = findOption(ns.optionsTable, "own_icebarrier")
 		if not control or control.hidden() then fail(scenario, "no switch for Ice Barrier once learned") return end

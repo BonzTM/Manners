@@ -784,6 +784,29 @@ local function AddSelfControls(args)
 				end,
 			},
 
+			-- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
+			-- (Buffs.lua, `foe`; Core.lua, OwnVerdict; ns.EnemyNear). Asked for by
+			-- the owner. Shown to a mage who knows one of them.
+			ownFoeOnly = {
+				type = "toggle",
+				name = L["Dampen Magic, Amplify Magic and Ice Barrier only when an enemy is near"],
+				desc = L["On: they are offered only when your target is an enemy you can attack, or an enemy's nameplate is on screen. Against nobody they only cost mana."],
+				order = 15.967,
+				width = "full",
+				hidden = function()
+					for _, key in ipairs({ "dampenmagic", "amplifymagic", "icebarrier" }) do
+						local spell = ns.FindOwnSpell(key)
+						if spell and ns.OwnSpellKnown(spell) then return false end
+					end
+					return true
+				end,
+				get = function() return ns.db.profile.ownBuffs.foeOnly ~= false end,
+				set = function(_, value)
+					ns.db.profile.ownBuffs.foeOnly = value == true
+					ns.Guard("own buff repaint", ns.Prompt.Refresh, ns.Prompt)
+				end,
+			},
+
 			-- A shaman's weapon imbues ahead of his shield (Core.lua,
 			-- KnownOwnFamilies), asked for on CurseForge. Shown to a shaman who
 			-- knows an imbue.

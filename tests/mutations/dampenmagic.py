@@ -10,7 +10,7 @@ mutate("Buffs.lua",
        expect="on a new profile, not off", script=S)
 
 mutate("Buffs.lua",
-       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 }, solo = \"amplifyAlone\" },\n",
+       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 }, solo = \"amplifyAlone\", foe = true },\n",
        "",
        "dampenmagic: Amplify Magic left out on Classic Era and Forever",
        expect="dampenmagic: a mage's family on Forever", script=S)
@@ -48,8 +48,8 @@ mutate("Core.lua",
        expect="dampenmagic: in a group Dampen Magic waits", script=S)
 
 mutate("Buffs.lua",
-       "\t\t\t\t{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = \"dampenAlone\" },\n",
-       "\t\t\t\t{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 } },\n",
+       "\t\t\t\t{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = \"dampenAlone\", foe = true },\n",
+       "\t\t\t\t{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 }, foe = true },\n",
        "dampenmagic: Forever's not marked solo",
        expect="offered in a group with the switch on", script=S)
 
@@ -84,14 +84,14 @@ mutate("Modules/MyBuffs/Layout.lua",
        expect="ownDampenAlone", script=S)
 
 mutate("Buffs.lua",
-       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 }, solo = \"amplifyAlone\" },\n",
-       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 } },\n",
+       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 }, solo = \"amplifyAlone\", foe = true },\n",
+       "\t\t\t\t{ key = \"amplifymagic\", ranks = { 10170, 10169, 8455, 1008 }, foe = true },\n",
        "dampenmagic: Amplify Magic not held by its switch",
        expect="dampenmagic: Amplify Magic waits in a group", script=S)
 
 mutate("Buffs.lua",
-       "8455, 1008 }, solo = \"amplifyAlone\" },\n",
-       "8455, 1008 }, solo = \"dampenAlone\" },\n",
+       "8455, 1008 }, solo = \"amplifyAlone\", foe = true },\n",
+       "8455, 1008 }, solo = \"dampenAlone\", foe = true },\n",
        "dampenmagic: Amplify Magic follows Dampen's switch",
        expect="Dampen's switch off let Amplify Magic through", script=S)
 
@@ -106,3 +106,38 @@ mutate("Modules/MyBuffs/Layout.lua",
        "",
        "dampenmagic: Amplify's switch not placed on the page",
        expect="ownAmplifyAlone", script=S)
+
+# With no enemy near, offered anyway (ownBuffs.foeOnly never read).
+mutate("Core.lua",
+       "\t\tif spell.foe and addon.db.profile.ownBuffs.foeOnly ~= false and not ns.EnemyNear() then\n",
+       "\t\tif false then\n",
+       "dampenmagic: offered with no enemy near",
+       expect="offered with no enemy near", script=S)
+
+# The enemy switch off by default.
+mutate("Core.lua",
+       "\t\t\tfoeOnly = true,\n",
+       "\t\t\tfoeOnly = false,\n",
+       "dampenmagic: the enemy switch off by default",
+       expect="the enemy switch is not on on a new profile", script=S)
+
+# An enemy on a nameplate never counts.
+mutate("Favours.lua",
+       "\tfor token in pairs(ns.nameplateUnits) do\n\t\tif Foe(token) then return true end\n\tend\n",
+       "",
+       "dampenmagic: an enemy's nameplate never counts",
+       expect="an enemy on a nameplate, and not offered", script=S)
+
+# A targeted enemy never counts.
+mutate("Favours.lua",
+       "\tif Foe(\"target\", true) then return true end\n",
+       "",
+       "dampenmagic: a targeted enemy never counts",
+       expect="an enemy targeted, and not offered", script=S)
+
+# Dampen Magic not marked as wanting an enemy.
+mutate("Buffs.lua",
+       "{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = \"dampenAlone\", foe = true },",
+       "{ key = \"dampenmagic\", ranks = { 10174, 10173, 8451, 8450, 604 }, solo = \"dampenAlone\" },",
+       "dampenmagic: Dampen Magic offered with no enemy near",
+       expect="offered with no enemy near", script=S)

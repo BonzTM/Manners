@@ -11844,7 +11844,8 @@ local function strangers(names)
 	local real = UnitExists
 	UnitExists = function(unit)
 		if unit == "player" then return true end
-		return names[unit] ~= nil
+		-- An enemy a scenario names (Mock.enemies) is there too.
+		return names[unit] ~= nil or (Mock.enemies ~= nil and Mock.enemies[unit] == true)
 	end
 	return function() UnitExists = real end
 end

@@ -122,6 +122,9 @@ do
 		elseif why == "grouped" then
 			-- Dampen Magic in a group (Buffs.lua, solo).
 			return L["%s: %s is only offered when you are alone, and you are in a group."]:format(label, name or "?")
+		elseif why == "nofoe" then
+			-- Dampen, Amplify Magic or Ice Barrier with no enemy near (ownBuffs.foeOnly).
+			return L["%s: %s is only offered when an enemy is near, and none is."]:format(label, name or "?")
 		elseif why == "battle" then
 			-- Tracking in a battleground or an arena (Core.lua, OwnVerdict).
 			return L["%s: tracking is not offered in a battleground or an arena."]:format(label)

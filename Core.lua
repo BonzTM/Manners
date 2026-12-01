@@ -631,6 +631,10 @@ local defaults = {
 			dampenAlone = true,
 			-- The same for Amplify Magic (Buffs.lua, `solo`), a switch of its own.
 			amplifyAlone = true,
+			-- On: Dampen Magic, Amplify Magic and Ice Barrier (Buffs.lua, `foe`) are
+			-- offered only with an enemy near: your target one you can attack, or a
+			-- hostile nameplate shown (ns.EnemyNear). Asked for by the owner.
+			foeOnly = true,
 			-- On: a shaman's weapon imbues come ahead of his shield on the prompt
 			-- (KnownOwnFamilies), for one who is short of mana for the shield.
 			imbueFirst = false,
@@ -4764,6 +4768,7 @@ do
 	--   "reagent"   it uses up an item (a Soul Shard), and the bags hold none
 	--   "dry"       one for the water alone (Unending Breath), and you are not swimming
 	--   "grouped"   Dampen or Amplify Magic with its alone switch on, held back in a party or raid
+	--   "nofoe"     Dampen, Amplify Magic or Ice Barrier, with no enemy near (ownBuffs.foeOnly)
 	--   "battle"    a gathering tracking, and you are in a battleground or an arena
 	--   "moving"    one cut short by moving (Buffs.lua, still), and you are moving or just stopped
 	--   "rested"    food, a flask, an elixir or a scroll, with the sleeping bag first (ns.RestedComesFirst)
@@ -4961,6 +4966,11 @@ do
 		if spell.solo and addon.db.profile.ownBuffs[spell.solo] ~= false
 			and (plain(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0 then
 			return nil, up, left, "grouped", spell
+		end
+		-- Held to when an enemy is near by its switch (Buffs.lua, `foe`):
+		-- against nobody these only cost mana.
+		if spell.foe and addon.db.profile.ownBuffs.foeOnly ~= false and not ns.EnemyNear() then
+			return nil, up, left, "nofoe", spell
 		end
 		-- The hand an enhancement was just put on is busy until the cast is over
 		-- (NoteScrollPress): nothing else is offered for it in the meantime.
