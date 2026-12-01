@@ -5,6 +5,14 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.9", date = "30 November 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Mother's Milk is left alone:|r the cure never offers to cleanse somebody carrying Mother's Milk to Ragged John for its quest, nor any poison beside it.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Quest debuffs:|r |cffffffffCure my party and raid|r and |cffffffffCure passers-by|r skip Mother's Milk (Blackrock Spire's poison, wanted for the quest in Burning Steppes), on WoW Forever, Classic Era and Burning Crusade.",
+		} },
+	} },
 	{ version = "1.15.8", date = "30 November 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Gift of the Wild counts as Mark of the Wild:|r nobody wearing any rank of Gift is offered a Mark, or a second Gift, over it.",
@@ -53,18 +61,6 @@ ns.WhatsNew = {
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52In a fight, my key casts:|r Shift with your key casts its Shift spell again when a bar button with the Manners macro sits on a Shift key, and wins over your own binding on that Shift combination for the fight.",
 			"|cffff9a52Combat cards:|r with no clear place left on the screen for a card, the cards no longer stop with an error (\"Something keeps failing in combat actions\").",
-		} },
-	} },
-	{ version = "1.15.5", date = "29 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Move the cards, made easy:|r a light grid, a bar of tools, and cards that snap into line with guide lines drawn as you drag.",
-		} },
-		{ title = "Changes", accent = "7cc4ff", entries = {
-			"|cff7cc4ffMove the cards|r (Combat page): each card wears an outline and its name; a drag snaps to the other cards, the buff prompt, the middle of the screen and the grid (hold Alt to place freely); the arrow keys nudge the card you clicked...",
-			"|cff7cc4ffGrid while moving the cards|r and |cffffffffSnap while moving the cards|r (Combat page, under |cffffffffMove the cards|r, also on the bar): both on, seen only while you move the cards.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Combat cards beside a scaled buff prompt|r land where you drop them.",
 		} },
 	} },
 }
