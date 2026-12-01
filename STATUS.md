@@ -8,9 +8,14 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*1 December 2026. Last release: 1.15.11. Installed in the game (`_forever_`; the
+*1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **In 1.15.12:** Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
+  (`ownBuffs.foeOnly`, on, `Buffs.lua` `foe`, `ns.EnemyNear` in Favours.lua: target
+  attackable or a hostile nameplate); Forever's Magical Awareness (#92) from an Elemental
+  Attractor 281371 or an Arcane Censer 275730 (`CONSUME` `awareness`, `onByDefault`, the
+  owner's word; its switch and the page only while one is in the bags).
 - **In 1.15.11:** the Pack warning (#88, `OwnBuffs.lua` `packwarn`, off, only your own Pack
   by `sourceUnit`, the click casts your fighting aspect); *Ask for my missing buffs now*
   (#89, `Ask.Now`, a one-minute window, no setting); passers-by refused for line of sight
@@ -22,7 +27,9 @@ game's modules are `AddOns/Manners_<Module>`).*
   trail, Dampen Magic on yourself, Undercity). Not found in the code; the trail now says
   why (`bar macro written: ... (why: cooldown / prompt hidden / ...)`). Next check-up
   that shows it names the cause; "cooldown" would point at `CastReady` on Forever.
-- **Watch out:** the 1.15.11 release stopped once on CI: the CHANGELOG section had no
+- **Watch out:** the newest CHANGELOG section must open with `### Highlights` and have a
+  second section (whatsnew scenario and mutation), besides its `*date*` line.
+- **Earlier:** the 1.15.11 release stopped once on CI: the CHANGELOG section had no
   `*date*` line under its heading (whatsnew scenario). Put the date under `## Unreleased`
   before releasing. A workflow builder's stash left a worktree all CRLF once, which made
   14 mutations MISSED after a merge: `grep -l $''` and re-checkout if prove disagrees.
