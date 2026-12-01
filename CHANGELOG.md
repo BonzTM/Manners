@@ -8,6 +8,9 @@
 - **No more errors in a fight on WoW Forever:** the combat cards that look at
   your target's buffs or debuffs (Dispel Magic, Purge, Spellsteal, Blessing of
   Freedom and the like) no longer throw an error on every fight.
+- **Buffs given, at a glance:** *Show a small box with my buffs given* (General,
+  under Favour ledger) puts today's count and the count in all on screen. Off
+  until you turn it on.
 
 ### Fixes
 - **Combat cards:** where the game refuses to show an addon your target's auras
