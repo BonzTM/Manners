@@ -1296,9 +1296,29 @@ end
 local STEAL_WORDS = { none = "nothing to steal", game = "whether a buff of your target can be stolen" }
 local REMOVE_WORDS = { none = "nothing you can remove", game = "whether a buff of your target can be removed" }
 
+-- WoW Forever 1.60.1 in a fight: an addon's read of the target's auras does not
+-- come back withheld, it throws ("Auras cannot be accessed when secret while
+-- tainted", GitHub issue 85: a priest's Dispel Magic card, every repaint of every
+-- fight). One pcall per walk, a restricted aura read: a refusal is "blind", said
+-- once in the trail, never an error.
+local refusalSaid = false
+local function Refused(err, what)
+	if not refusalSaid then
+		refusalSaid = true
+		ns.Trail("fight", "the game refused to read " .. what .. ": " .. tostring(err))
+	end
+	return "blind", what
+end
+
+local function GuardedWalk(slot, kinds, purge, words)
+	local ok, verdict, why = pcall(BuffWalk, slot, kinds, purge, words)
+	if not ok then return Refused(verdict, "your target's buffs") end
+	return verdict, why
+end
+
 -- A buff on the target the game marks as stealable (Spellsteal).
 function Sense.stealable(slot)
-	return BuffWalk(slot, nil, true, STEAL_WORDS)
+	return GuardedWalk(slot, nil, true, STEAL_WORDS)
 end
 
 -- A buff on the target the row's spell removes (Purge, an offensive Dispel Magic,
@@ -1306,12 +1326,13 @@ end
 -- spell that removes magic, the game's own flag (row.purge).
 function Sense.removable(slot)
 	local row = slot.row
-	return BuffWalk(slot, row.kinds, row.purge == true, REMOVE_WORDS)
+	return GuardedWalk(slot, row.kinds, row.purge == true, REMOVE_WORDS)
 end
 
 -- A debuff on the friendly target that slows or roots it (#71): its spell id in
--- ImpairData.lua's list. A record the game withholds leaves it blind.
-function Sense.impaired()
+-- ImpairData.lua's list. A record the game withholds leaves it blind; a read
+-- the game refuses outright too (GuardedWalk).
+local function ImpairWalk()
 	local auras = _G.C_UnitAuras
 	local byIndex = type(auras) == "table" and auras.GetAuraDataByIndex or nil
 	if type(byIndex) ~= "function" then return "blind", "your target's debuffs" end
@@ -1327,6 +1348,12 @@ function Sense.impaired()
 		if id and list[id] then return "yes" end
 	end
 	return "no", "your target is not slowed or rooted"
+end
+
+function Sense.impaired()
+	local ok, verdict, why = pcall(ImpairWalk)
+	if not ok then return Refused(verdict, "your target's debuffs") end
+	return verdict, why
 end
 
 -- Cold Snap brings back the partner spell: lit only while that one is plainly on

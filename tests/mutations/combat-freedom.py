@@ -18,6 +18,21 @@ mutate("Modules/Combat/MomentsSense.lua",
        "",
        "combat-freedom: a withheld debuff counts as none",
        expect=SENSE, script=S)
+REFUSED = "combat-freedom: an aura read the game refuses in a fight is blind, not an error"
+mutate("Modules/Combat/MomentsSense.lua",
+       "\tlocal ok, verdict, why = pcall(BuffWalk, slot, kinds, purge, words)\n"
+       "\tif not ok then return Refused(verdict, \"your target's buffs\") end\n"
+       "\treturn verdict, why\n",
+       "\treturn BuffWalk(slot, kinds, purge, words)\n",
+       "combat-freedom: a refused read of the target's buffs throws (issue 85)",
+       expect=REFUSED, script=S)
+mutate("Modules/Combat/MomentsSense.lua",
+       "\tlocal ok, verdict, why = pcall(ImpairWalk)\n"
+       "\tif not ok then return Refused(verdict, \"your target's debuffs\") end\n"
+       "\treturn verdict, why\n",
+       "\treturn ImpairWalk()\n",
+       "combat-freedom: a refused read of the target's debuffs throws (issue 85)",
+       expect=REFUSED, script=S)
 mutate("Modules/Combat/ImpairData.lua",
        "ns.IMPAIRING = build and build() or {}",
        "ns.IMPAIRING = {}",

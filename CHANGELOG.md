@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+*30 November 2026*
+
+### Highlights
+- **No more errors in a fight on WoW Forever:** the combat cards that look at
+  your target's buffs or debuffs (Dispel Magic, Purge, Spellsteal, Blessing of
+  Freedom and the like) no longer throw an error on every fight.
+
+### Fixes
+- **Combat cards:** where the game refuses to show an addon your target's auras
+  in a fight, the card stays dark instead of logging "Auras cannot be accessed
+  when secret".
+
 ## 1.15.9
 
 *30 November 2026*

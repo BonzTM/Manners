@@ -56,6 +56,31 @@ do
 	Mock.reset()
 end
 do
+	-- GitHub issue 85: WoW Forever 1.60.1 throws when an addon reads the target's
+	-- auras in a fight. A priest's Dispel Magic card read the mob's buffs on every
+	-- repaint and logged an error each time; the cards read blind instead.
+	local scenario = "combat-freedom: an aura read the game refuses in a fight is blind, not an error"
+	Mock.reset()
+	Mock.class = "PRIEST"
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local saved = rawget(_G, "C_UnitAuras")
+		local refused = function() error("Auras cannot be accessed when secret while tainted by 'Manners_Combat'") end
+		local ok, err = pcall(function()
+			rawset(_G, "C_UnitAuras", { GetAuraDataByIndex = refused, GetUnitAuraInstanceIDs = refused,
+				GetAuraDataByAuraInstanceID = refused })
+			local slot = { row = { ranks = { 988 }, kinds = { Magic = true }, purge = true } }
+			if ns.Sense.removable(slot) ~= "blind" then fail(scenario, "Dispel Magic's card is not blind") end
+			if ns.Sense.stealable(slot) ~= "blind" then fail(scenario, "Spellsteal's card is not blind") end
+			if ns.Sense.impaired(slot) ~= "blind" then fail(scenario, "Blessing of Freedom's card is not blind") end
+		end)
+		rawset(_G, "C_UnitAuras", saved)
+		if not ok then fail(scenario, "threw: " .. tostring(err)) end
+	end
+	Mock.reset()
+end
+do
 	-- A wand's shot starts the global cooldown: a lit card that is not one of the
 	-- four fast ones went dark and came back on every shot.
 	local scenario = "combat-freedom: the global cooldown alone keeps every card lit"
