@@ -1867,29 +1867,40 @@ do
 		return type(frame) == "table" and type(frame.IsShown) == "function" and frame:IsShown() == true
 	end
 
+	-- The bar line alone, and why, for the trail (Write): a constant string,
+	-- so no allocation while nothing changes (issue 90: a check-up showed it
+	-- written and taken back every five seconds, with nothing saying why).
+	local function Wait(why)
+		body.why = why
+		return body.waitBody
+	end
+
 	-- What the macro should hold now. No client call and no allocation while
 	-- nothing has changed: every repaint asks it.
 	local function Wanted()
 		local P = ns.Prompt
-		if body.parked or not P then return body.waitBody end
+		if body.parked then return Wait("parked") end
+		if not P then return Wait("no prompt") end
 		local S, R = P.state, P.regions
 		local text, entry = S.barText, S.current
-		if not (text and entry) or S.testMode then return body.waitBody end
+		if not (text and entry) then return Wait("nothing armed") end
+		if S.testMode then return Wait("preview") end
 		-- As PreClick asks it: a hidden prompt casts nothing.
-		if not (R.button and R.button:IsShown()) then return body.waitBody end
+		if not (R.button and R.button:IsShown()) then return Wait("prompt hidden") end
 		local db = addon.db and addon.db.profile
-		if not (db and db.enabled and db.prompt.locked) then return body.waitBody end
+		if not (db and db.enabled and db.prompt.locked) then return Wait("off or unlocked") end
 		-- A fight the prompt sits out off the screen (Prompt/Fight.lua): the pull
 		-- writes the bar line alone, so nothing casts from the bar unseen either.
-		if P.armedForFight == true and P:HidesForFight() then return body.waitBody end
+		if P.armedForFight == true and P:HidesForFight() then return Wait("hidden for the fight") end
 		-- The macro made at the pull serves the whole fight, as the button does:
 		-- a flash at that moment, or a cooldown, must not freeze it empty.
 		if P.armedForFight ~= true then
 			-- A press follows the words on the panel (Press.lua, PreClick).
 			local named = P:PanelName()
-			if named and named ~= entry.name then return body.waitBody end
-			if body.holding then return body.waitBody end
+			if named and named ~= entry.name then return Wait("the panel names someone else") end
+			if body.holding then return Wait("cooldown") end
 		end
+		body.why = nil
 		if text ~= body.cacheText then
 			body.cacheText = text
 			local full = body.prefix .. BAR_LINE .. "\n" .. text
@@ -1947,7 +1958,9 @@ do
 			Debug("rewrote=old")
 		end
 		Debug("wrote=" .. (want:gsub("\n", " / ")))
-		ns.Trail("macro", "bar macro written: " .. (want:gsub("\n", " / ")))
+		local line = "bar macro written: " .. (want:gsub("\n", " / "))
+		if want == body.waitBody and body.why then line = line .. " (why: " .. body.why .. ")" end
+		ns.Trail("macro", line)
 		return true
 	end
 
@@ -2004,7 +2017,7 @@ do
 		end
 		if want ~= body.waitBody and ns.Prompt.armedForFight ~= true then
 			body.holding = HoldNow()
-			if body.holding then want = body.waitBody end
+			if body.holding then want = Wait("cooldown") end
 		end
 		if want == body.written then
 			-- Found as what the prompt casts now: Manners' own, whoever wrote it

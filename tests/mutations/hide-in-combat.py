@@ -51,7 +51,7 @@ mutate("Core.lua",
 # The bar macro keeps its cast at the pull: the prompt cannot be hidden safely,
 # so it is not.
 mutate("Clicks.lua",
-       "\t\tif P.armedForFight == true and P:HidesForFight() then return body.waitBody end\n",
+       "\t\tif P.armedForFight == true and P:HidesForFight() then return Wait(\"hidden for the fight\") end\n",
        "",
        "hide-in-combat: the pull leaves the bar macro its cast",
        expect="hide-in-combat: the prompt and its list are off the screen in a fight (camelot)",
@@ -59,8 +59,8 @@ mutate("Clicks.lua",
 
 # The bar macro emptied outside a fight too, while the switch is on.
 mutate("Clicks.lua",
-       "\t\tif P.armedForFight == true and P:HidesForFight() then return body.waitBody end\n",
-       "\t\tif P:HidesForFight() then return body.waitBody end\n",
+       "\t\tif P.armedForFight == true and P:HidesForFight() then return Wait(\"hidden for the fight\") end\n",
+       "\t\tif P:HidesForFight() then return Wait(\"hidden for the fight\") end\n",
        "hide-in-combat: the bar macro empty outside a fight",
        expect="after the fight the bar macro holds",
        script=S)

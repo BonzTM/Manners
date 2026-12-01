@@ -417,6 +417,13 @@ with("barclick: during the global cooldown the macro holds back at the end", fun
 	-- The last moments, inside the spell queue window.
 	Mock.runTimers(1.2)
 	if bodyNow() ~= BAR_LINE then fail(scenario, "in the cooldown's last moments the macro still carries " .. flat(bodyNow())) end
+	-- The trail says why the cast left the macro (issue 90).
+	local why = false
+	for _, row in ipairs(ns.db.char.trail or {}) do
+		if type(row.text) == "string" and row.text:find("bar macro written", 1, true)
+			and row.text:find("(why: cooldown)", 1, true) then why = true end
+	end
+	if not why then fail(scenario, "the trail does not say the bar macro was held back for a cooldown") end
 	Mock.printed = {}
 	casts = Mock.pressBar(2)
 	if #casts ~= 0 then fail(scenario, "a press in the last moments cast") end

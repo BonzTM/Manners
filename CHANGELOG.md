@@ -12,7 +12,10 @@
   minute the prompt puts an ask first, in a city too, one person a press (issue 89).
 
 ### Fixes
-- A passer-by the game refuses for line of sight now stays off the prompt for half a minute, then two and five minutes, instead of coming back every few seconds; your group and anyone you owe still come back quickly (issue 90).
+- A passer-by the game refuses for line of sight stays off the prompt for half a
+  minute, then two and five minutes; your group and anyone you owe come back
+  quickly as before (issue 90).
+- The full check-up says why the bar macro dropped back to its first line.
 
 ## 1.15.10
 

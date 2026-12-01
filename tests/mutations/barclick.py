@@ -136,7 +136,7 @@ mutate(C,
 
 # A flash about somebody else does not hold the macro back.
 mutate(C,
-       "\t\t\tif named and named ~= entry.name then return body.waitBody end\n",
+       "\t\t\tif named and named ~= entry.name then return Wait(\"the panel names someone else\") end\n",
        "",
        "barclick: the macro carries the cast under a flash about somebody else",
        expect=FLASH, script=S)
@@ -320,3 +320,10 @@ mutate("README.md",
        "`/click MannersPrompt LeftButton 1`; under it Manners writes",
        "barclick: the README gives the old macro",
        expect="README.md still gives the macro", script=V)
+
+# The trail no longer says why the bar macro dropped its cast (issue 90).
+mutate(C,
+       "\t\tif want == body.waitBody and body.why then line = line .. \" (why: \" .. body.why .. \")\" end\n",
+       "",
+       "barclick: the trail does not say why the bar macro held back",
+       expect="the trail does not say the bar macro was held back for a cooldown", script=S)
