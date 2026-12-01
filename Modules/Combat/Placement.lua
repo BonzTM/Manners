@@ -166,11 +166,23 @@ end
 local FIGHT = {
 	{ key = "@breakfree",
 		module = function() return ns.BreakFree end,
+		face = function() return ns.BreakFree.Face() end,
 		label = function() return L["Break free: %s"]:format(ns.BreakFree.Name() or "") end },
 	{ key = "@cure",
 		module = function() return ns.CureFight end,
+		face = function() return ns.CureFight.Face() end,
 		label = function() return L["Cures"] end },
 }
+
+-- A fight button's handle keeps a size of its own, as a card's does (Moments.lua's
+-- handle): a drag clears its anchors, and a handle sized only by them is left 0 x 0.
+local DressFace
+local function Cover(handle, button)
+	handle:ClearAllPoints()
+	handle:SetPoint("CENTER", button, "CENTER", 0, 0)
+	handle:SetSize(button:GetWidth(), button:GetHeight())
+	if handle.face then DressFace(handle) end
+end
 
 local function FightSpec(def, handle)
 	local spec = {}
@@ -200,19 +212,20 @@ local function FightSpec(def, handle)
 				if cx then SetSpot("@cure", cx, cy) end
 			end
 		end
-		if not SetSpot(def.key, x, y) then return false end
+		if not SetSpot(def.key, x, y) then
+			spec.restore()
+			return false
+		end
 		def.module().Replace()
 		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
-		handle:ClearAllPoints()
-		handle:SetAllPoints(Button())
+		Cover(handle, Button())
 		return true
 	end
 	function spec.back()
 		SetSpot(def.key, nil)
 		def.module().Replace()
 		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
-		handle:ClearAllPoints()
-		handle:SetAllPoints(Button())
+		Cover(handle, Button())
 	end
 	spec.backLabel = L["Reset position"]
 	-- The button follows its handle while it is dragged.
@@ -224,11 +237,23 @@ local function FightSpec(def, handle)
 	function spec.restore()
 		def.module().Replace()
 		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
-		handle:ClearAllPoints()
-		handle:SetAllPoints(Button())
+		Cover(handle, Button())
 	end
 	spec.hint = L["From the buff prompt's centre, in points: right and up are positive."]
 	return spec
+end
+
+function DressFace(h)
+	local def = h.fight
+	local file, name = def.face()
+	local size = h:GetWidth()
+	local db = Profile()
+	h.face.icon:SetTexture(file)
+	ns.MomentCard.DressSquare(h.face, Moments.CombatStyle(db.prompt), size)
+	-- Layout's GAP between boxes is 10: two names side by side meet and never overlap.
+	h.face.name:SetWidth(size + 10)
+	h.face.name:SetText(name or def.label())
+	h.face.frame:Show()
 end
 
 local function FightHandle(def)
@@ -242,6 +267,20 @@ local function FightHandle(def)
 	spots[def.key] = h
 	h.fight = def
 	Mover.Dress(h, FightSpec(def, h))
+	-- The look's face on the box, only while it is moved: the spell's icon in the combat
+	-- card look, its name under it.
+	local f = CreateFrame("Frame", nil, h)
+	f:SetAllPoints(h)
+	f:SetFrameLevel(h:GetFrameLevel() + 1)
+	h.moverArt:SetFrameLevel(h:GetFrameLevel() + 3)
+	h.face = { frame = f, shot = f:CreateTexture(nil, "ARTWORK", nil, 2), icon = f:CreateTexture(nil, "ARTWORK", nil, 1) }
+	h.face.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+	h.face.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	h.face.name:SetPoint("TOP", f, "BOTTOM", 0, -3)
+	h.face.name:SetJustifyH("CENTER")
+	h.face.name:SetWordWrap(true)
+	h.face.name:SetMaxLines(2)
+	f:Hide()
 	return h
 end
 
@@ -259,17 +298,18 @@ local function ShowFight()
 		local h = spots[def.key]
 		if FightShown(def) then
 			h = FightHandle(def)
-			h:ClearAllPoints()
-			h:SetAllPoints(def.module():Button())
+			Cover(h, def.module():Button())
 			h:EnableMouse(true)
 			h:Show()
 			h.moverArt:Show()
-			h.moverArt.name:SetText(def.label())
+			-- The name sits under the face, like the cards'.
+			h.moverArt.name:SetText("")
 			Mover.Paint(h)
 		elseif h then
 			h:EnableMouse(false)
 			h:Hide()
 			h.moverArt:Hide()
+			if h.face then h.face.frame:Hide() end
 			Mover.Deselect(h)
 		end
 	end
@@ -280,6 +320,7 @@ local function HideFight()
 		h:EnableMouse(false)
 		h:Hide()
 		h.moverArt:Hide()
+		if h.face then h.face.frame:Hide() end
 		Mover.Deselect(h)
 	end
 end

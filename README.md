@@ -94,7 +94,8 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
    (also with no combat action on) and the consumables button, each with an outline and a name on a
    light grid with a bar of tools. Drag one (the others stay put), nudge with the arrow keys, right-click
    to type a place; *Done* or Escape locks everything and brings you back to the
-   page you started from. A fight's start ends the move.
+   page you started from. Break free and the cure show their spell's icon in your
+   combat card look, the name under it, while you move them. A fight's start ends the move.
 2. **Put it on a key.** Set a key on Start here (**Options > Keybindings >
    Manners**), or press *Put Manners on an action bar* (`/manners macro`).
    A controller button works too.

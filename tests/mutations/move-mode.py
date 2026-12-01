@@ -53,8 +53,8 @@ mutate(M,
        "move-mode: a fight leaves the prompt unlocked, so the move comes back after it",
        expect=FIGHT, script=S)
 mutate(P,
-       "\t\tif not SetSpot(def.key, x, y) then return false end\n",
-       "\t\tif false then return false end\n",
+       "\t\tif not SetSpot(def.key, x, y) then\n",
+       "\t\tif false then\n",
        "move-mode: a dropped fight button's place is not kept",
        expect=BUTTONS, script=S)
 mutate("Modules/Combat/Layout.lua",
@@ -143,3 +143,42 @@ mutate(M,
        "\tif Mover.IsOpen(HOST) then return true end\n",
        "move-mode: Move over a mode already up does not bring the cards back",
        expect="a drop beside a scaled buff prompt was saved off where it landed", script=S)
+
+# A fight button's handle keeps a size of its own, and wears the combat card look's face.
+KEEP = N + "a click or a drag keeps break free and the cure on screen, their own size"
+FACE = N + "break free and the cure wear the card look with the spell's icon and name, only in the move"
+mutate(P,
+       "\thandle:SetSize(button:GetWidth(), button:GetHeight())\n",
+       "",
+       "move-mode: a fight handle has no size of its own",
+       expect=KEEP, script=S)
+mutate(P,
+       "\thandle:SetPoint(\"CENTER\", button, \"CENTER\", 0, 0)\n",
+       "\thandle:SetAllPoints(button)\n",
+       "move-mode: a fight handle sized only by its anchors",
+       expect=KEEP, script=S)
+mutate(P,
+       "\t\t\tspec.restore()\n\t\t\treturn false\n",
+       "\t\t\treturn false\n",
+       "move-mode: a refused drop leaves the button on its handle",
+       expect=KEEP, script=S)
+mutate(P,
+       "h.face.frame:Show()",
+       "",
+       "move-mode: the fight buttons show no face",
+       expect=FACE, script=S)
+mutate(P,
+       "\t\th.moverArt:Hide()\n\t\tif h.face then h.face.frame:Hide() end\n",
+       "\t\th.moverArt:Hide()\n",
+       "move-mode: a fight button's face outlives the move",
+       expect=FACE, script=S)
+mutate("Modules/Combat/MomentsCard.lua",
+       "\t\tshot:SetTexture(NEON_FILE)\n",
+       "",
+       "move-mode: the fight face ignores Neon",
+       expect=FACE, script=S)
+mutate(P,
+       "h.moverArt.name:SetText(\"\")",
+       "h.moverArt.name:SetText(def.label())",
+       "move-mode: the fight buttons keep the overlapping top label",
+       expect=FACE, script=S)

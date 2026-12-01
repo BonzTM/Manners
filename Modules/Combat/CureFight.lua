@@ -1394,6 +1394,12 @@ function ns.CureFightLines()
 end
 
 function CureFight:Button(index) return slots[index or 1].button end
+-- The first cure's icon and name, for the move mode's face.
+function CureFight.Face()
+	local list = ns.CureFightSpells and ns.CureFightSpells()
+	local first = list and list[1]
+	return first and first.cure.info and first.cure.info.icon or FALLBACK_ICON, first and first.name or nil
+end
 function CureFight:Header() return header end
 -- The cover over a button (shown while it is out of sight in a fight).
 function CureFight:Cover(index) return slots[index or 1].cover end

@@ -882,6 +882,8 @@ end
 function BreakFree:Button() return button end
 -- The spell it casts, for the move mode's label.
 function BreakFree.Name() local info = Known() return info and info.name or nil end
+-- Its icon and name, for the move mode's face.
+function BreakFree.Face() local info = Known() return info and info.icon or FALLBACK_ICON, info and info.name or nil end
 function BreakFree:Header() return header end
 -- What it shows: the spell's name over it, the key under it, the glow.
 function BreakFree:Look()

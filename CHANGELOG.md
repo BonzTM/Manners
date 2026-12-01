@@ -12,6 +12,7 @@
   minute the prompt puts an ask first, in a city too, one person a press (issue 89).
 
 ### Fixes
+- In the move mode, break free and the cure button no longer vanish when clicked or dragged, and they show their spell's icon in your combat card look, with the name under it.
 - A passer-by the game refuses for line of sight stays off the prompt for half a
   minute, then two and five minutes; your group and anyone you owe come back
   quickly as before (issue 90).

@@ -350,6 +350,45 @@ function Card.DressNeon(slot, w, h)
 	end
 end
 
+-- A fight button's face in the move mode (Placement.lua): the look's picture cut round its icon, the square button's size, or Neon's frame round the square. Out of a fight only.
+function Card.DressSquare(face, key, size)
+	if InCombatLockdown() then return end
+	local shot, icon = face.shot, face.icon
+	if key == Card.NEON then
+		shot:SetTexture(NEON_FILE)
+		shot:SetBlendMode("ADD")
+		shot:SetTexCoord(0, 1, 0, 1)
+		Over(shot, face.frame, NEON_INNER, size / (NEON_INNER.r - NEON_INNER.l))
+		icon:ClearAllPoints()
+		icon:SetAllPoints(face.frame)
+		return
+	end
+	local file, at = CardFile(key), Looks.PreviewIcon(key)
+	if not file then
+		file, at = CardFile(FALLBACK_LOOK), Looks.PreviewIcon(FALLBACK_LOOK)
+	end
+	shot:SetBlendMode("BLEND")
+	if at and file then
+		shot:SetTexture(file)
+		local pad = 0.15
+		local u = pad / Card.RATIO
+		shot:SetTexCoord(math.max(0, at.l - u), math.min(1, at.r + u), math.max(0, at.t - pad), math.min(1, at.b + pad))
+		shot:ClearAllPoints()
+		shot:SetAllPoints(face.frame)
+		local inset = math.floor(size * pad / ((at.b - at.t) + 2 * pad) + 0.5)
+		icon:ClearAllPoints()
+		icon:SetPoint("TOPLEFT", face.frame, "TOPLEFT", inset, -inset)
+		icon:SetPoint("BOTTOMRIGHT", face.frame, "BOTTOMRIGHT", -inset, inset)
+	else
+		shot:SetTexture(RING_SQUARE)
+		shot:SetTexCoord(0, 1, 0, 1)
+		shot:ClearAllPoints()
+		shot:SetAllPoints(face.frame)
+		icon:ClearAllPoints()
+		icon:SetAllPoints(face.frame)
+	end
+end
+
 -- The regions back as a look of the registry has them.
 function Card.UndressNeon(slot)
 	slot.neonOn, slot.neon = nil, nil

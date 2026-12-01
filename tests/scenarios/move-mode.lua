@@ -170,7 +170,7 @@ do
 		local handle = ns.Moments.Move.FightHandle("@breakfree")
 		if not handle then fail(scenario, "no mover for the break-free button") done() return end
 		if not (handle:IsShown() and handle.moverArt:IsShown()) then fail(scenario, "break free wears no outline in the move") end
-		if (handle.moverArt.name:GetText() or "") == "" then fail(scenario, "the outline on break free has no name") end
+		if (handle.face.name:GetText() or "") == "" then fail(scenario, "break free wears no name in the move") end
 		-- Dragged to 300 right and 200 up of the prompt: its own place is kept, nothing else moves.
 		local m = ns.db.profile.moments
 		local px, py = ns.Moments.PromptCentre()
@@ -279,7 +279,8 @@ do
 			return bx + button:GetWidth() + 10, by
 		end
 		ns.CureFight = { Applies = function() return true end, Button = function() return cure end,
-			Replace = function() replaced = replaced + 1 end }
+			Replace = function() replaced = replaced + 1 end,
+			Face = function() return "Interface\Icons\Spell_Nature_RemoveCurse", "Remove Lesser Curse" end }
 		PM.Begin()
 		local x0, y0 = buttonCentre(ns, button)
 		Mover.Nudge(PM.Handle(), 100, 0)
@@ -393,6 +394,149 @@ do
 			fail(scenario, "the card's place is a fraction: " .. tostring(at.x))
 		end
 		ns.PromptMove.Finish()
+	end
+	done()
+end
+
+-- Break free and the cure beside it, as the move shows them: the real break-free button and
+-- a stand-in cure (its own Replace puts it back on the prompt's anchor, as the real one does).
+local function fightPair(scenario)
+	local ns, button, p = forsaken(scenario)
+	if not ns then return nil end
+	-- The mock's textures forget their file: these keep it, as the frame tree's do.
+	local real = CreateFrame
+	rawset(_G, "CreateFrame", function(...)
+		local f = real(...)
+		local make = f.CreateTexture
+		f.CreateTexture = function(self, ...)
+			local t = make(self, ...)
+			local set = t.SetTexture
+			t.SetTexture = function(me, file, ...) me._file = file return set(me, file, ...) end
+			t.GetTexture = function(me) return me._file end
+			return t
+		end
+		return f
+	end)
+	ns.restoreCreate = function() rawset(_G, "CreateFrame", real) end
+	local PM = ns.PromptMove
+	local cure = CreateFrame("Button", nil, UIParent)
+	cure:SetSize(30, 30)
+	cure.GetCenter = function() return 1000, 400 end
+	ns.CureFight = { Applies = function() return true end, Button = function() return cure end,
+		Replace = function()
+			cure:ClearAllPoints()
+			cure:SetPoint("CENTER", PM.Anchor(), "CENTER", 0, 0)
+		end,
+		Face = function() return "Interface\Icons\Spell_Nature_RemoveCurse", "Remove Lesser Curse" end }
+	return ns, { ["@breakfree"] = button, ["@cure"] = cure }, p
+end
+
+do
+	local scenario = "move-mode: a click or a drag keeps break free and the cure on screen, their own size"
+	local ns, buttons = fightPair(scenario)
+	if ns then
+		local PM, Mover = ns.PromptMove, ns.Mover
+		PM.Begin()
+		local px, py = ns.Moments.PromptCentre()
+		for _, key in ipairs({ "@breakfree", "@cure" }) do
+			local h, button = ns.Moments.Move.FightHandle(key), buttons[key]
+			local function same(when)
+				if not (h:GetWidth() > 0 and h:GetHeight() > 0) then
+					fail(scenario, key .. " has no size " .. when .. ": " .. tostring(h:GetWidth()))
+				end
+				if h:GetWidth() ~= button:GetWidth() or h:GetHeight() ~= button:GetHeight() then
+					fail(scenario, key .. " is not the button's size " .. when)
+				end
+				if not (h:IsShown() and h.moverArt:IsShown()) then fail(scenario, key .. " is hidden " .. when) end
+			end
+			if not h then fail(scenario, "no handle for " .. key) break end
+			-- A click.
+			h:GetScript("OnMouseDown")(h, "LeftButton")
+			h:GetScript("OnMouseUp")(h, "LeftButton")
+			same("after a click")
+			-- A drag and a drop.
+			h:GetScript("OnDragStart")(h)
+			same("in a drag")
+			if not h.face.frame:IsShown() then fail(scenario, key .. " lost its face in a drag") end
+			h.GetCenter = function() return px + 120, py + 80 end
+			h:GetScript("OnDragStop")(h)
+			same("after a drop")
+			local last = h.points[#h.points]
+			if not (last and last[1] == "CENTER" and last[2] == button) then fail(scenario, key .. " does not hang on its button after a drop") end
+			local b = button.points[#button.points]
+			if not (b and b[1] == "CENTER" and b[2] == PM.Anchor()) then fail(scenario, key .. "'s button is left hanging on its handle after a drop") end
+			if Mover.Dragging() then fail(scenario, "a drop left the drag up") end
+			-- A drag let go of unsaved.
+			h:GetScript("OnDragStart")(h)
+			Mover.Cancel()
+			same("after a cancelled drag")
+			last = h.points[#h.points]
+			if not (last and last[1] == "CENTER" and last[2] == button) then fail(scenario, key .. " does not hang on its button after a cancel") end
+			b = button.points[#button.points]
+			if not (b and b[1] == "CENTER" and b[2] == PM.Anchor()) then fail(scenario, key .. "'s button is left on its handle after a cancel") end
+			if Mover.Dragging() then fail(scenario, "a cancel left the drag up") end
+			-- A drop the place is refused for (nothing to keep it in).
+			local m = ns.db.profile.moments
+			h:GetScript("OnDragStart")(h)
+			ns.db.profile.moments = false
+			h:GetScript("OnDragStop")(h)
+			ns.db.profile.moments = m
+			same("after a refused drop")
+			b = button.points[#button.points]
+			if not b or b[2] == h then fail(scenario, key .. "'s button is left on its handle after a refused drop") end
+		end
+		PM.Finish()
+		ns.CureFight = nil
+		ns.restoreCreate()
+	end
+	done()
+end
+
+do
+	local scenario = "move-mode: break free and the cure wear the card look with the spell's icon and name, only in the move"
+	local ns, buttons, p = fightPair(scenario)
+	if ns then
+		local PM = ns.PromptMove
+		local m = ns.db.profile.moments
+		p.iconSize, p.scale = 30, 1
+		m.look, m.cardSize = "neon", 135
+		local size = ns.CombatLayout.Size(p)
+		local alpha, shown = buttons["@breakfree"]:GetAlpha(), buttons["@breakfree"]:IsShown()
+		local want = { ["@breakfree"] = { "Will of the Forsaken", ns.BreakFree.Face() }, ["@cure"] = { "Remove Lesser Curse", ns.CureFight.Face() } }
+		PM.Begin()
+		for key, w in pairs(want) do
+			local h = ns.Moments.Move.FightHandle(key)
+			if not h then fail(scenario, "no handle for " .. key) break end
+			local f = h.face
+			if not f.frame:IsShown() then fail(scenario, key .. " shows no face") end
+			if f.icon:GetTexture() ~= w[2] then
+				fail(scenario, key .. "'s face is not the spell's icon: " .. tostring(f.icon:GetTexture()))
+			end
+			if not tostring(f.shot:GetTexture()):find("Card_neon", 1, true) then fail(scenario, key .. " wears no Neon frame: " .. tostring(f.shot:GetTexture())) end
+			if f.name:GetText() ~= w[1] then fail(scenario, key .. "'s name is " .. tostring(f.name:GetText())) end
+			if (h.moverArt.name:GetText() or "") ~= "" then fail(scenario, key .. " keeps the label above its corner") end
+			if h:GetWidth() ~= size then fail(scenario, key .. " is the card's size, not the button's: " .. tostring(h:GetWidth())) end
+			if f.name:GetWidth() ~= size + 10 then fail(scenario, key .. "'s name box is not the size and a gap wide: " .. tostring(f.name:GetWidth())) end
+		end
+		-- Another look: the picture of that look, the icon inset in it.
+		m.look = "glass"
+		PM.Finish()
+		PM.Begin()
+		for key in pairs(want) do
+			local f = ns.Moments.Move.FightHandle(key).face
+			if not tostring(f.shot:GetTexture()):find("Card_glass", 1, true) then fail(scenario, key .. " wears no glass picture: " .. tostring(f.shot:GetTexture())) end
+			local tl = f.icon.points and f.icon.points[1]
+			if not (tl and tl[1] == "TOPLEFT" and (tl[4] or 0) > 0) then fail(scenario, key .. "'s icon is not inset in the picture") end
+		end
+		PM.Finish()
+		for key in pairs(want) do
+			local h = ns.Moments.Move.FightHandle(key)
+			if h.face.frame:IsShown() then fail(scenario, key .. "'s face outlives the move") end
+		end
+		local b = buttons["@breakfree"]
+		if b:GetAlpha() ~= alpha or b:IsShown() ~= shown then fail(scenario, "the move changed break free's alpha or shown state") end
+		ns.CureFight = nil
+		ns.restoreCreate()
 	end
 	done()
 end

@@ -11,6 +11,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.10. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `move-fight` (item 91):** in the move mode the break-free and cure handles keep a size of their own (`Placement.lua` `Cover`, as the cards' handles do), so a click or a drag no longer leaves them 0 x 0 and the button hanging on them; a refused drop puts the button back; each wears a preview face (`Card.DressSquare`, the combat look's picture round the spell's icon, the name under it). Scenarios in `move-mode.lua`, mutations proven. Not merged.
 - **Unreleased, branch `refused-city` (item 90):** a passer-by refused for line of sight is held 30 / 120 / 300 s (`PASSER_SIGHT_STEPS`, `StoodAway`; `NoteRefusal`'s `passer` from the press's entry reason "nearby", kept on `RememberSettled`); group and favours owed keep `WHERE_STEPS`; the trail now writes the late re-filing. Scenarios `passer-sight.lua`, mutations proven. Not merged.
 - **Unreleased, branch `pack-ask` (item 89):** *Ask for my missing buffs now* (Who to buff
   under *Ask people for a buff I'm missing*, and the minimap menu; `Ask.Now`, `Ask.NowOpen`,

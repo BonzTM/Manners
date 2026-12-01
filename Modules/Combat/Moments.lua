@@ -1272,6 +1272,7 @@ local function CombatStyle(p)
 	if look ~= nil and look ~= "same" and ns.Looks and ns.Looks.Allowed()[look] then return look end
 	return p.style or "glass"
 end
+Moments.CombatStyle = CombatStyle
 
 -- Where the cards go, worked out before any is placed, in the cards' own units
 -- with the buff prompt's centre at 0, 0. A level cannot change in a fight, so a
