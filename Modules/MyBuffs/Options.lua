@@ -791,7 +791,7 @@ local function AddSelfControls(args)
 				type = "toggle",
 				name = L["Dampen Magic, Amplify Magic and Ice Barrier only when an enemy is near"],
 				desc = L["On: they are offered only when your target is an enemy you can attack, or an enemy's nameplate is on screen. Against nobody they only cost mana."],
-				order = 15.967,
+				order = 15.9665,
 				width = "full",
 				hidden = function()
 					for _, key in ipairs({ "dampenmagic", "amplifymagic", "icebarrier" }) do
