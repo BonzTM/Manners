@@ -232,6 +232,37 @@ local function OwnCastRanks(row)
 	return row.ranks
 end
 
+-- The ranks the Pack warning's click casts: the aspect picked in My own buffs when
+-- it is one of the fighting aspects, then the row's own list (Falcon, Iron Hawk,
+-- Hawk, Monkey). A pick of Cheetah, Pack or Viper falls back to the list.
+local function SwitchRanks(row)
+	local list = ns.OWN_BUFFS and ns.OWN_BUFFS[caps.class]
+	for _, family in ipairs(list or {}) do
+		if family.key == "aspect" then
+			local _, spell = ns.OwnPick(family)
+			if spell and type(spell.ranks) == "table" then
+				for _, key in ipairs(row.switchKeys or {}) do
+					if spell.key == key then
+						local out = {}
+						for _, id in ipairs(spell.ranks) do out[#out + 1] = id end
+						for _, id in ipairs(row.ranks) do out[#out + 1] = id end
+						return out
+					end
+				end
+			end
+		end
+	end
+	return row.ranks
+end
+
+-- Whether the player knows a rank the row watches.
+local function WatchKnown(row)
+	for _, id in ipairs(row.watch) do
+		if ActiveSpell(id) then return true end
+	end
+	return false
+end
+
 -- A name from the client, never typed. Rows whose first known rank has a name.
 function Moments.Learn()
 	-- The probe wipes caps first, so the last list is kept here.
@@ -264,8 +295,11 @@ function Moments.Learn()
 				out.byKey[row.key] = entry
 				out.n = out.n + 1
 			end
-		elseif BUILT[row.key] and row.ranks and not out.byKey[row.key] then
-			for _, rank in ipairs(row.own and OwnCastRanks(row) or row.ranks) do
+		elseif BUILT[row.key] and row.ranks and not out.byKey[row.key]
+			and (not row.watch or WatchKnown(row)) then
+			local casts = row.ranks
+			if row.packWarn then casts = SwitchRanks(row) elseif row.own then casts = OwnCastRanks(row) end
+			for _, rank in ipairs(casts) do
 				if ActiveSpell(rank) then
 					local name = ns.SpellNameFor(rank)
 					if type(name) == "string" and name ~= "" then
@@ -273,10 +307,10 @@ function Moments.Learn()
 							or ns.safecall(_G.GetSpellTexture, rank) or FALLBACK_ICON
 						local entry = { row = row, id = rank, name = name, icon = icon }
 						-- An own-buff row may share a spell with a generated row: its own button.
-						if out.byName[name] and not row.own then break end
+						if out.byName[name] and not row.own and not row.watch then break end
 						out.list[#out.list + 1] = entry
 						out.byKey[row.key] = entry
-						if not row.own then out.byName[name] = entry end
+						if not row.own and not row.watch then out.byName[name] = entry end
 						out.n = out.n + 1
 						break
 					end
@@ -305,10 +339,16 @@ end
 function Moments.IconOf(key)
 	local mine = caps.moments
 	local entry = mine and mine.byKey[key]
+	-- A warning is named for the spell it watches, its card keeps the click's icon.
+	for _, row in ipairs(ns.MOMENTS[caps.class] or {}) do
+		if row.key == key and row.watch then
+			return ns.safecall(_G.C_Spell and _G.C_Spell.GetSpellTexture, row.watch[1])
+		end
+	end
 	if entry and entry.icon then return entry.icon end
 	for _, row in ipairs(ns.MOMENTS[caps.class] or {}) do
 		if row.key == key and row.ranks then
-			return ns.safecall(_G.C_Spell and _G.C_Spell.GetSpellTexture, row.ranks[1])
+			return ns.safecall(_G.C_Spell and _G.C_Spell.GetSpellTexture, (row.watch or row.ranks)[1])
 		end
 	end
 	return nil
@@ -317,10 +357,10 @@ end
 function Moments.NameOf(key)
 	local mine = caps.moments
 	local entry = mine and mine.byKey[key]
-	if entry then return entry.name end
+	if entry and not entry.row.watch then return entry.name end
 	for _, row in ipairs(ns.MOMENTS[caps.class] or {}) do
 		if row.key == key and row.ranks then
-			local name = ns.SpellNameFor(row.ranks[1])
+			local name = ns.SpellNameFor((row.watch or row.ranks)[1])
 			if type(name) == "string" and name ~= "" then return name end
 		end
 	end
@@ -569,8 +609,8 @@ local function Route()
 	end
 	Moments.selected, Moments.yielded = best, yielded
 	local m = Profile() and Profile().moments
-	if best and best ~= before and Sense.fighting and type(m) == "table" and m.alertSound == true
-		and type(_G.PlaySound) == "function" then
+	if best and best ~= before and Sense.fighting and type(_G.PlaySound) == "function" and type(m) == "table"
+		and (m.alertSound == true or best.row.alert == "strong") then
 		ns.Guard("combat alert sound", _G.PlaySound, ALERT_SOUND)
 	end
 end
@@ -1074,6 +1114,7 @@ end
 Priority = function(slot)
 	local row, needs = slot.row, slot.needs or {}
 	local category = row and row.category
+	if category == "self_warning" then return 0 end
 	if category == "interrupt" or needs.casting or needs.interruptible then return 1 end
 	if needs.stuck or needs.impaired or row and row.key == "blink" then return 2 end
 	if category == "self_heal" or category == "party_heal" or category == "target_heal" then return 3 end
@@ -1607,7 +1648,7 @@ local function SetRegistered(on)
 			if slot.needs.stuck then wantControl = true end
 			if slot.needs.falling then wantMove = true end
 			-- An own buff kept by its record is read again when your auras change.
-			if slot.needs.owngone and slot.ownRoute == "watch" then wantOwnAura = true end
+			if (slot.needs.owngone or slot.needs.packup) and slot.ownRoute == "watch" then wantOwnAura = true end
 			if slot.row.calm then
 				-- The drink hears the bags always; the mana, movement and death events only
 				-- while a drink is in the bags (with none it is dark whatever they say).
@@ -1790,8 +1831,9 @@ function Moments:Refresh(keepLit)
 				slot.armed = true
 				SetIcon(slot, entry.icon)
 				-- An own-buff row shares its spell with no clock: its casts are OwnCast's own loop.
-				if entry.id and not entry.row.own then byId[entry.id] = slot end
-				if entry.row.own then Sense.OwnArm(slot, now) end
+				if entry.id and not entry.row.own and not entry.row.watch then byId[entry.id] = slot end
+				if entry.row.own or entry.row.watch then Sense.OwnArm(slot, now) end
+				if entry.row.watch and not InCombatLockdown() then slot.watchName = ns.SpellNameFor(entry.row.watch[1]) end
 				ReadKey(slot)
 				SetMouse(slot)
 				if entry.row.items then Sense.CountItems(slot) end
@@ -2158,7 +2200,7 @@ local function RegisterFight()
 				Register("UNIT_POWER_UPDATE", "player")
 				Register("UNIT_MAXPOWER", "player")
 			end
-			if needs.missingown or needs.owngone then auraPlayer = true end
+			if needs.missingown or needs.owngone or needs.packup then auraPlayer = true end
 			if needs.stuck and type(_G.C_LossOfControl) == "table" then
 				Register("LOSS_OF_CONTROL_ADDED")
 				Register("LOSS_OF_CONTROL_UPDATE")
@@ -2337,7 +2379,18 @@ end
 local function OwnRecast(id, now)
 	for n = 1, MAX do
 		local slot = slots[n]
-		if slot and slot.armed and slot.ownIds then
+		if slot and slot.armed and slot.ownIds and slot.row.packWarn then
+			if id ~= nil and Listed(slot.ownIds, id) then
+				Sense.OwnRecast(slot, now)
+				if Sense.fighting then
+					WakeOwn(slot, now)
+					Schedule()
+				end
+			elseif (id ~= nil and Listed(slot.row.others, id)) or Went(slot) then
+				Sense.OwnDropped(slot)
+				if Sense.fighting then Schedule() end
+			end
+		elseif slot and slot.armed and slot.ownIds then
 			if (id ~= nil and Listed(slot.ownIds, id)) or Went(slot) then
 				Sense.OwnRecast(slot, now)
 				if Sense.fighting then
@@ -2457,7 +2510,7 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 		if event == "UNIT_AURA" then
 			for n = 1, MAX do
 				local slot = slots[n]
-				if slot and slot.armed and slot.needs.owngone then slot.ownDirty = true end
+				if slot and slot.armed and (slot.needs.owngone or slot.needs.packup) then slot.ownDirty = true end
 			end
 			return SchedulePeace()
 		end
@@ -2468,7 +2521,7 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 			local now = GetTime()
 			for n = 1, MAX do
 				local slot = slots[n]
-				if slot and slot.armed and slot.needs.owngone then Sense.OwnAura(slot, a, now) end
+				if slot and slot.armed and (slot.needs.owngone or slot.needs.packup) then Sense.OwnAura(slot, a, now) end
 			end
 		end
 		return Schedule()

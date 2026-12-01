@@ -105,6 +105,7 @@ local function Words(slot)
 	end
 	if category == "self_resource" then return Pair(L["your resource is low"]) end
 	if category == "self_buff" then return Pair(L["your own buff is gone"]) end
+	if category == "self_warning" then return Pair(L["your %s is on"]:format(slot.watchName or "")) end
 	return Pair(L["combat need detected"])
 end
 
@@ -402,6 +403,7 @@ function Card.Pulse(slot, on)
 	local flare, pulse = slot.flare, slot.pulse
 	local m = ns.db and ns.db.profile and ns.db.profile.moments
 	local level = type(m) == "table" and m.alert or "pulse"
+	if slot.row and slot.row.alert == "strong" then level = "strong" end
 	local lib = ns.Prompt and ns.Prompt.lib
 	local steady = lib and lib.FullEffects and not lib.FullEffects()
 	if slot.neon then

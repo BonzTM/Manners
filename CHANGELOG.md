@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+- **Pack off, in a fight:** *Warn me in a fight while my Aspect of the Pack is on*
+  (Combat page, Actions to offer) flashes a card while your own Pack is up; one
+  click switches to your fighting aspect. Off until you turn it on.
+
 ## 1.15.10
 
 *30 November 2026*

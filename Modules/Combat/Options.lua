@@ -94,6 +94,7 @@ local GROUPS = {
 	party_heal = { order = 4, title = L["Healing"], key = "combat.heal" },
 	self_heal = { order = 4, title = L["Healing"], key = "combat.heal" },
 	self_resource = { order = 5, title = L["Resource and recovery"], key = "combat.resource" },
+	self_warning = { order = 0.5, title = L["Warnings"], key = "combat.warn" },
 	self_buff = { order = 5.5, title = L["My own buffs"], key = "combat.ownbuff" },
 	other = { order = 6, title = L["Other combat actions"], key = "combat.other" },
 }
@@ -121,6 +122,9 @@ local function ActionDescription(row)
 	end
 	if category == "enemy_dispel" or ActionGroup(row) == "enemy_dispel" then
 		return L["Detected when: a hostile target has a beneficial effect this action can remove, and the action is ready and in range."]
+	end
+	if category == "self_warning" then
+		return L["Detected when: your own Aspect of the Pack is on in a fight. It is read as the fight starts and followed by your aspect casts in it. One click casts your fighting aspect in its place, which ends the Pack and its daze."]
 	end
 	if category == "self_buff" then
 		return L["Detected when: your own buff is gone in a fight and can be cast again. The game's own aura read decides where it allows one; where it does not, Manners keeps its own record of the buff and stays dark when it cannot tell."]
@@ -493,7 +497,12 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 			grouped[definition.key].items[#grouped[definition.key].items + 1] = path
 			args[toggle] = {
 				type = "toggle",
-				name = function() return ns.Moments.NameOf(row.key) or row.key end,
+				name = function()
+					if row.packWarn then
+						return L["Warn me in a fight while my %s is on"]:format(ns.SpellNameFor(13159) or row.key)
+					end
+					return ns.Moments.NameOf(row.key) or row.key
+				end,
 				image = function() return ns.Moments.IconOf(row.key) end,
 				desc = function()
 					return ActionDescription(row) .. "\n\n"
@@ -631,6 +640,7 @@ do
 		-- Asked for as a "grid" of cards, or "columns".
 		if type(layout.keywords) == "table" then
 			layout.keywords["appearance.combatActionPerLine"] = L["grid columns rows wrap line cards per row"]
+			layout.keywords["appearance.momentPackwarn"] = L["pack aspect daze dazed stun warning hunter"]
 		end
 		if type(layout.units) == "table" then
 			layout.units["appearance.combatActionSize"] = { kind = "percent" }

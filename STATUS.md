@@ -11,6 +11,11 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.10. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `pack-ask` (item 88):** *Warn me in a fight while my Aspect of the
+  Pack is on* (`Modules/Combat/OwnBuffs.lua` `packwarn`, category `self_warning`, off,
+  Warnings on the Combat page; `Sense.packup`, only your OWN Pack by `sourceUnit`; the click
+  casts Hawk or the picked fighting aspect, which replaces the Pack). From a CurseForge
+  comment (TavernFire). Scenarios `combat-packwarn.lua`, mutations proven. Not merged.
 - **In 1.15.10:** issue 85 (Forever, every fight: the target aura reads of the Dispel /
   Purge / Spellsteal / Freedom cards threw "Auras cannot be accessed when secret";
   MomentsSense `GuardedWalk`, one pcall a walk, blind on refusal); the buffs given box

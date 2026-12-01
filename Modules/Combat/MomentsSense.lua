@@ -583,7 +583,9 @@ end
 
 -- Under one pcall: "up" (FOUND holds the aura's facts), "gone" or "blind".
 -- `first` is the rank last seen worn, read ahead of the rest.
-local function ReadOwn(ids, first, found)
+-- `mine`: only an aura of yours counts (Aspect of the Pack another hunter put on you
+-- is blind, as is a source the game hides).
+local function ReadOwn(ids, first, found, mine)
 	local auras = _G.C_UnitAuras
 	local read = type(auras) == "table" and auras.GetUnitAuraBySpellID or nil
 	if type(read) ~= "function" then return "blind" end
@@ -595,6 +597,10 @@ local function ReadOwn(ids, first, found)
 			local aura = read("player", id)
 			if Secret(aura) then return "blind" end
 			if type(aura) == "table" then
+				if mine then
+					local src = plain(aura.sourceUnit)
+					if not (type(src) == "string" and _G.UnitIsUnit(src, "player") == true) then return "blind" end
+				end
 				found.id = id
 				found.instance = plain(aura.auraInstanceID)
 				local ends = plain(aura.expirationTime)
@@ -614,7 +620,7 @@ end
 -- Armed out of a fight: the ids the row watches (every rank of its family), the
 -- route, and each rank's secrecy level for /manners debug.
 function Sense.OwnArm(slot, now)
-	local ids = slot.row.ranks or {}
+	local ids = slot.row.watch or slot.row.ranks or {}
 	slot.ownIds = ids
 	local secrets = _G.C_Secrets
 	local ask = type(secrets) == "table" and secrets.GetSpellAuraSecrecy or nil
@@ -639,7 +645,7 @@ end
 function Sense.OwnWatch(slot, now)
 	local own = slot.own
 	if not own or slot.ownRoute ~= "watch" then return end
-	local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND)
+	local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND, slot.row.mine)
 	if not ok then return end
 	if status == "up" then
 		own.worn = FOUND.id
@@ -720,7 +726,7 @@ function Sense.owngone(slot, now)
 	local own = slot.own
 	if not (own and slot.ownIds) then return "blind", "your own buff's record" end
 	if slot.ownRoute == "plain" then
-		local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND)
+		local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND, slot.row.mine)
 		if not ok or status == "blind" then return "blind", "your auras" end
 		if status == "up" then
 			own.worn = FOUND.id
@@ -732,6 +738,31 @@ function Sense.owngone(slot, now)
 	if own.endsAt and now >= own.endsAt then return "yes" end
 	if own.instance or own.endsAt then return "no", "your own buff is up (by its record)" end
 	return "blind", "no record of your own buff"
+end
+
+-- A cast or a press took the Pack down: gone, whatever the record said.
+function Sense.OwnDropped(slot)
+	local own = slot.own
+	if not own then return end
+	own.gone, own.instance, own.endsAt, own.adoptUntil = true, nil, nil, nil
+end
+
+-- The Pack warning: lit while the player's OWN Aspect of the Pack is on.
+function Sense.packup(slot, now)
+	local own = slot.own
+	if not (own and slot.ownIds) then return "blind", "your aspect's record" end
+	if slot.ownRoute == "plain" then
+		local ok, status = ns.safecallok(ReadOwn, slot.ownIds, own.worn, FOUND, true)
+		if not ok or status == "blind" then return "blind", "your auras" end
+		if status == "up" then
+			own.worn = FOUND.id
+			return "yes"
+		end
+		return "no", "your Aspect of the Pack is off"
+	end
+	if own.gone == false then return "yes" end
+	if own.gone == true then return "no", "your Aspect of the Pack is off (by its record)" end
+	return "blind", "no record of your aspect"
 end
 
 -- For /manners debug: the route and each rank's secrecy level.
@@ -1597,6 +1628,7 @@ Sense.WORDS = {
 	removable = "a buff you can remove", impaired = "your friendly target is slowed or rooted",
 	schoolhit = "your target casts that kind, or that kind of damage just hit you", calm = "out of a fight", drinkheld = "a drink in your bags",
 	still = "standing still", notdrinking = "not drinking already", owngone = "your own buff is gone",
+	packup = "your Aspect of the Pack is on",
 }
 
 -- "lit", "game" or "dark" and, for dark, why; the third answer names what was

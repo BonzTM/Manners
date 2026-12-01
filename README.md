@@ -208,6 +208,7 @@ it meanwhile. In the Combat module, *My own buffs* on the Combat page (in *Actio
 to offer*) has one switch for each of Inner Fire, Lightning or Water Shield, your
 armor, Demon Skin or Armor and Shadowguard: switched on, its card lights in a fight
 only once that buff is found gone, and one click casts it again. Off until you turn it on.
+For a hunter, *Warn me in a fight while my Aspect of the Pack is on* (Combat page, Actions to offer, Warnings) flashes a card whenever your own Pack is up in a fight; one click switches you to Aspect of the Hawk, or the aspect you picked in My own buffs. Off until you turn it on.
 
 ### Look
 Four short tabs: *Panel style* (the look, its own settings, the icon), *Position*

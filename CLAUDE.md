@@ -76,7 +76,7 @@ function, switch and test named. Change both together.
   visible: its own look, size and alert can be picked in In a fight, and the
   whole panel clicks. Interrupts take one click on a detected cast; other
   secret-only needs keep their guarded path, and an own-buff card (off) lights only
-  on a plain read or a kept record of the buff gone. Nothing Manners chooses may keep break-free from showing
+  on a plain read or a kept record of the buff gone, and the Pack warning only on one of your own Pack. Nothing Manners chooses may keep break-free from showing
   and being pressed when needed; the cure button is the other way round,
   nothing of it on screen for nothing (its optional route of the prompt's key, and of the key of a bar button holding the Manners macro, is
   an override binding set at the pull only when the prompt holds nothing, cleared at the release;

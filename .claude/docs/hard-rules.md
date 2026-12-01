@@ -145,7 +145,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   withholds (or calls every rank NeverSecret), else a record kept out of a fight
   (instance, end time, a plain removed list, your own recast) and blind, so dark,
   with none; a secret removed list is never read as a removal and `/manners debug`
-  names each row's route and rank secrecy.
+  names each row's route and rank secrecy, and the Pack warning lights only on a plain read or kept record of your own Pack.
   Gone in 1.12, when Manners went back to its essentials: the fight key (*In a
   fight, my key casts*, `Prompt/FightKey.lua`), *No flashes in a fight* and
   *Dim the prompt in combat*; ClampSettings lets their saved fields go (it
