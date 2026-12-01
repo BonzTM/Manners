@@ -396,6 +396,9 @@ local defaults = {
 		verbose = false,
 		-- Stronger than verbose: not one line of its own in chat (addon:Print).
 		silentChat = false,
+		-- A small box always on screen with the count of buffs given
+		-- (LedgerBox.lua, GitHub issue 87). Off: nothing new shows unasked.
+		givenBox = false,
 		-- Which chat window the lines go to ("Send Manners messages to"): a
 		-- tab's name, "" for the default one (ns.ChatFrame).
 		chat = { frame = "" },
@@ -7099,6 +7102,8 @@ function addon:RefreshConfig(event)
 	-- Guarded like the login's: a profile the clamp could not mend must not
 	-- take the scanner below with it.
 	ns.Guard("ApplyStyle on profile change", ns.Prompt.ApplyStyle, ns.Prompt)
+	-- The box of buffs given follows the new profile's switch (givenBox).
+	if ns.LedgerBox then ns.Guard("given box", ns.LedgerBox.Refresh) end
 	ns.Prompt:InvalidateMacro()
 	-- Guarded: nil if Options/Launcher.lua failed to load, and a throw here
 	-- would take StartScanner with it.

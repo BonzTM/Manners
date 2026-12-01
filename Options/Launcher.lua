@@ -891,6 +891,10 @@ local function FillLauncherMenu(root)
 	if ns.Ledger then
 		root:CreateButton(L["Open the ledger"], Act(function() ns.Ledger.Show() end))
 	end
+	if ns.LedgerBox then
+		Check(root, L["Show a small box with my buffs given"], function() return ns.db.profile.givenBox == true end,
+			function() ns.LedgerBox.Set(ns.db.profile.givenBox ~= true) end)
+	end
 
 	Divider(root)
 	-- Greyed out in a fight as it is on the options page: ToggleTest refuses to

@@ -154,6 +154,11 @@ Who buffed you, what you gave back, and who you buffed first: the last
 beside it to jump there, or use the arrow buttons at the foot of the window to
 go to the top or the bottom of a long list.
 
+For the count without the window, turn on *Show a small box with my buffs
+given* (General, under Favour ledger, or the minimap button's menu): a small
+box, always on screen, with today's buffs given and the count in all. Drag it
+where you like; a click opens the ledger.
+
 <img src=".github/media/manners-ledger.png" alt="The favour ledger: today's count and all-time totals, then rows of favours still owed, returned and let go, and buffs given to the group and to strangers" width="640">
 
 ## The prompt's look

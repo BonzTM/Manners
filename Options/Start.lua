@@ -1524,6 +1524,17 @@ function Page.BuildStartTab()
 				-- and Show raises the ledger above this one.
 				func = function() ns.Ledger.Show() end,
 			},
+			-- The small box of buffs given, always on screen (LedgerBox.lua).
+			givenBox = {
+				type = "toggle",
+				name = L["Show a small box with my buffs given"],
+				desc = L["Today's count and the count in all, always on screen. Drag it to move it; a click opens the ledger."],
+				order = 63,
+				width = "full",
+				hidden = function() return not ns.LedgerBox end,
+				get = function() return ns.db.profile.givenBox == true end,
+				set = function(_, v) ns.LedgerBox.Set(v) end,
+			},
 			modules = {
 				type = "description",
 				name = function()

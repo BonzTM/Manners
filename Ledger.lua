@@ -645,6 +645,8 @@ local Render -- the window's, defined with it below
 
 local function Changed()
 	if Render then Render() end
+	-- The small box of buffs given (LedgerBox.lua), when it is switched on.
+	if ns.LedgerBox then ns.Guard("given box", ns.LedgerBox.Refresh) end
 	-- The General tab prints the same numbers, and AceConfig only asks for
 	-- them while it is drawing. Repainted only while that tab is on screen,
 	-- because a repaint rebuilds the whole page, controls the player may be

@@ -53,6 +53,7 @@ Phrases.lua
 Ask.lua
 ThankPress.lua
 Ledger.lua
+LedgerBox.lua
 AutoProfile.lua
 WhatsNew.lua
 Looks\Looks.lua
