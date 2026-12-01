@@ -135,7 +135,7 @@ local START_PAGE = {
 	-- Step 2: where the key stands first, then the box that sets it, and the
 	-- switch of the reminder that says how (tests/scenarios/menu.lua).
 	"general.bindStatus", "general.bindKey", "general.makeMacro", "general.openBindings", "general.keyReminder",
-	"general.ledgerSummary", "general.ledgerOpen",
+	"general.ledgerSummary", "general.ledgerOpen", "general.givenBox",
 	"general.minimap", "general.verbose", "general.silentChat",
 	-- Which chat window the lines go to (tests/scenarios/chatframe.lua).
 	"general.chatFrame",
