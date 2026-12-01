@@ -8,23 +8,24 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*1 December 2026. Last release: 1.15.10. Installed in the game (`_forever_`; the
+*1 December 2026. Last release: 1.15.11. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
-- **Unreleased, branch `move-fight` (item 91):** in the move mode the break-free and cure handles keep a size of their own (`Placement.lua` `Cover`, as the cards' handles do), so a click or a drag no longer leaves them 0 x 0 and the button hanging on them; a refused drop puts the button back; each wears a preview face (`Card.DressSquare`, the combat look's picture round the spell's icon, the name under it). Scenarios in `move-mode.lua`, mutations proven. Not merged.
-- **Unreleased, branch `refused-city` (item 90):** a passer-by refused for line of sight is held 30 / 120 / 300 s (`PASSER_SIGHT_STEPS`, `StoodAway`; `NoteRefusal`'s `passer` from the press's entry reason "nearby", kept on `RememberSettled`); group and favours owed keep `WHERE_STEPS`; the trail now writes the late re-filing. Scenarios `passer-sight.lua`, mutations proven. Not merged.
-- **Unreleased, branch `pack-ask` (item 89):** *Ask for my missing buffs now* (Who to buff
-  under *Ask people for a buff I'm missing*, and the minimap menu; `Ask.Now`, `Ask.NowOpen`,
-  `ns.AskWanted`): a one-minute window in which the ask leads the prompt (`Ask.NOW_PRIORITY`
-  -1) and the city rule, the two-minute rest and the half-minute arrival stand aside; the off
-  switch is not needed, fight, battleground, ten-minute and never-offer rules hold; no setting
-  is written. From a CurseForge comment (broodwave). Scenarios `ask-now.lua`, mutations
-  proven. Not merged. The ask's own city rule was never the giving switches (point 1 holds).
-- **Unreleased, branch `pack-ask` (item 88):** *Warn me in a fight while my Aspect of the
-  Pack is on* (`Modules/Combat/OwnBuffs.lua` `packwarn`, category `self_warning`, off,
-  Warnings on the Combat page; `Sense.packup`, only your OWN Pack by `sourceUnit`; the click
-  casts Hawk or the picked fighting aspect, which replaces the Pack). From a CurseForge
-  comment (TavernFire). Scenarios `combat-packwarn.lua`, mutations proven. Not merged.
+- **In 1.15.11:** the Pack warning (#88, `OwnBuffs.lua` `packwarn`, off, only your own Pack
+  by `sourceUnit`, the click casts your fighting aspect); *Ask for my missing buffs now*
+  (#89, `Ask.Now`, a one-minute window, no setting); passers-by refused for line of sight
+  held 30 / 120 / 300 s (#90, `PASSER_SIGHT_STEPS`), the late reason in the trail; Ice
+  Barrier under Myself (owner, optIn, brief); move mode's break free and cure keep their
+  size and wear their spell's face (#91, `Placement.lua` `Cover`, `Card.DressSquare`).
+  All closed; TavernFire and broodwave answered on CurseForge (201s).
+- **Open from #90:** the bar macro written twice every 5 s for five minutes (owner's
+  trail, Dampen Magic on yourself, Undercity). Not found in the code; the trail now says
+  why (`bar macro written: ... (why: cooldown / prompt hidden / ...)`). Next check-up
+  that shows it names the cause; "cooldown" would point at `CastReady` on Forever.
+- **Watch out:** the 1.15.11 release stopped once on CI: the CHANGELOG section had no
+  `*date*` line under its heading (whatsnew scenario). Put the date under `## Unreleased`
+  before releasing. A workflow builder's stash left a worktree all CRLF once, which made
+  14 mutations MISSED after a merge: `grep -l $''` and re-checkout if prove disagrees.
 - **In 1.15.10:** issue 85 (Forever, every fight: the target aura reads of the Dispel /
   Purge / Spellsteal / Freedom cards threw "Auras cannot be accessed when secret";
   MomentsSense `GuardedWalk`, one pcall a walk, blind on refusal); the buffs given box
