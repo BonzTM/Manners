@@ -354,7 +354,10 @@ end
 function Card.DressSquare(face, key, size)
 	if InCombatLockdown() then return end
 	local shot, icon = face.shot, face.icon
+	-- The icon over the look's picture (its placeholder tile is opaque); Neon's frame over the icon.
+	icon:SetDrawLayer("ARTWORK", 3)
 	if key == Card.NEON then
+		shot:SetDrawLayer("OVERLAY", 0)
 		shot:SetTexture(NEON_FILE)
 		shot:SetBlendMode("ADD")
 		shot:SetTexCoord(0, 1, 0, 1)
@@ -367,6 +370,7 @@ function Card.DressSquare(face, key, size)
 	if not file then
 		file, at = CardFile(FALLBACK_LOOK), Looks.PreviewIcon(FALLBACK_LOOK)
 	end
+	shot:SetDrawLayer("ARTWORK", 0)
 	shot:SetBlendMode("BLEND")
 	if at and file then
 		shot:SetTexture(file)

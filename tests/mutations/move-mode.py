@@ -182,3 +182,8 @@ mutate(P,
        "h.moverArt.name:SetText(def.label())",
        "move-mode: the fight buttons keep the overlapping top label",
        expect=FACE, script=S)
+mutate("Modules/Combat/MomentsCard.lua",
+       "\ticon:SetDrawLayer(\"ARTWORK\", 3)\n",
+       "\ticon:SetDrawLayer(\"ARTWORK\", 0)\n",
+       "move-mode: the look's picture is drawn over the fight face's icon",
+       expect=FACE, script=S)

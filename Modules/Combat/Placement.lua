@@ -273,7 +273,7 @@ local function FightHandle(def)
 	f:SetAllPoints(h)
 	f:SetFrameLevel(h:GetFrameLevel() + 1)
 	h.moverArt:SetFrameLevel(h:GetFrameLevel() + 3)
-	h.face = { frame = f, shot = f:CreateTexture(nil, "ARTWORK", nil, 2), icon = f:CreateTexture(nil, "ARTWORK", nil, 1) }
+	h.face = { frame = f, shot = f:CreateTexture(nil, "ARTWORK", nil, 0), icon = f:CreateTexture(nil, "ARTWORK", nil, 3) }
 	h.face.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 	h.face.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	h.face.name:SetPoint("TOP", f, "BOTTOM", 0, -3)

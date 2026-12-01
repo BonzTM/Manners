@@ -525,6 +525,9 @@ do
 		for key in pairs(want) do
 			local f = ns.Moments.Move.FightHandle(key).face
 			if not tostring(f.shot:GetTexture()):find("Card_glass", 1, true) then fail(scenario, key .. " wears no glass picture: " .. tostring(f.shot:GetTexture())) end
+			if not ((f.icon._sublevel or 0) > (f.shot._sublevel or 0) and f.icon._layer == f.shot._layer) then
+				fail(scenario, key .. "'s icon is not drawn over the look's picture")
+			end
 			local tl = f.icon.points and f.icon.points[1]
 			if not (tl and tl[1] == "TOPLEFT" and (tl[4] or 0) > 0) then fail(scenario, key .. "'s icon is not inset in the picture") end
 		end
