@@ -101,7 +101,7 @@ mutate("Queue.lua",
 
 # And its queue is handed back without somebody to ask.
 mutate("Queue.lua",
-       "\t\tif db.sources.ask == true and ns.AskInto then return ns.AskInto(ns.Courtesy.Alone(SelfEntry(db, candidates, now, neverVerdict), now, inTown, manaHoldsAsked)) end\n",
+       "\t\tif ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(ns.Courtesy.Alone(SelfEntry(db, candidates, now, neverVerdict), now, inTown, manaHoldsAsked)) end\n",
        "",
        "courtesy-review: nobody asked while a courtesy stands",
        expect=ASK, script=S)

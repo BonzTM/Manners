@@ -888,6 +888,9 @@ local function FillLauncherMenu(root)
 
 	Divider(root)
 	FillWhoIsNext(root:CreateButton(L["Who's next"]))
+	-- The one-minute ask (Ask.lua): works with asking off, never in a fight.
+	local askNow = root:CreateButton(FightLabel(L["Ask for my missing buffs now"], fight), Act(function() ns.Ask.Now() end))
+	if fight then HeldForFight(askNow) end
 	if ns.Ledger then
 		root:CreateButton(L["Open the ledger"], Act(function() ns.Ledger.Show() end))
 	end

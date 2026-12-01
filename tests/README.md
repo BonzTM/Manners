@@ -336,7 +336,7 @@ The menu pass has a scenario file of its own for each step, `menupass-search`,
 `GROUPS` and `window-classes.lua`'s `TABLE`.
 
 The features of 1.11.25 each have a file of their own too: `res.lua`,
-`cures.lua`, `courtesy.lua`, `services-utilities.lua`, `ask.lua`, `raidsplit.lua`, `battleground.lua`,
+`cures.lua`, `courtesy.lua`, `services-utilities.lua`, `ask.lua`, `ask-now.lua`, `raidsplit.lua`, `battleground.lua`,
 `battle-tracking.lua`, `bg-hidden.lua`, `grouppets.lua`, `journalpet.lua` and
 `resting-hint.lua`, with the mutation file of the same name.
 

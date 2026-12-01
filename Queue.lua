@@ -3314,13 +3314,13 @@ function ns.BuildQueue(watch)
 	-- A courtesy asked for (Courtesy.lua: water, a portal) is no buff, and is offered with none to give; with a spell only a request names, the walk below adds it.
 	-- Not with a cure to offer, which the walk reads, nor in a battleground's fight: both are the lines below. And somebody to ask (Ask.lua) still follows it.
 	if #candidates == 0 and not (askOnly and #askOnly > 0) and battle ~= "fight" and not curesScanned and ns.Courtesy and ns.Courtesy.Standing(now) then
-		if db.sources.ask == true and ns.AskInto then return ns.AskInto(ns.Courtesy.Alone(SelfEntry(db, candidates, now, neverVerdict), now, inTown, manaHoldsAsked)) end
+		if ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(ns.Courtesy.Alone(SelfEntry(db, candidates, now, neverVerdict), now, inTown, manaHoldsAsked)) end
 		return ns.Courtesy.Alone(SelfEntry(db, candidates, now, neverVerdict), now, inTown, manaHoldsAsked)
 	end
 	if #candidates == 0 and not (askOnly and #askOnly > 0 and ns.RequestStanding(now)) and not curesScanned then
 		local own = SelfEntry(db, candidates, now, neverVerdict)
 		-- Somebody to ask for a buff instead (Ask.lua), behind your own.
-		if db.sources.ask == true and ns.AskInto then return ns.AskInto(own and { own } or {}, own and {} or true) end
+		if ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(own and { own } or {}, own and {} or true) end
 		if own then return { own }, {} end
 		return {}, true
 	end
@@ -4203,6 +4203,6 @@ function ns.BuildQueue(watch)
 	end)
 
 	-- Somebody to ask for a buff (Ask.lua), last of everything.
-	if db.sources.ask == true and ns.AskInto then return ns.AskInto(queue, rejected) end
+	if ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(queue, rejected) end
 	return queue, rejected
 end

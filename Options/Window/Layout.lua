@@ -685,6 +685,7 @@ ns.WindowLayout = {
 				-- the ask is said, gone while it is off.
 				{ key = "click.asking", title = L["Asking for a buff"], home = true, items = {
 					"who.ask",
+					{ "who.askNow", indent = true },
 					{ "who.askChannel", indent = true },
 					{ "who.askLine", indent = true },
 					-- The order a paladin's blessings are asked for, as the buff
@@ -1204,6 +1205,7 @@ ns.WindowLayout = {
 		["click.phrases"] = L["custom own reply replies message messages phrase phrases rp roleplay text words"],
 		["click.mixedLines"] = L["custom own reply replies message messages phrase phrases rp roleplay text words"],
 		["who.askOwn"] = L["custom own reply message words text"],
+		["who.askNow"] = L["ask request buff missing now city button"],
 		["advanced.format"] = L["custom own words text message wording"],
 		["who.neverAdd"] = L["blacklist ignore never block"],
 		["who.neverPaste"] = L["paste import copy list names"],

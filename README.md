@@ -34,7 +34,9 @@ of Pandaria Classic** and **retail**, in nine languages.
 - **Asking.** A press whispers one polite line to somebody who could give you
   a buff you lack. *Wait between asks* (two minutes by default, 0 for none),
   *Someone I target can be asked at once* and *Lowest level to ask* set the
-  pace for a trip round town.
+  pace for a trip round town. *Ask for my missing buffs now* (Who to buff, and
+  the minimap menu) puts an ask first for a minute, in a city too, one person a
+  press, even with asking switched off.
 - **A blessing for each class.** A paladin picks the blessing each class is
   offered first.
 - **Profiles that switch by themselves** for the world, dungeons, raids and

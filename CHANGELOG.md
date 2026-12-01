@@ -7,6 +7,10 @@
   (Combat page, Actions to offer) flashes a card while your own Pack is up; one
   click switches to your fighting aspect. Off until you turn it on.
 
+### Asking for buffs
+- **Ask for my missing buffs now** (Who to buff, and the minimap menu): for a
+  minute the prompt puts an ask first, in a city too, one person a press (issue 89).
+
 ## 1.15.10
 
 *30 November 2026*

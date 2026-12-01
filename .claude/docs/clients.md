@@ -301,7 +301,9 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
   target), `entry.cure` (`Modules/Combat/Cures.lua`: the kind removed, in the person's one
   place in the queue at 1.25), `entry.courtesy` (Courtesy.lua: a plan with its
   `stage`, conjure or trade, under the reason "asked"), `entry.ask` (Ask.lua:
-  last of everything at 9, a spoken line and no cast) and `entry.pet` with
+  last of everything at 9, a spoken line and no cast; while the one-minute
+  "Ask for my missing buffs now" window is open, `Ask.NOW_PRIORITY` -1, first
+  in the queue, with the city rule, the rest wait and the arrival wait set aside) and `entry.pet` with
   `entry.owner` (Queue.lua: a group member's pet, with `sources.pets`,
   targeted by its own name). A sixth, `entry.thank` (ThankPress.lua: a
   thank-you waiting for a press at 2.5, the id of the thank parked, nothing

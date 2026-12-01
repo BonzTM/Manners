@@ -11,6 +11,13 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.10. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `pack-ask` (item 89):** *Ask for my missing buffs now* (Who to buff
+  under *Ask people for a buff I'm missing*, and the minimap menu; `Ask.Now`, `Ask.NowOpen`,
+  `ns.AskWanted`): a one-minute window in which the ask leads the prompt (`Ask.NOW_PRIORITY`
+  -1) and the city rule, the two-minute rest and the half-minute arrival stand aside; the off
+  switch is not needed, fight, battleground, ten-minute and never-offer rules hold; no setting
+  is written. From a CurseForge comment (broodwave). Scenarios `ask-now.lua`, mutations
+  proven. Not merged. The ask's own city rule was never the giving switches (point 1 holds).
 - **Unreleased, branch `pack-ask` (item 88):** *Warn me in a fight while my Aspect of the
   Pack is on* (`Modules/Combat/OwnBuffs.lua` `packwarn`, category `self_warning`, off,
   Warnings on the Combat page; `Sense.packup`, only your OWN Pack by `sourceUnit`; the click

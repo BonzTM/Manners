@@ -1542,7 +1542,7 @@ function ns.CanCastAnything()
 	if caps.res and ns.Resurrect and ns.Resurrect.Wanted() then return true end
 	-- Nor with Ask people for a buff I'm missing on (Ask.lua): for a class
 	-- with nothing to give, asking is what the prompt does for other people.
-	if ns.AskLive and ns.AskLive() then return true end
+	if ns.AskWanted and ns.AskWanted() then return true end
 	-- Or a cure, with one of its switches on (Cures.lua).
 	if ns.CuresWanted and ns.CuresWanted() then return true end
 	-- Or a thank-you waiting for a press (ThankPress.lua, Ask me before thanking).

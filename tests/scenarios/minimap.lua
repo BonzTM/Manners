@@ -269,7 +269,7 @@ do
 					shape[#shape + 1] = item.divider and "|" or tostring(item.text)
 				end
 				shape = table.concat(shape, " / ")
-				local want = "Manners / Enable / Snooze / | / Who's next / Open the ledger / Show a small box with my buffs given / | / "
+				local want = "Manners / Enable / Snooze / | / Who's next / Ask for my missing buffs now / Open the ledger / Show a small box with my buffs given / | / "
 					.. "Preview the prompt / Prompt / Show what Manners is doing in my chat window / Hide all Manners messages in my chat window / Profiles / | / Report a bug / Mark this moment / Options"
 				if shape ~= want then
 					fail(scenario, "the menu is not grouped as it should be: " .. shape)

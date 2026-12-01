@@ -12,6 +12,10 @@
 --   * one ask per person per buff in ten minutes, one ask in all in two;
 --   * never in a fight, never in a battleground or an arena, and in a city or
 --     an inn only when that is ticked (ask.inTowns);
+--   * "Ask for my missing buffs now" opens a one-minute window (Ask.Now): the
+--     ask leads the prompt, and the city rule, the two-minute rest and the
+--     half-minute arrival stand aside. It writes no setting, works with asking
+--     off, and the off, fight, battleground, ten-minute and never-offer rules hold;
 --   * never to somebody on your never-offer list or your /ignore list, nor
 --     while they are dead, in a fight, away or busy;
 --   * only for what the client says plainly you do not wear: a reading it
@@ -48,6 +52,11 @@ Ask.ARRIVE_SECONDS = 30
 -- How long a reading of your own auras stands, so a scan with somebody to ask
 -- beside you does not read them all again 2.5 times a second.
 Ask.READ_SECONDS = 1
+-- "Ask for my missing buffs now": the window it opens, and its place on the
+-- prompt (ahead of your target, which is 0). Session only, never saved.
+Ask.NOW_SECONDS = 60
+Ask.NOW_PRIORITY = -1
+Ask.nowUntil = nil
 
 ---------------------------------------------------------------------------
 -- the words
@@ -155,6 +164,16 @@ end
 function ns.AskLive()
 	local db = Profile()
 	return db ~= nil and type(db.sources) == "table" and db.sources.ask == true
+end
+
+-- Whether the one-minute "ask now" window is open (Ask.Now).
+function Ask.NowOpen(now)
+	return Ask.nowUntil ~= nil and (now or GetTime()) < Ask.nowUntil
+end
+
+-- Asking is wanted: the switch is ticked, or the player pressed "ask now".
+function ns.AskWanted()
+	return ns.AskLive() or Ask.NowOpen()
 end
 
 -- ns.ClampSettings' repair for the two choices (the switches are repaired by
@@ -384,12 +403,15 @@ end
 -- `pointed`: the entry is somebody you targeted yourself, who is offered
 -- through the rest wait when "Someone I target can be asked at once" is on.
 function Ask.HeldBack(db, now, pointed)
-	if not (db and type(db.sources) == "table" and db.sources.ask == true) then return "off" end
+	local open = Ask.NowOpen(now)
+	if not open and not (db and type(db.sources) == "table" and db.sources.ask == true) then return "off" end
 	local prompt = ns.Prompt
 	if InCombatLockdown() or (prompt and prompt.armedForFight == true) then return "fight" end
 	local fighting = _G.UnitAffectingCombat
 	if type(fighting) == "function" and plain(fighting("player")) == true then return "fight" end
 	if ns.InBattleground() then return "battle" end
+	-- The ask-now window passes the city and the rest wait, and nothing else.
+	if open then return nil end
 	-- Only a plain "not resting" is the world: a client that will not say is
 	-- taken for a city, as every other spoken line takes a silence for a no.
 	if not (type(db.ask) == "table" and db.ask.inTowns == true) and ns.Resting() ~= false then return "town" end
@@ -739,7 +761,7 @@ local function Consider(unit, grouped, pointed, taken, db, now)
 	-- you targeted yourself is asked at once: the click is the choice.
 	local since = nearSince[full] or now
 	nearNow[full] = since
-	if not pointed and now - since < Ask.ARRIVE_SECONDS then return nil end
+	if not pointed and not Ask.NowOpen(now) and now - since < Ask.ARRIVE_SECONDS then return nil end
 
 	local level = plain(UnitLevel(unit))
 	if type(level) ~= "number" or level < 1 then level = nil end
@@ -767,7 +789,7 @@ local function Consider(unit, grouped, pointed, taken, db, now)
 		ask = true,
 		pointed = pointed == true,
 		inGroup = grouped == true,
-		priority = Ask.PRIORITY,
+		priority = Ask.NowOpen(now) and Ask.NOW_PRIORITY or Ask.PRIORITY,
 		ranged = true,
 		known = false,
 		checked = true,
@@ -845,16 +867,49 @@ end
 -- it, and the verdicts with nothing said against the one asked.
 function ns.AskInto(queue, verdicts)
 	local db = Profile()
-	if not (db and db.sources.ask == true) then return queue, verdicts end
+	if not (db and ns.AskWanted()) then return queue, verdicts end
 	local entry = Ask.Find(queue, db, GetTime())
 	if not entry then return queue, verdicts end
-	queue[#queue + 1] = entry
+	if entry.priority == Ask.NOW_PRIORITY then
+		table.insert(queue, 1, entry)
+	else
+		queue[#queue + 1] = entry
+	end
 	if type(verdicts) == "table" then
 		verdicts[entry.name] = nil
 	else
 		verdicts = {}
 	end
 	return queue, verdicts
+end
+
+-- "Ask for my missing buffs now" (Who to buff, the minimap menu): opens the
+-- one-minute window and says who the next press asks. Writes no setting.
+function Ask.Now()
+	if InCombatLockdown() then
+		addon:Print(L["Nobody is asked in a fight. Try again once it ends."])
+		return
+	end
+	Ask.nowUntil = GetTime() + Ask.NOW_SECONDS
+	Ask.lastName = nil
+	ns.Guard("ask now", ns.Prompt.Refresh, ns.Prompt)
+	local held = Ask.HeldBack(Profile(), GetTime())
+	if held == "battle" then
+		addon:Print(L["Nobody is asked in a battleground or an arena."])
+		return
+	end
+	local found
+	ns.Guard("ask now", function()
+		local queue = ns.BuildQueue()
+		for _, entry in ipairs(type(queue) == "table" and queue or {}) do
+			if entry.ask then found = entry end
+		end
+	end)
+	if found then
+		addon:Print(L["Your next press of the prompt asks %s for %s."]:format(found.short or found.name, ns.BuffName(found.buff)))
+	else
+		addon:Print(L["Nobody in your group or beside you can give you a buff you are missing right now. Manners keeps looking for a minute."])
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -1000,6 +1055,10 @@ function ns.AskLines(now)
 		else
 			out[#out + 1] = L["asking for buffs: on -- nobody in your group or beside you could give you a buff you are missing right now."]
 		end
+	end
+	if Ask.NowOpen(now) then
+		out[#out + 1] = L["asking for buffs: asked for now -- the ask comes first for %s more."]
+			:format(ns.TimeText(Ask.nowUntil - now))
 	end
 	for id, at in pairs(asked) do
 		if now - at < Ask.PERSON_SECONDS then

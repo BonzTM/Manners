@@ -460,6 +460,15 @@ function Page.AddAskControls(args)
 			ns.RepaintOptions()
 		end,
 	}
+	-- Not hidden with the switch off: the one-minute window works either way.
+	args.askNow = {
+		type = "execute",
+		name = L["Ask for my missing buffs now"],
+		desc = L["For the next minute the prompt puts an ask first, in a city too: each press asks one person in your group or beside you for a buff you are missing. Never in a fight."],
+		order = 14.55,
+		disabled = function() return InCombatLockdown() end,
+		func = function() ns.Ask.Now() end,
+	}
 	args.askChannel = {
 		type = "select",
 		name = L["Ask in"],

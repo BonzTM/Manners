@@ -38,21 +38,21 @@ mutate("Core.lua",
 
 # A class with nothing to give never reaches the queue's end: its own way out.
 mutate("Queue.lua",
-       "\t\tif db.sources.ask == true and ns.AskInto then return ns.AskInto(own and { own } or {}, own and {} or true) end\n",
+       "\t\tif ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(own and { own } or {}, own and {} or true) end\n",
        "",
        "ask: nobody asked by a class with nothing to cast",
        expect=OFF, script=S)
 
 # And everybody else's.
 mutate("Queue.lua",
-       "\tif db.sources.ask == true and ns.AskInto then return ns.AskInto(queue, rejected) end\n",
+       "\tif ns.AskWanted and ns.AskWanted() and ns.AskInto then return ns.AskInto(queue, rejected) end\n",
        "",
        "ask: nobody asked by a class with buffs of its own",
        expect=LAST, script=S)
 
 # Switched off, and /manners debug says somebody can be asked.
 mutate("Ask.lua",
-       "\tif not (db and type(db.sources) == \"table\" and db.sources.ask == true) then return \"off\" end\n",
+       "\tif not open and not (db and type(db.sources) == \"table\" and db.sources.ask == true) then return \"off\" end\n",
        "\tif not db then return \"off\" end\n",
        "ask: held back by nothing while switched off",
        expect=DEBUG, script=S)
@@ -297,7 +297,7 @@ mutate("Ask.lua",
 # ------------------------------------------- a class with nothing to give
 
 mutate("Core.lua",
-       "\tif ns.AskLive and ns.AskLive() then return true end\n",
+       "\tif ns.AskWanted and ns.AskWanted() then return true end\n",
        "",
        "ask: no prompt for a class with nothing to cast",
        expect=NOTHING, script=S)
@@ -379,13 +379,13 @@ mutate(
 )
 
 mutate("Ask.lua",
-       "\tif not pointed and now - since < Ask.ARRIVE_SECONDS then return nil end",
+       "\tif not pointed and not Ask.NowOpen(now) and now - since < Ask.ARRIVE_SECONDS then return nil end",
        "\tlocal _ = since",
        "ask: somebody is asked the moment they come near",
        expect="ask: nobody is asked the moment they come near, only after staying", script="runscenarios.py")
 mutate("Ask.lua",
-       "\tif not pointed and now - since < Ask.ARRIVE_SECONDS then return nil end",
-       "\tif now - since < Ask.ARRIVE_SECONDS then return nil end",
+       "\tif not pointed and not Ask.NowOpen(now) and now - since < Ask.ARRIVE_SECONDS then return nil end",
+       "\tif not Ask.NowOpen(now) and now - since < Ask.ARRIVE_SECONDS then return nil end",
        "ask: your own target waits the half minute too",
        expect="ask: your own target is asked at once, without the half-minute wait", script="runscenarios.py")
 mutate("Ask.lua",
