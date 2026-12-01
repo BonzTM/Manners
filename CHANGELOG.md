@@ -11,6 +11,10 @@
 - **Ask for my missing buffs now** (Who to buff, and the minimap menu): for a
   minute the prompt puts an ask first, in a city too, one person a press (issue 89).
 
+### Myself
+- **Ice Barrier** for a mage who has learned it (Who to buff, Myself): off until
+  you turn it on, reminded outside a fight like Mana Shield.
+
 ### Fixes
 - In the move mode, break free and the cure button no longer vanish when clicked or dragged, and they show their spell's icon in your combat card look, with the name under it.
 - A passer-by the game refuses for line of sight stays off the prompt for half a
