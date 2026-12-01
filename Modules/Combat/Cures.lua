@@ -184,11 +184,16 @@ local DENY = {
 		-- Delusions of Jin'do: the curse is what lets its wearer see and kill
 		-- the shades, and is wanted.
 		[24306] = true,
+		-- Mother's Milk (Mother Smolderweb, Blackrock Spire): a poison its
+		-- wearer carries to Ragged John in Burning Steppes for the quest of that
+		-- name (4866), so it is wanted. SpellCategories DispelType 4, Poison.
+		[16468] = true,
 	},
 	vanilla = {
 		[427717] = true, -- Unstable Affliction (Season of Discovery's rune), as above
 		[28169] = true, -- Mutating Injection, as above
 		[24306] = true, -- Delusions of Jin'do, as above
+		[16468] = true, -- Mother's Milk, as above
 	},
 	tbc = {
 		-- Unstable Affliction, ranks 1 to 3: damage and a silence for whoever
@@ -196,6 +201,7 @@ local DENY = {
 		[30108] = true, [30404] = true, [30405] = true,
 		[28169] = true, -- Mutating Injection, as above
 		[24306] = true, -- Delusions of Jin'do, as above
+		[16468] = true, -- Mother's Milk, as above
 	},
 	mists = {
 		[30108] = true, -- Unstable Affliction: damage and a silence for whoever dispels it

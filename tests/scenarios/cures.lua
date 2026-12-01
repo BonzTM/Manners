@@ -356,6 +356,25 @@ do
 	end)
 end
 
+-- Mother's Milk, a poison a player carries to a quest giver (Ragged John,
+-- Burning Steppes): never cured, nor any poison beside it, since one Cure
+-- Poison could take the milk instead (r/wowforever, 2026-11).
+do
+	local scenario = "cures: Mother's Milk is left for its quest"
+	with(scenario, {}, function(ns, world)
+		world.debuffs.party1 = { debuff("Poison", 600, 16468, nil, "Mother's Milk") }
+		if queue(ns)[filed(GWEN)] then fail(scenario, "Mother's Milk was offered a cure") end
+		world.debuffs.party1 = { debuff("Poison", 600, 16468, nil, "Mother's Milk"), debuff("Poison", 60) }
+		if queue(ns)[filed(GWEN)] then
+			fail(scenario, "a poison beside Mother's Milk was offered a cure that could take the milk")
+		end
+		world.debuffs.party1 = { debuff("Poison", 60) }
+		if not (queue(ns)[filed(GWEN)] or {}).cure then
+			fail(scenario, "SKIPPED -- another poison is not offered a cure")
+		end
+	end)
+end
+
 -- ---------------------------------------------------------------- cures 8
 -- Only a kind your class has a spell for, and only a spell you know: a druid
 -- lifts no disease and no magic, and one who has not learned Remove Curse

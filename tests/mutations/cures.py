@@ -90,6 +90,13 @@ mutate("Modules/Combat/Cures.lua",
        "cures: the deny list is not read",
        expect="cures: a debuff on the deny list is never offered", script=S)
 
+# Mother's Milk off Forever's deny list: the quest's poison is cleansed away.
+mutate("Modules/Combat/Cures.lua",
+       "\t\t[16468] = true,\n\t},\n",
+       "\t},\n",
+       "cures: Mother's Milk is not on the deny list",
+       expect="cures: Mother's Milk is left for its quest", script=S)
+
 # A spell not learned is offered all the same.
 mutate("Modules/Combat/Cures.lua",
        "\t\tif info.known and not state.byKind[cure.cure] and",

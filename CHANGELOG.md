@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+*30 November 2026*
+
+### Highlights
+- **Mother's Milk is left alone:** the cure never offers to cleanse somebody
+  carrying Mother's Milk to Ragged John for its quest, nor any poison beside it.
+
+### Fixes
+- **Quest debuffs:** *Cure my party and raid* and *Cure passers-by* skip Mother's
+  Milk (Blackrock Spire's poison, wanted for the quest in Burning Steppes), on
+  WoW Forever, Classic Era and Burning Crusade.
+
 ## 1.15.8
 
 *30 November 2026*
