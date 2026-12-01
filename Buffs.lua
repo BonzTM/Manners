@@ -1141,6 +1141,19 @@ do
 				end
 			end
 		end
+		-- Forever's Magical Awareness (1297774, two hours; GitHub issue 92): the
+		-- buff an Elemental Attractor (281371) or an Arcane Censer (275730) puts
+		-- on you, neither used up (ItemEffect Charges 0; ItemXItemEffect and
+		-- ItemSparse, build 1.60.1.71139). A toggle like the flasks, named by the
+		-- spell as the client names it, offered while one is in the bags, and on
+		-- until it is turned off (`onByDefault`, the owner's word, 2026-12-01).
+		if client == "camelot" then
+			local aware = Family("awareness", nil, { { 281371, 1, 1297774 }, { 275730, 1, 1297774 } }, "aware")
+			if aware then
+				aware.onByDefault = true
+				list[#list + 1] = aware
+			end
+		end
 		CONSUME[client] = list
 	end
 end

@@ -175,3 +175,24 @@ mutate("Clicks.lua",
        "",
        "consume-buffs: the bar's scroll used on you taken for the player's",
        expect="consume-buffs: the bar macro keeps a scroll used on you as its own", script=S)
+
+# Magical Awareness off on a new profile (Core.lua, onByDefault never read).
+mutate("Core.lua",
+       "\t\tif family.onByDefault then defaults.profile.ownBuffs.pick[family.key] = \"auto\" end\n",
+       "",
+       "consume-buffs: Magical Awareness off by default",
+       expect="Magical Awareness is not on on a new profile", script=S)
+
+# Magical Awareness gone from Forever.
+mutate("Buffs.lua",
+       "\t\t\t\tlist[#list + 1] = aware\n",
+       "",
+       "consume-buffs: no Magical Awareness on Forever",
+       expect="Forever has no Magical Awareness family", script=S)
+
+# The censer left out.
+mutate("Buffs.lua",
+       "{ { 281371, 1, 1297774 }, { 275730, 1, 1297774 } }",
+       "{ { 281371, 1, 1297774 } }",
+       "consume-buffs: the censer left out of Magical Awareness",
+       expect="a censer in the bags: not offered", script=S)

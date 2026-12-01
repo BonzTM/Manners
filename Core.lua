@@ -1125,6 +1125,9 @@ for _, families in pairs(ns.OWN_BUFFS or {}) do
 		if family.enhance or family.isScroll or family.tracking or family.key == "makehealthstone" then
 			defaults.profile.ownBuffs.pick[family.key] = "off"
 		end
+		-- Except what the owner asked to have on (Buffs.lua, onByDefault:
+		-- Forever's Magical Awareness, offered only while its item is in the bags).
+		if family.onByDefault then defaults.profile.ownBuffs.pick[family.key] = "auto" end
 	end
 end
 for _, families in pairs(ns.OWN_BUFFS or {}) do

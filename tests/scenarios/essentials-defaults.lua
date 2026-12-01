@@ -22,6 +22,9 @@ local FLAVOURS = { "camelot", "vanilla", "tbc", "mists", "mainline" }
 
 -- Why a family is off by default, or nil for one that is on.
 local function extra(family)
+	-- The one the owner asked to have on (Buffs.lua, onByDefault: Forever's
+	-- Magical Awareness, 2026-12-01), and only that one.
+	if family.key == "awareness" and family.onByDefault then return nil end
 	if family.enhance then return "a weapon's poison, stone, oil or lure" end
 	if family.isScroll then return "a mage's scroll" end
 	if family.tracking then return "tracking" end

@@ -8,6 +8,9 @@
 - **Only when an enemy is near:** Dampen Magic, Amplify Magic and Ice Barrier are offered
   once your target is an enemy you can attack, or an enemy's nameplate is on screen
   (Who to buff, Myself; on, a switch turns it off).
+- **Magical Awareness** (WoW Forever): with an Elemental Attractor or an Arcane Censer in
+  your bags, Manners reminds you when the buff is off you; on, its switch is with the
+  flasks (issue 92).
 
 ## 1.15.11
 

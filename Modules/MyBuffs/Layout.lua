@@ -155,6 +155,9 @@ local layout = {
 					-- A mage's scrolls on Forever, while there is one in the bags.
 					{ "who.own_familiar", indent = true },
 					{ "who.own_imbue", indent = true },
+					-- Forever's Magical Awareness from an attractor or a censer, on;
+					-- shown while one is in the bags (Buffs.lua, CONSUME).
+					"who.own_awareness",
 				} },
 				-- A buff of your own Manners does not know (OwnSpells.lua): the box,
 				-- the answer to the last one typed, and a Remove for each spell.

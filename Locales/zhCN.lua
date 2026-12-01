@@ -6201,6 +6201,7 @@ L["Reminds you to drink a flask when none is on you and one is in your bags, the
 L["Reminds you to drink a guardian elixir when no guardian elixir or flask is on you and one is in your bags, the best you can use first. A flask fills both elixir slots. Off until you turn it on."] = "当你身上没有守护药剂或合剂而背包里有守护药剂时，提醒你饮用，优先使用你能用的最好的。合剂会占满两个药剂栏位。默认关闭，开启后生效。"
 L["Reminds you to drink a battle elixir when no battle elixir or flask is on you and one is in your bags, the best you can use first. A flask fills both elixir slots. Off until you turn it on."] = "当你身上没有战斗药剂或合剂而背包里有战斗药剂时，提醒你饮用，优先使用你能用的最好的。合剂会占满两个药剂栏位。默认关闭，开启后生效。"
 L["A scroll counts as a battle or a guardian elixir, as its own tooltip says."] = "卷轴按其自身的鼠标提示算作战斗药剂或守护药剂。"
+L["Reminds you to use the item in your bags that gives it, when it is not on you. On until you turn it off."] = "当你身上没有该效果时，提醒你使用背包中提供它的物品。默认开启，可以关闭。"
 L["Reminds you to drink an elixir when none is on you and one is in your bags, the best you can use first. Off until you turn it on."] = "当你身上没有药剂而背包里有时，提醒你饮用药剂，优先使用你能用的最好的。默认关闭，开启后生效。"
 L["Reminds you to use one on yourself when none of it is on you and one is in your bags, the best you can use first. Off until you turn it on."] = "当你身上没有该效果而背包里有时，提醒你对自己使用一个，优先使用你能用的最好的。默认关闭，开启后生效。"
 L["Not while a class buff of the same stat is on you."] = "身上已有同属性的职业增益时不提示。"

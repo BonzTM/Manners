@@ -688,3 +688,45 @@ do
 	restore()
 	Mock.reset()
 end
+
+-- ------------------------------------------------------------------ Magical Awareness (issue 92)
+
+-- Forever's Elemental Attractor (281371) and Arcane Censer (275730) both put
+-- Magical Awareness (1297774) on you: one family of every class there, on
+-- until turned off, offered only while one of them is in the bags.
+do
+	local ATTRACTOR, CENSER, AWARE = 281371, 275730, 1297774
+	local scenario = "consume-buffs: Magical Awareness is on for every class on Forever, offered while an attractor or a censer is in the bags"
+	with(scenario, { class = "PALADIN" }, function(ns)
+		local family = ns.FindOwnFamily("awareness")
+		if not family then fail(scenario, "Forever has no Magical Awareness family") return end
+		if ns.db.profile.ownBuffs.pick.awareness ~= "auto" then fail(scenario, "Magical Awareness is not on on a new profile") end
+		if mine(ns) then fail(scenario, "offered with no attractor in the bags") end
+		stock(ns, { [ATTRACTOR] = 1 })
+		local entry = mine(ns)
+		if not (entry and key(entry) == "aware" .. ATTRACTOR) then
+			fail(scenario, "an attractor in the bags and no Magical Awareness: not offered (" .. key(entry) .. ")")
+		else
+			ns.Prompt:ApplyTarget(entry)
+			if not tostring(macro(ns)):find("item:" .. ATTRACTOR, 1, true) then
+				fail(scenario, "the press does not use the attractor: " .. flat(macro(ns)))
+			end
+		end
+		wear(ns, AWARE)
+		if mine(ns) then fail(scenario, "still offered with Magical Awareness on you") end
+		world.auras[AWARE] = nil
+		ns.ForgetUnitAuras(ns.plain(UnitGUID("player")))
+		stock(ns, { [CENSER] = 1 })
+		Mock.advance(1)
+		entry = mine(ns)
+		if not (entry and key(entry) == "aware" .. CENSER) then fail(scenario, "a censer in the bags: not offered") end
+		ns.db.profile.ownBuffs.pick.awareness = "off"
+		if mine(ns) then fail(scenario, "offered with its switch off") end
+	end)
+	local others = "consume-buffs: Magical Awareness is Forever's alone"
+	for _, flavour in ipairs({ "vanilla", "tbc", "mists" }) do
+		with(others, { flavour = flavour }, function(ns)
+			if ns.FindOwnFamily("awareness") then fail(others, flavour .. " has a Magical Awareness family") end
+		end)
+	end
+end

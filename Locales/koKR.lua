@@ -6201,6 +6201,7 @@ L["Reminds you to drink a flask when none is on you and one is in your bags, the
 L["Reminds you to drink a guardian elixir when no guardian elixir or flask is on you and one is in your bags, the best you can use first. A flask fills both elixir slots. Off until you turn it on."] = "강화 비약이나 영약이 걸려 있지 않고 가방에 강화 비약이 있으면 마시라고 알려 줍니다. 쓸 수 있는 가장 좋은 것부터입니다. 영약은 비약 두 칸을 모두 채웁니다. 켜기 전에는 꺼져 있습니다."
 L["Reminds you to drink a battle elixir when no battle elixir or flask is on you and one is in your bags, the best you can use first. A flask fills both elixir slots. Off until you turn it on."] = "전투 비약이나 영약이 걸려 있지 않고 가방에 전투 비약이 있으면 마시라고 알려 줍니다. 쓸 수 있는 가장 좋은 것부터입니다. 영약은 비약 두 칸을 모두 채웁니다. 켜기 전에는 꺼져 있습니다."
 L["A scroll counts as a battle or a guardian elixir, as its own tooltip says."] = "두루마리는 자체 툴팁에 적힌 대로 전투 비약 또는 강화 비약으로 칩니다."
+L["Reminds you to use the item in your bags that gives it, when it is not on you. On until you turn it off."] = "효과가 없을 때 가방에 있는 해당 아이템을 사용하라고 알려줍니다. 끌 때까지 켜져 있습니다."
 L["Reminds you to drink an elixir when none is on you and one is in your bags, the best you can use first. Off until you turn it on."] = "비약이 걸려 있지 않고 가방에 있으면 마시라고 알려 줍니다. 쓸 수 있는 가장 좋은 것부터입니다. 켜기 전에는 꺼져 있습니다."
 L["Reminds you to use one on yourself when none of it is on you and one is in your bags, the best you can use first. Off until you turn it on."] = "걸려 있지 않고 가방에 있으면 자신에게 쓰라고 알려 줍니다. 쓸 수 있는 가장 좋은 것부터입니다. 켜기 전에는 꺼져 있습니다."
 L["Not while a class buff of the same stat is on you."] = "같은 능력치의 직업 강화 효과가 걸려 있는 동안에는 쓰지 않습니다."

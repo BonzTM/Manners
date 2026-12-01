@@ -72,6 +72,9 @@ function Consumable.Desc(family)
 			text = text .. " " .. L["A scroll counts as a battle or a guardian elixir, as its own tooltip says."]
 		end
 		return text
+	elseif family.key == "awareness" then
+		-- Forever's Magical Awareness (Buffs.lua, onByDefault).
+		return L["Reminds you to use the item in your bags that gives it, when it is not on you. On until you turn it off."]
 	elseif family.key == "elixir" then
 		return L["Reminds you to drink an elixir when none is on you and one is in your bags, the best you can use first. Off until you turn it on."]
 	end
