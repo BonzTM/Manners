@@ -8,9 +8,17 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*30 November 2026. Last release: 1.15.8 (from branch `issue84-range`, worktree
-`Manners-wt-issue84`, which holds `gotw` too). Installed in the game.*
+*30 November 2026. Last release: 1.15.9 (Mother's Milk, from `fix-mothers-milk`).
+Installed in the game (`_forever_`; the game's modules are `AddOns/Manners_<Module>`).*
 
+- **In 1.15.9:** the cure never offers to cleanse Mother's Milk (16468, a poison carried
+  to Ragged John for quest 4866) nor a poison beside it (Cures.lua `DENY`, Forever, Era,
+  TBC). From an r/wowforever thread; a reply for the owner to post was drafted.
+- **Hand-drawn look, waiting on the owner's drawing:** branch `hand-drawn`, worktree
+  `Manners-wt-handdrawn`. Canvas `art/hand-drawn/draw-here.png`, how-to beside it,
+  `python tools/hand_drawn_look.py build --open`. Registered (`handdrawn`, Themed) but
+  not shipped: locales, previews, the look test lists (tools/LOOKS.md) once it is drawn.
+  No AI touches that art.
 - **In 1.15.8:** Gift of the Wild and the other group versions cover the single buff
   at any rank (issue #83, closed; multicolornightmare answered on CurseForge); passers-by
   out of reach let go and `/cast [help]` for people outside your group (issue #84, closed
@@ -26,9 +34,9 @@ stands now. Keep it short: what ships goes to the history file or away.
   unsorted" WRONG CHECK, "combat actions: a switch has no spell icon" MISSED.
 - **Waiting on players:** #79 (luthietin2) and #75 confirm after the update; Dr Kief
   (Discord) on Shift and Ctrl and on the double thank (#82: one Manners thank in his log).
-- **Next:** remove the merged worktrees once the owner agrees (`Manners-wt-fishing`,
-  `-fightmods`, `-shiftkey`, `-gotw`, `-issue84`, `<scratchpad>/wt1155-*`); fix the
-  known misses; label-left option rows.
+- **Next:** the five `<scratchpad>/wt1155-*` worktrees hold an uncommitted bug hunt
+  (about 400 lines, never merged): finish or drop it, the owner's call; fix the known
+  misses; label-left option rows.
 - **Watch out:** for a fresh release the CHANGELOG top must be `## Unreleased` (with the
   date and Highlights under it); a top already named the version makes release.py
   expect the tocs to say it. A builder agent must never run `selftest.py --changed`
