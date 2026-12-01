@@ -269,10 +269,21 @@ do
 					shape[#shape + 1] = item.divider and "|" or tostring(item.text)
 				end
 				shape = table.concat(shape, " / ")
-				local want = "Manners / Enable / Snooze / | / Who's next / Open the ledger / | / "
+				local want = "Manners / Enable / Snooze / | / Who's next / Open the ledger / Show a small box with my buffs given / | / "
 					.. "Preview the prompt / Prompt / Show what Manners is doing in my chat window / Hide all Manners messages in my chat window / Profiles / | / Report a bug / Mark this moment / Options"
 				if shape ~= want then
 					fail(scenario, "the menu is not grouped as it should be: " .. shape)
+				end
+
+				-- The box of buffs given (issue 87), a checkbox reading its switch.
+				local givenBox = child(menu, "^Show a small box with my buffs given$")
+				if givenBox and givenBox.fn then
+					givenBox.fn()
+					if ns.db.profile.givenBox ~= true then fail(scenario, "the menu did not switch the buffs given box on") end
+					givenBox.fn()
+					if ns.db.profile.givenBox ~= false then fail(scenario, "the menu did not switch the buffs given box off") end
+				else
+					fail(scenario, "the menu has no buffs given box entry")
 				end
 
 				-- The switch, as a checkbox reading the switch.
