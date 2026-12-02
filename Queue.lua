@@ -2989,8 +2989,11 @@ local function Affordable(candidates, unpaid)
 	local out = {}
 	for _, buff in ipairs(candidates) do
 		local info = ns.BuffInfo(buff)
-		local usable, noMana = safecall(check, (info and info.topRank) or (buff.ranks and buff.ranks[1]))
-		if not (usable == false and noMana == true) then
+		local id = (info and info.topRank) or (buff.ranks and buff.ranks[1])
+		local usable, noMana = safecall(check, id)
+		-- Out of mana, or (cooldown: Fear Ward) still cooling down: the press
+		-- would be refused, so it is left out as a buff of no mana is.
+		if not ((usable == false and noMana == true) or (buff.cooldown and ns.CoolingDown(id))) then
 			out[#out + 1] = buff
 		elseif pinned and pinned.key == buff.key then
 			-- A pin is "only ever this one": PickBuffFor swaps whatever list

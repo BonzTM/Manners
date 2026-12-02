@@ -93,6 +93,7 @@ do
 		oathoflight = { "oath of light" },
 		symbiosis = { "symbiosis" },
 		blisteringscales = { "blistering scales" },
+		fearward = { "fear ward" },
 	}
 
 	local function Set(list)

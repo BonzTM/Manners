@@ -125,6 +125,9 @@
 --   apartFrom with oneTarget: the key of another of yours for one target at a
 --             time that the member wearing it is never offered this one beside
 --             (retail's Beacon of Faith and Beacon of Light: Core.lua, Castable).
+--   cooldown  a cooldown of its own longer than the global one (Fear Ward): never
+--             offered while it cools down (Queue.lua, Affordable; Core.lua,
+--             ns.CoolingDown).
 --   shoutYards  a shout's own reach where it is not the set's (Season of
 --             Discovery's Commanding Shout, 30 yards against Battle Shout's 20):
 --             data for tools/audit_ids.py. ShoutReach (Core.lua) already says
@@ -135,7 +138,8 @@
 --
 -- Only buffs worth giving a passer-by are listed: emergency spells (Blessing
 -- of Freedom, Protection) and anything that moves somebody (Slow Fall,
--- Levitate, Water Walking) are deliberately absent.
+-- Levitate, Water Walking) are deliberately absent. Fear Ward is listed for
+-- the group's tank only (optIn, oneTarget, cooldown).
 
 local _, ns = ...
 local L = ns.L
@@ -224,6 +228,10 @@ local VANILLA = {
 			-- every ten minutes. Forever's copy and Burning Crusade's are the same.
 			optIn = true,
 		},
+		-- Issue 99, the owner's request: off until ticked; one tank of your group at
+		-- a time; never while it cools down; its favour is thanked with the lines
+		-- written for it (gift).
+		{ key = "fearward", ranks = { 6346 }, optIn = true, oneTarget = true, neverSelf = true, cooldown = true, gift = "fearward" },
 	},
 
 	DRUID = {
@@ -1425,6 +1433,8 @@ ns.RANK_LEVEL = {
 	-- Detect Invisibility for your group (SpellLevels, Classic Era 1.15.9.70003,
 	-- Forever 1.60.1.70790 and, for 132, Burning Crusade 2.5.6.69795).
 	[132] = 26, [2970] = 38, [11743] = 50,
+	-- Fear Ward (SpellLevels, Classic Era 1.15.9.70576 and Forever 1.60.1.70790).
+	[6346] = 20,
 	-- The group versions (a buff's `group`), since the right-buff audit, each
 	-- its own SpellLevels (Classic Era 1.15.9.70003; Forever 1.60.1.70790 has
 	-- the same for the ones it kept): Arcane Brilliance; Prayer of Fortitude 1
@@ -1805,12 +1815,12 @@ local VANILLA_SET = {
 	groupByClass = { PALADIN = true },
 	-- Class buffs others put on you that Manners never offers (an emergency
 	-- spell, or one that moves you), counted as favours only: in ALL_BUFF_IDS,
-	-- never in BUFF_BY_ID. Fear Ward; Water Walking; Soulstone Resurrection,
-	-- every rank. A shaman's Water Breathing comes in as Unending Breath's group
+	-- never in BUFF_BY_ID. Water Walking; Soulstone Resurrection, every
+	-- rank (Fear Ward is the priest's own optIn buff, fearward). A shaman's Water Breathing comes in as Unending Breath's group
 	-- id instead, and Detect Invisibility is a warlock's buff for his group
 	-- (detectgroup). Amplify and Dampen Magic are left out: each also works
 	-- against its target, a raid tactic rather than a courtesy.
-	favourOnly = { 6346, 546, 20765, 20764, 20763, 20762, 20707 },
+	favourOnly = { 546, 20765, 20764, 20763, 20762, 20707 },
 	-- A druid's party auras, which no family holds (they are a form's, never
 	-- cast): Leader of the Pack (24932, a feral's in Cat or Bear Form) and
 	-- Moonkin Aura (24907), each an "Apply Area Aura" on the party (Wowhead
@@ -1892,6 +1902,10 @@ local TBC = {
 			-- Off until it is switched on, as on vanilla.
 			optIn = true,
 		},
+		-- Issue 99, the owner's request: off until ticked; one tank of your group at
+		-- a time; never while it cools down; its favour is thanked with the lines
+		-- written for it (gift).
+		{ key = "fearward", ranks = { 6346 }, optIn = true, oneTarget = true, neverSelf = true, cooldown = true, gift = "fearward" },
 	},
 
 	DRUID = {
@@ -2291,7 +2305,7 @@ local TBC_SET = setmetatable({
 	own = TBC_OWN,
 	statValue = TBC_STAT,
 	-- Vanilla's, with the sixth Soulstone (27239).
-	favourOnly = { 6346, 546, 27239, 20765, 20764, 20763, 20762, 20707 },
+	favourOnly = { 546, 27239, 20765, 20764, 20763, 20762, 20707 },
 	-- Vanilla's druid auras, and the party auras Burning Crusade added (Wowhead
 	-- TBC Classic, "Apply Area Aura" each): Tree of Life's (34123), and a
 	-- draenei's Heroic Presence (6562) and Inspiring Presence (28878).
@@ -2805,6 +2819,10 @@ local MISTS = {
 	PRIEST = {
 		-- 10% stamina, as Dark Intent gives since 5.2 and Commanding Shout.
 		{ key = "fortitude", ranks = { 21562 }, alike = { 109773, 469 } },
+		-- Issue 99, the owner's request: off until ticked; one tank of your group at
+		-- a time; never while it cools down; its favour is thanked with the lines
+		-- written for it (gift).
+		{ key = "fearward", ranks = { 6346 }, optIn = true, oneTarget = true, neverSelf = true, cooldown = true, gift = "fearward" },
 	},
 
 	DRUID = {
@@ -2923,6 +2941,8 @@ end
 local MISTS_RANK_LEVEL = {
 	[1459] = 58, [21562] = 22, [1126] = 62, [20217] = 30, [19740] = 81,
 	[115921] = 22, [109773] = 82, [5697] = 24,
+	-- Fear Ward (SpellLevels, Mists 5.5.4).
+	[6346] = 54,
 }
 -- Symbiosis, every druid's at 87 (1.11.11). The talent and specialization
 -- spells above (Earth Shield, Beacon of Light) are never read.
@@ -3140,9 +3160,9 @@ local MISTS_SET = {
 		ROGUE = true,
 	},
 	-- As vanilla's: class buffs Manners never offers, counted as favours only.
-	-- Fear Ward (Priest, 54), Water Walking (Shaman, 24) and Soulstone
-	-- (Warlock, 18), each the client's own id here.
-	favourOnly = { 6346, 546, 20707 },
+	-- Water Walking (Shaman, 24) and Soulstone (Warlock, 18), each the client's
+	-- own id here; Fear Ward (Priest, 54) is the priest's optIn buff, fearward.
+	favourOnly = { 546, 20707 },
 	-- The passives that reach the party and raid within 100 yards as their own
 	-- auras (Wowhead MoP Classic: "Apply Area Aura", every one), and land again
 	-- each time you walk back into range: nobody's favour, as retail's paladin
@@ -3643,6 +3663,7 @@ do
 		{ 3600, 27681 }, -- Prayer of Spirit (1 h)
 		{ 600, 10958, 10957, 976 }, -- Shadow Protection (10 min)
 		{ 1200, 27683 }, -- Prayer of Shadow Protection (20 min)
+		{ 600, 6346 }, -- Fear Ward (10 min)
 		{ 600, 5697 }, -- Unending Breath (10 min)
 		{ 600, 131 }, -- Water Breathing (10 min)
 		{ 120, 25289, 11551, 11550, 11549, 6192, 5242, 6673 }, -- Battle Shout (2 min)
@@ -3708,6 +3729,7 @@ do
 		{ 3600, 32999, 27681 }, -- Prayer of Spirit (1 h)
 		{ 600, 25433, 10958, 10957, 976 }, -- Shadow Protection (10 min)
 		{ 1200, 39374, 27683 }, -- Prayer of Shadow Protection (20 min)
+		{ 180, 6346 }, -- Fear Ward (3 min)
 		{ 600, 5697 }, -- Unending Breath (10 min)
 		{ 600, 131 }, -- Water Breathing (10 min)
 		{ 120, 2048, 25289, 11551, 11550, 11549, 6192, 5242, 6673 }, -- Battle Shout (2 min)
@@ -3767,6 +3789,7 @@ do
 		{ 3600, 27681 }, -- Prayer of Spirit (1 h)
 		{ 600, 10958, 10957, 976 }, -- Shadow Protection (10 min)
 		{ 1200, 27683 }, -- Prayer of Shadow Protection (20 min)
+		{ 180, 6346 }, -- Fear Ward (3 min)
 		{ 600, 5697 }, -- Unending Breath (10 min)
 		{ 600, 131 }, -- Water Breathing (10 min)
 		{ 180, 25289, 11551, 11550, 11549, 6192, 5242, 6673 }, -- Battle Shout (3 min)
@@ -3817,6 +3840,7 @@ do
 		{ 0, 24932 }, -- Leader of the Pack (no timer)
 		{ 3600, 19740 }, -- Blessing of Might (1 h)
 		{ 3600, 21562 }, -- Power Word: Fortitude (1 h)
+		{ 180, 6346 }, -- Fear Ward (3 min)
 		{ 3600, 109773 }, -- Dark Intent (1 h)
 		{ 300, 469 }, -- Commanding Shout (5 min)
 		{ 600, 5697 }, -- Unending Breath (10 min)

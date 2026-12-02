@@ -525,8 +525,12 @@ do
 			and ns.ALL_BUFF_IDS[132]) then
 			fail(scenario, "Fear Ward, Soulstone, Water Walking or Detect Invisibility is not a class buff")
 		end
-		if ns.BUFF_BY_ID[6346] or ns.BUFF_BY_ID[20707] then
-			fail(scenario, "Fear Ward or a Soulstone is filed under a buff Manners offers")
+		if ns.BUFF_BY_ID[20707] then
+			fail(scenario, "a Soulstone is filed under a buff Manners offers")
+		end
+		-- Fear Ward is the priest's own buff now (fearward): found by its id, and a favour all the same.
+		if not (ns.BUFF_BY_ID[6346] and ns.BUFF_BY_ID[6346].key == "fearward") then
+			fail(scenario, "Fear Ward is not filed under the priest's fearward buff")
 		end
 		H.primeAuras(ns)
 		H.favourFrom(ns, "nameplate1", 6346, 4101)

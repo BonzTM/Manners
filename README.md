@@ -195,6 +195,8 @@ target or focus it or its nameplate shows. A pet is reached by its name, so one 
 shares its name with anything near you is left out. Under Thorns' *Offer to*, *Not to hunters
 and warlocks with their pet out* (off) leaves a group's hunters and warlocks alone while their
 pet takes the hits; a request by name, or your target under *Also offer to my target*, still gets it.
+*Fear Ward* (off until you tick it) goes to one tank of your group at a time, only while none of yours is
+on anybody in it and never while it cools down; a member of your group who asks for it by name gets it too.
 
 ### Who to skip
 People left alone, the never-offer list, and how long a right-click skips.

@@ -13,6 +13,7 @@
   the hits (issue 98).
 
 ### Fixes
+- **Fear Ward:** *Fear Ward* (Who to buff, off until ticked) is offered to one tank of your group at a time, only while none of yours is on anybody in it and never while it cools down; a member who asks for it by name gets it too (issue 99).
 - **Make a Soulstone:** *Make a Soulstone* (My own buffs, off until ticked) reminds a warlock to make a Soulstone when none is in the bags and a Soul Shard is (issue 99).
 - **Make a mana gem:** *Make a mana gem* (My own buffs, off) reminds a mage outside a fight to conjure the best gem known when it is not in the bags (issue 99).
 - **Well Fed:** the reminder now counts foods whose buff has its own name (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops, and on Classic Era the fish and the Runn Tum Tuber), and offers them too (issue 99).

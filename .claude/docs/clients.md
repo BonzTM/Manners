@@ -77,7 +77,8 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
   has one) and nothing else changes; never over a pin.
 - **Unasked, by default**: `optIn` buffs are off until ticked (Detect
   Invisibility for the group; Shadow Protection on Classic Era, Forever and
-  TBC), and Detect Invisibility stays the group's alone (`membersOnly`) until
+  TBC; Fear Ward on every client but retail, `fearward`: `optIn`, `oneTarget`,
+  `neverSelf`, `cooldown`), and Detect Invisibility stays the group's alone (`membersOnly`) until
   *Offer Detect Invisibility to passers-by too* under it is ticked
   (`buff.detectPassers`, off; `ns.PassersToo`, asked by `Castable`,
   `ns.OnlyReachesGroup` and the buff's label); a `returnOnly` buff (Unending Breath there) goes only to a favour's
@@ -157,7 +158,11 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
     reaches it, "buff pls" never. A paladin's Beacon or Oath is picked apart
     from his `exclusive` blessings (`PickBuffFor`). `ns.OnlyTalentBuffs` tells
     a class whose every buff for others is a talent (the Welcome's "no buff
-    learned"; `ns.OnlyOneTarget` gives the greeting its one-target line).
+    learned"; `ns.OnlyOneTarget` gives the greeting its one-target line, and
+    `ns.OneTargetLine` the sentence for each buff). `cooldown` (Fear Ward): a cooldown of its
+    own, so `Queue.lua` `Affordable` leaves it out while `ns.CoolingDown` says so, a request
+    by name included; an own-spell Fear Ward is not "covered" by it (`neverSelf`,
+    `OwnSpells.lua` `Covered`).
     `apartFrom` keeps a buff off the member who wears that other one of yours
     (Beacon of Faith and of Light), read even while that other buff is
     switched off. A favour from a tank is owed to such a

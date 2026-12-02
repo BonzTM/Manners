@@ -39,8 +39,8 @@ mutate("Phrases.lua",
 
 # The gift lines of the favours filed under a name nothing asks for.
 mutate("Phrases.lua",
-       '\t\t[6346] = "fearward", [546] = "waterwalking",\n',
-       '\t\t[6346] = "fear", [546] = "waterwalking",\n',
-       "fear ward gift key misspelt",
+       '\t\t[546] = "waterwalking",\n',
+       '\t\t[546] = "water",\n',
+       "water walking gift key misspelt",
        expect="race-voice: a favour-only gift is thanked for what it does",
        script="runscenarios.py")

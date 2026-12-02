@@ -125,9 +125,9 @@ mutate("Options/Who.lua",
 
 # ------------------------------------------------ favours Manners never offers
 mutate("Buffs.lua",
-       "\tfavourOnly = { 6346, 546, 20765, 20764, 20763, 20762, 20707 },\n",
+       "\tfavourOnly = { 546, 20765, 20764, 20763, 20762, 20707 },\n",
        "\tfavourOnly = {},\n",
-       "data-audit: a Fear Ward is no favour",
+       "data-audit: a Soulstone is no favour",
        expect="data-audit: a Fear Ward or a Soulstone from somebody is a favour", script=S)
 mutate("Buffs.lua",
        "\tns.FAVOUR_ONLY_IDS = chosen.favourOnly\n",
@@ -137,8 +137,8 @@ mutate("Buffs.lua",
 mutate("Buffs.lua",
        "\t\tns.ALL_BUFF_IDS[id] = true\n\tend\nend\n",
        "\t\tns.ALL_BUFF_IDS[id] = true\n\t\tns.BUFF_BY_ID[id] = (ns.BUFFS.MAGE or {})[1]\n\tend\nend\n",
-       "data-audit: a Fear Ward filed under a buff",
-       expect="Fear Ward or a Soulstone is filed under a buff Manners offers", script=S)
+       "data-audit: a Soulstone filed under a buff",
+       expect="a Soulstone is filed under a buff Manners offers", script=S)
 
 # ------------------------------------------------ Water Breathing
 mutate("Buffs.lua",

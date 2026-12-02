@@ -421,9 +421,7 @@ function ns.Welcome(force, offSaid)
 		-- One person can have it, so it is not offered to anybody in the group
 		-- who is missing it: the line the options page gives for each.
 		for _, buff in ipairs(ns.CastableBuffs()) do
-			local line = buff.notOwnClass
-				and L["Only one person can have %s at a time, so it goes to one member of your group who is not of your class, and only while none of yours is on anybody in it."]
-				or L["Only one person can have %s at a time, so it goes to a tank of your group (the tank role, or main tank in a raid), and only while none of yours is on anybody in it."]
+			local line = ns.OneTargetLine(buff)
 			addon:Print(line:format("|cffffd100" .. ns.BuffName(buff) .. "|r"))
 		end
 	elseif ns.OnlyReachesGroup() then

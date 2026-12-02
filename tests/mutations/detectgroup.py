@@ -32,8 +32,8 @@ mutate("Buffs.lua",
        expect="detectgroup: a warlock's buff for his group on Forever, Classic Era and Burning Crusade", script=S)
 
 mutate("Buffs.lua",
-       "\tfavourOnly = { 6346, 546, 20765, 20764, 20763, 20762, 20707 },\n",
-       "\tfavourOnly = { 6346, 546, 11743, 2970, 132, 20765, 20764, 20763, 20762, 20707 },\n",
+       "\tfavourOnly = { 546, 20765, 20764, 20763, 20762, 20707 },\n",
+       "\tfavourOnly = { 546, 11743, 2970, 132, 20765, 20764, 20763, 20762, 20707 },\n",
        "detectgroup: still a favour Manners never offers",
        expect="detectgroup: a warlock's buff for his group on Forever, Classic Era and Burning Crusade", script=S)
 

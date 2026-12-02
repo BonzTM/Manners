@@ -168,13 +168,15 @@ local function Names(class)
 		end
 	end
 	for _, buff in ipairs((class and ns.GetClassBuffs(class)) or {}) do
-		for _, id in ipairs(buff.ranks or {}) do
-			local name = ns.SpellNameFor(id)
-			if type(name) == "string" then buffs[name:lower()] = true end
-		end
-		for _, rank in ipairs(buff.groupCast or {}) do
-			local name = ns.SpellNameFor(rank.id)
-			if type(name) == "string" then buffs[name:lower()] = true end
+		if not buff.neverSelf then
+			for _, id in ipairs(buff.ranks or {}) do
+				local name = ns.SpellNameFor(id)
+				if type(name) == "string" then buffs[name:lower()] = true end
+			end
+			for _, rank in ipairs(buff.groupCast or {}) do
+				local name = ns.SpellNameFor(rank.id)
+				if type(name) == "string" then buffs[name:lower()] = true end
+			end
 		end
 	end
 	return own, buffs
@@ -184,7 +186,10 @@ end
 local function Covered(id, name, own, buffs)
 	local spell = ns.OWN_BY_ID[id]
 	if spell and not spell.custom then return TEXT.COVERED_OWN:format(name, ns.OwnFamilyLabel(spell.family)) end
-	if ns.BUFF_BY_ID[id] then return TEXT.COVERED_BUFF:format(name) end
+	-- A buff for others that Manners never offers you (neverSelf: Fear Ward)
+	-- does not cover a reminder on yourself.
+	local other = ns.BUFF_BY_ID[id]
+	if other and not other.neverSelf then return TEXT.COVERED_BUFF:format(name) end
 	local key = name:lower()
 	if own[key] then return TEXT.COVERED_OWN:format(name, ns.OwnFamilyLabel(own[key])) end
 	if buffs[key] then return TEXT.COVERED_BUFF:format(name) end

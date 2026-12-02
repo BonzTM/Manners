@@ -78,12 +78,12 @@ mutate("Buffs.lua",
        script=S)
 
 # ------------------------------------------------ favours
-# Fear Ward, Water Walking and Soulstone no longer favours on Mists.
+# Water Walking and Soulstone no longer favours on Mists.
 mutate("Buffs.lua",
-       "\tfavourOnly = { 6346, 546, 20707 },\n",
+       "\tfavourOnly = { 546, 20707 },\n",
        "",
        "mists: no favour-only buffs on Mists",
-       expect="mists: a Fear Ward from somebody is a favour",
+       expect="mists: a Soulstone from somebody is a favour",
        script=S)
 
 # ------------------------------------------------ reach

@@ -11,6 +11,12 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `fixes-data1202` (issue 99), fourth piece:** *Fear Ward* (`fearward`, Buffs.lua after
+  Shadow Protection on Classic Era, Forever and TBC, after Fortitude on Mists; `optIn`, `oneTarget`, `neverSelf`,
+  `cooldown`, `gift`): off until ticked, one tank at a time, never while it cools down (`ns.CoolingDown` in Core.lua,
+  read in Queue.lua `Affordable`; `Usable` uses it too). Left `favourOnly`; `OwnSpells.lua` `Covered` skips
+  `neverSelf` buffs so an own-spell Fear Ward stays. `ns.OneTargetLine` gives each one-target buff its sentence.
+  Test `fearward.lua`, mutations `fearward.py`.
 - **Unreleased, branch `fixes-data1202` (issue 99), third piece:** *Make a Soulstone* (`makesoulstone`, Buffs.lua
   inside the healthstone `do` block, after the mana gem; `holds`, `soulstone`, `optIn`, `reagent` 6265, `still`):
   Create Soulstone offered to a warlock with no Soulstone of any rank in the bags and a Soul Shard; Classic Era,

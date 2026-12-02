@@ -2000,6 +2000,28 @@ function ns.OnlyReachesGroup(castable)
 	return true
 end
 
+-- Whether a spell is on a cooldown of its own, longer than the global one
+-- (Fear Ward's thirty seconds or more; a ward whose last cast broke early):
+-- the press would be refused as not ready. Read for the one spell asked about,
+-- through C_Spell, or the old global where a client has no C_Spell reading;
+-- every value plain, so a secret or a missing reading says "not cooling".
+function ns.CoolingDown(id)
+	if not id then return false end
+	local start, duration
+	local get = C_Spell and C_Spell.GetSpellCooldown
+	if type(get) == "function" then
+		local cd = safecall(get, id)
+		if type(cd) == "table" then
+			start, duration = plain(cd.startTime), plain(cd.duration)
+		end
+	else
+		start, duration = safecall(_G.GetSpellCooldown, id)
+		start, duration = plain(start), plain(duration)
+	end
+	return type(start) == "number" and type(duration) == "number" and duration > 3
+		and start + duration > GetTime()
+end
+
 -- Whether everything this character could offer goes to one person at a time
 -- (Buffs.lua, oneTarget: Earth Shield, Beacon of Light), so the greeting says
 -- who that is and not that anybody in the group missing it is offered it.
@@ -2010,6 +2032,18 @@ function ns.OnlyOneTarget(castable)
 		if not buff.oneTarget then return false end
 	end
 	return true
+end
+
+-- The sentence that says who a buff for one target at a time goes to, with
+-- a %s for its name: Fear Ward's has its cooldown in it, Symbiosis's names
+-- the other classes, any other the tank.
+function ns.OneTargetLine(buff)
+	if buff.cooldown then
+		return L["%s goes to one tank of your group at a time (the tank role, or main tank in a raid), only while none of yours is on anybody in it, and never while it cools down."]
+	elseif buff.notOwnClass then
+		return L["Only one person can have %s at a time, so it goes to one member of your group who is not of your class, and only while none of yours is on anybody in it."]
+	end
+	return L["Only one person can have %s at a time, so it goes to a tank of your group (the tank role, or main tank in a raid), and only while none of yours is on anybody in it."]
 end
 
 -- Whether "your group", in a sentence about what reaches only your group,
@@ -4780,17 +4814,7 @@ do
 		local check = C_Spell and C_Spell.IsSpellUsable
 		if type(check) ~= "function" then check = _G.IsUsableSpell end
 		if safecall(check, id) == false then return false end
-		local get = C_Spell and C_Spell.GetSpellCooldown
-		if type(get) == "function" then
-			local cd = safecall(get, id)
-			if type(cd) == "table" then
-				local start, duration = plain(cd.startTime), plain(cd.duration)
-				if type(start) == "number" and type(duration) == "number" and duration > 3
-					and start + duration > GetTime() then
-					return false
-				end
-			end
-		end
+		if ns.CoolingDown(id) then return false end
 		return true
 	end
 

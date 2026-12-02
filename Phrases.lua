@@ -3483,6 +3483,12 @@ RP.SPELL = {
 		L["A warlock's sight, {name}, lent for a while. Some shadows stare back."],
 		L["Eyes open, {name}. Whatever hides near us is about to be found."],
 	},
+	fearward = {
+		L["Stand firm, {name}. Let the next fright break against you."],
+		L["A ward against fear, {name}. Go on, be brave."],
+		L["Dread won't turn you tonight, {name}. Face it down."],
+		L["Nothing will make you run now, {name}. Go on, face it."],
+	},
 }
 
 -- Thanks only, and only when the spell they gave you is known: {gift} is
@@ -6415,14 +6421,14 @@ do
 	end
 
 	-- The favours no buff of Buffs.lua holds (its favourOnly ids), by every
-	-- rank's id: a Soulstone, Fear Ward, Water Walking, and on retail Unending
+	-- rank's id: a Soulstone, Water Walking, and on retail Unending
 	-- Breath, which elsewhere is a warlock's buff and found under BUFF_BY_ID
 	-- first, as Detect Invisibility now is everywhere it exists (its buff names
-	-- these lines as its `gift`). 27239 is Burning Crusade's sixth Soulstone.
+	-- these lines as its `gift`) and Fear Ward is (a priest's buff, fearward). 27239 is Burning Crusade's sixth Soulstone.
 	local FAVOUR_KEY = {
 		[20707] = "soulstone", [20762] = "soulstone", [20763] = "soulstone",
 		[20764] = "soulstone", [20765] = "soulstone", [27239] = "soulstone",
-		[6346] = "fearward", [546] = "waterwalking",
+		[546] = "waterwalking",
 		[132] = "detectinvis", [2970] = "detectinvis", [11743] = "detectinvis",
 		[5697] = "breath",
 	}

@@ -163,9 +163,7 @@ local function OneTargetNote(castable)
 	local out = ""
 	for _, buff in ipairs(castable) do
 		if buff.oneTarget then
-			local line = buff.notOwnClass
-				and L["Only one person can have %s at a time, so it goes to one member of your group who is not of your class, and only while none of yours is on anybody in it."]
-				or L["Only one person can have %s at a time, so it goes to a tank of your group (the tank role, or main tank in a raid), and only while none of yours is on anybody in it."]
+			local line = ns.OneTargetLine(buff)
 			out = out .. "\n|cff888888" .. line:format("|cffffffff" .. ns.BuffName(buff) .. "|r") .. "|r"
 		end
 	end
@@ -242,6 +240,9 @@ local function AddBuffToggles(args)
 		-- One that is off until it is ticked says so (Buffs.lua, optIn).
 		if buff.optIn then
 			args["offer_" .. buff.key].desc = L["Off until you tick it. Tick to offer this buff."]
+		end
+		if buff.optIn and buff.oneTarget and buff.cooldown then
+			args["offer_" .. buff.key].desc = L["Off until you tick it. On: it is offered to one tank of your group at a time, and never while it cools down. Somebody in your group who asks you for it by name gets it too."]
 		end
 		if buff.pet and buff.forTank then
 			args["offer_" .. buff.key].desc = L["Off until you tick it. On: while your imp is out and knows it, the tank of your party is offered it; a press has your imp cast it on them. The tank is whoever the game gives the tank role. Somebody in your party who asks you for it by name gets it too."]

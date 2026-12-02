@@ -80,7 +80,7 @@ mutate("Modules/MyBuffs/OwnSpells.lua",
        expect="ownspell: a spell cast on an enemy is refused", script=S)
 
 mutate("Modules/MyBuffs/OwnSpells.lua",
-       "if ns.BUFF_BY_ID[id] then return",
+       "if other and not other.neverSelf then return",
        "if false then return",
        "ownspell: a buff for others is added by its id",
        expect="ownspell: a spell Manners covers is refused", script=S)
@@ -197,8 +197,8 @@ mutate("Modules/MyBuffs/OwnSpells.lua",
 
 # A spell on a cooldown of its own is not offered.
 mutate("Core.lua",
-       "					and start + duration > GetTime() then\n					return false\n",
-       "					and start + duration > GetTime() then\n					return true\n",
+       "\treturn type(start) == \"number\" and type(duration) == \"number\" and duration > 3\n\t\tand start + duration > GetTime()\n",
+       "\treturn false\n",
        "ownspell: offered during its cooldown",
        expect="ownspell: cooldown:", script=S)
 

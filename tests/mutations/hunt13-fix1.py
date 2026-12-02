@@ -28,14 +28,14 @@ mutate("Queue.lua",
 # Any no taken for want of mana: a druid in cat form, a priest in Shadowform,
 # lose every buff the macro could still get them out of the form to cast.
 mutate("Queue.lua",
-       "\t\tif not (usable == false and noMana == true) then\n",
+       "\t\tif not ((usable == false and noMana == true) or (buff.cooldown and ns.CoolingDown(id))) then\n",
        "\t\tif usable ~= false then\n",
        "fix1: a plain no taken for want of mana",
        expect="hunt13-fix1: a no that is not for want of mana keeps the buff on offer (a form)", script=S)
 
 # A client that will not say taken for a no.
 mutate("Queue.lua",
-       "\t\tif not (usable == false and noMana == true) then\n",
+       "\t\tif not ((usable == false and noMana == true) or (buff.cooldown and ns.CoolingDown(id))) then\n",
        "\t\tif usable == true then\n",
        "fix1: silence taken for a no",
        expect="hunt13-fix1: a no that is not for want of mana keeps the buff on offer (the client will not say)",

@@ -500,9 +500,9 @@ for _, id in ipairs({ 21562, 117667, 117666, 116781, 109773 }) do
 	end)
 end
 
--- Fear Ward, Water Walking and Soulstone: never offered, but a favour when
--- somebody puts one on you.
-for _, id in ipairs({ 6346, 546, 20707 }) do
+-- Water Walking and Soulstone: never offered, but a favour when somebody puts
+-- one on you.
+for _, id in ipairs({ 546, 20707 }) do
 	local scenario = ("mists: a %s from somebody is a favour"):format(NAMES[id])
 	mists(scenario, { people = { nameplate1 = { "Anna", "Aim" } } }, function(ns)
 		if not ns.ALL_BUFF_IDS[id] or ns.BUFF_BY_ID[id] then
@@ -514,6 +514,23 @@ for _, id in ipairs({ 6346, 546, 20707 }) do
 		local said = H.favourFrom(ns, "nameplate1", id, 6100 + (id % 997))
 		if not ns.owed["Anna"] then
 			fail(scenario, "Anna's " .. NAMES[id] .. " was taken for a stray proc: " .. flat(said))
+		end
+	end)
+end
+
+-- Fear Ward is the priest's own buff on Mists now (fearward, off until ticked),
+-- and another priest's cast on you is a favour all the same.
+do
+	local scenario = "mists: a Fear Ward from somebody is a favour"
+	mists(scenario, { people = { nameplate1 = { "Anna", "Aim" } } }, function(ns)
+		if not ns.ALL_BUFF_IDS[6346] or not (ns.BUFF_BY_ID[6346] and ns.BUFF_BY_ID[6346].key == "fearward") then
+			fail(scenario, "6346 is not the priest's fearward buff")
+		end
+		H.primeAuras(ns)
+		wipe(ns.owed)
+		local said = H.favourFrom(ns, "nameplate1", 6346, 6100 + (6346 % 997))
+		if not ns.owed["Anna"] then
+			fail(scenario, "Anna's Fear Ward was taken for a stray proc: " .. flat(said))
 		end
 	end)
 end
