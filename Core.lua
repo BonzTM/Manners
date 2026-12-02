@@ -2378,8 +2378,10 @@ do
 	function ns.CampBenefitsAura(unit, feature)
 		local read = C_UnitAuras and C_UnitAuras.GetUnitAuraBySpellID
 		if type(read) ~= "function" or type(unit) ~= "string" then return nil end
-		local ok, aura = pcall(read, unit, CAMP_BENEFITS)
-		if not (ok and Plain(aura) and type(aura) == "table") then return nil end
+		-- Asked of every unit on every scan: called directly (the policy at
+		-- the top of the secret-safe section); only the tooltip is guarded.
+		local aura = read(unit, CAMP_BENEFITS)
+		if not (Plain(aura) and type(aura) == "table") then return nil end
 		local fine, holds = pcall(CampBenefitsName, unit, aura, feature)
 		if fine and holds == true then return aura end
 		return nil

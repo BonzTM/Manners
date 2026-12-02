@@ -465,7 +465,13 @@ for _, flavour in ipairs(FLAVOURS) do
 		before = Mock.counts.auraRead
 		ns.UnitHasBuff("nameplate1", buff)
 		reads = Mock.counts.auraRead - before
-		if reads ~= #buff.readIds or #buff.readIds ~= #buff.auraIds + #buff.blockerIds then
+		-- Plus one read of Camp Benefits where a blocker is a campsite's
+		-- hidden Boosted buff (Core.lua, UnitHasBuff; issue 96).
+		local camp = 0
+		for _, id in ipairs(buff.blockerIds) do
+			if ns.CAMP_FEATURE and ns.CAMP_FEATURE[id] then camp = 1 end
+		end
+		if reads ~= #buff.readIds + camp or #buff.readIds ~= #buff.auraIds + #buff.blockerIds then
 			fail(scenario, ("somebody wearing nothing cost %d aura reads, not the buff's %d ids and %d blockers")
 				:format(reads, #buff.auraIds, #buff.blockerIds))
 		end
