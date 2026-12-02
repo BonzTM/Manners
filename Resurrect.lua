@@ -296,7 +296,7 @@ end
 
 -- Your own state, where BuildQueue refused everybody for it (its second
 -- return true) before any walk: dead, charmed, in a vehicle, on a taxi, or
--- mounted with the prompt hidden. Asked only then. (Fishing with the prompt
+-- mounted or crafting with the prompt hidden. Asked only then. (Fishing with the prompt
 -- held is asked outright at the call below: a lure leaves the second return
 -- empty rather than true.)
 local function YouCannot()
@@ -304,7 +304,7 @@ local function YouCannot()
 	if plain(UnitIsCharmed and UnitIsCharmed("player")) == true then return true end
 	if UnitInVehicle and plain(UnitInVehicle("player")) == true then return true end
 	if UnitOnTaxi and plain(UnitOnTaxi("player")) == true then return true end
-	return ns.HiddenWhileMounted() and true or false
+	return (ns.HiddenWhileMounted() or ns.HiddenWhileCrafting()) and true or false
 end
 
 -- A function of the client's by name, or nil: asked for at the call, since

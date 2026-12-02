@@ -239,6 +239,7 @@ local function Held(now)
 	if Ask("UnitIsDeadOrGhost", "player") == true or Ask("UnitOnTaxi", "player") == true then return "unable" end
 	if ns.HiddenWhileMounted() then return "mounted" end
 	if ns.HiddenWhileFishing() then return "fishing" end
+	if ns.HiddenWhileCrafting() then return "crafting" end
 	return nil
 end
 

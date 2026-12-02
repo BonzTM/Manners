@@ -181,7 +181,7 @@ local PET_KEYS = {
 	BEAST_FOODS = true, BEAST_DIETS = true, FOODS = true,
 	SpellKnown = true, SpellNameFor = true, BuffName = true,
 	IsTankUnit = true, Resting = true, InCity = true, InBattleground = true,
-	HiddenWhileMounted = true, HiddenWhileFishing = true, SnoozeLeft = true, GroupQuiet = true,
+	HiddenWhileMounted = true, HiddenWhileFishing = true, HiddenWhileCrafting = true, SnoozeLeft = true, GroupQuiet = true,
 	IsBlocked = true, MarkAttempted = true, TimeText = true,
 	CHANNEL_COMMANDS = true, MACRO_LIMIT = true, SyncMacroSlot = true,
 	lastMacro = true, CanCastAnything = true, LOCALE = true,

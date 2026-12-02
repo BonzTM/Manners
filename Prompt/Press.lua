@@ -171,6 +171,9 @@ local function ExplainEmpty(now)
 		elseif ns.HiddenWhileFishing() then
 			ns.addon:Print(L["the prompt stays away while you fish, but for a lure -- put the pole away, or switch off %s (%s)."]
 				:format("|cffffd100" .. L["Hide the prompt while I'm fishing"] .. "|r", ns.TabName("when.hideFishing")))
+		elseif ns.HiddenWhileCrafting() then
+			ns.addon:Print(L["the prompt stays away while you craft -- close the profession window, or switch off %s (%s)."]
+				:format("|cffffd100" .. L["Hide the prompt while I'm crafting"] .. "|r", ns.TabName("when.hideCrafting")))
 		elseif not ns.CanCastAnything() then
 			local class = ns.caps.class
 			if (class and ns.CLASSES_WITHOUT_BUFFS and ns.CLASSES_WITHOUT_BUFFS[class]) or ns.OnlyTalentBuffs() then

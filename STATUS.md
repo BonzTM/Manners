@@ -11,6 +11,12 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `feedback-cf1201`:** *Hide the prompt while I'm crafting*
+  (`filters.hideCrafting`, off; CurseForge, SecksPotato): `ns.HiddenWhileCrafting` in Queue.lua
+  (TRADE_SKILL_SHOW/CLOSE flag, the classic CraftFrame, a tradeskill `UnitCastingInfo` cast plus 2 s;
+  never in a fight), one early return in BuildQueue. Test `craftquiet.lua`, mutations `craftquiet.py`.
+  Same report batch, not built here: Demon Skin/Armor never prompting for a warlock, and
+  Arcane Intellect nagging for yourself while the camp buff is up.
 - **In 1.15.12:** Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
   (`ownBuffs.foeOnly`, on, `Buffs.lua` `foe`, `ns.EnemyNear` in Favours.lua: target
   attackable or a hostile nameplate); Forever's Magical Awareness (#92) from an Elemental

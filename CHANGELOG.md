@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+*1 December 2026*
+
+### Highlights
+- **Quiet while you craft:** *Hide the prompt while I'm crafting* (Quiet times, off) keeps
+  every offer away while a profession window is open or something is being made, so a
+  press never gets in the way of the next make. It never holds anything back in a fight.
+
+### Quiet times
+- A new switch, off, next to the fishing one: with it on, nobody is offered a buff while
+  your profession window is open or a craft is going (a CurseForge request).
+
 ## 1.15.12
 
 *1 December 2026*

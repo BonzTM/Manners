@@ -123,6 +123,9 @@ for _, e in ipairs({
   -- Registered on this client by an addon's class-buff reminder, which
   -- watches the bags and the weapon for its weapon buffs.
   "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED",
+  -- A profession window opening and closing: in the event list of all five
+  -- clients (Ketho's BlizzardInterfaceResources).
+  "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE",
   -- A weapon's temporary enchant going on or off: in every client's event
   -- list (Ketho's BlizzardInterfaceResources).
   "WEAPON_ENCHANT_CHANGED",

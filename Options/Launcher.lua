@@ -270,7 +270,7 @@ end
 -- and still worth a Skip, and nobody after them is going to be offered.
 --
 -- An eighth, `kind`, names the branch the line came from -- off, unlocked,
--- snoozed, ownoff, mounted, fishing, ownwatch, askwatch, noclass, nothing, blocked,
+-- snoozed, ownoff, mounted, fishing, crafting, ownwatch, askwatch, noclass, nothing, blocked,
 -- unlearned, placeheld, mana, passersheld, plates, watching -- so the options
 -- window's status strip can show only the states
 -- that keep the prompt from doing what the player expects. The tooltip and
@@ -354,6 +354,10 @@ local function LauncherState()
 			return false, L["Kept away while you fish, but for a lure: %s (%s)."]
 				:format(L["Hide the prompt while I'm fishing"], Page.TabOf("when.hideFishing") or ""), 1, 0.82, 0, true, nil, "fishing"
 		end
+		if not held and ns.HiddenWhileCrafting and ns.HiddenWhileCrafting() then
+			return false, L["Kept away while you craft: %s (%s)."]
+				:format(L["Hide the prompt while I'm crafting"], Page.TabOf("when.hideCrafting") or ""), 1, 0.82, 0, true, nil, "crafting"
+		end
 		if ownOnly then return true, L["Watching your own buffs."], 0.4, 0.9, 0.4, nil, nil, "ownwatch" end
 		return true, L["Watching your own buffs; nothing is offered to anybody else: %s."]
 			:format(ns.NothingToCast()), 0.4, 0.9, 0.4, true, nil, "ownwatch"
@@ -385,6 +389,9 @@ local function LauncherState()
 	elseif not held and ns.HiddenWhileFishing and ns.HiddenWhileFishing() then
 		return false, L["Kept away while you fish, but for a lure: %s (%s)."]
 			:format(L["Hide the prompt while I'm fishing"], Page.TabOf("when.hideFishing") or ""), 1, 0.82, 0, true, nil, "fishing"
+	elseif not held and ns.HiddenWhileCrafting and ns.HiddenWhileCrafting() then
+		return false, L["Kept away while you craft: %s (%s)."]
+			:format(L["Hide the prompt while I'm crafting"], Page.TabOf("when.hideCrafting") or ""), 1, 0.82, 0, true, nil, "crafting"
 	end
 	-- A place rule holding everybody back (Queue.lua, ns.PlaceHold), then the
 	-- mana floor: amber, and still watching, since your target or focus and

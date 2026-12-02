@@ -252,6 +252,15 @@ function Page.BuildWhenTab()
 				get = fGet,
 				set = fSet,
 			},
+			hideCrafting = {
+				type = "toggle",
+				name = L["Hide the prompt while I'm crafting"],
+				desc = L["While a profession window is open, or while you are making something, nobody is offered a buff, so a press never gets in the way of your crafting. It never holds anything back in a fight."],
+				order = 12.5,
+				width = "full",
+				get = fGet,
+				set = fSet,
+			},
 			manaFloor = {
 				type = "range",
 				name = L["Save mana below"],

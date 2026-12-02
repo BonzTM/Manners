@@ -1053,7 +1053,7 @@ local function Unable()
 	if Ask(_G.UnitIsCharmed, "player") == true then return true end
 	if Ask(_G.UnitInVehicle, "player") == true then return true end
 	if Ask(_G.UnitOnTaxi, "player") == true then return true end
-	return (ns.HiddenWhileMounted() or ns.HiddenWhileFishing()) and true or false
+	return (ns.HiddenWhileMounted() or ns.HiddenWhileFishing() or ns.HiddenWhileCrafting()) and true or false
 end
 
 -- Whether a hunter's care can put anything on the prompt (ns.CanCastAnything).

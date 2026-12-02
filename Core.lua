@@ -783,6 +783,8 @@ local defaults = {
 			hideMounted = false,
 			-- Off; a press while fishing ends the cast; a lure still comes up.
 			hideFishing = false,
+			-- Off; a press while crafting gets in the way of the next make.
+			hideCrafting = false,
 			-- Nobody flagged for PvP, while you are not flagged yourself
 			-- (Queue.lua, "flagged for PvP"). On: a buff on them flags you
 			-- too, for minutes, which nobody asked for by buffing back.
@@ -6828,6 +6830,9 @@ function addon:OnEnable()
 		-- A mage's scrolls: the bags and the weapon in the main hand.
 		"BAG_UPDATE_DELAYED",
 		"PLAYER_EQUIPMENT_CHANGED",
+		-- A profession window opening and closing (Hide the prompt while I'm crafting).
+		"TRADE_SKILL_SHOW",
+		"TRADE_SKILL_CLOSE",
 		-- A stone, a poison, an oil or a lure on a weapon going on or wearing
 		-- off.
 		"WEAPON_ENCHANT_CHANGED",
@@ -7169,6 +7174,8 @@ end
 -- a class with none.
 function addon:BAG_UPDATE_DELAYED() ns.ForgetScrolls() end
 function addon:PLAYER_EQUIPMENT_CHANGED() ns.ForgetHands() end
+function addon:TRADE_SKILL_SHOW() ns.craftWindowOpen = true end
+function addon:TRADE_SKILL_CLOSE() ns.craftWindowOpen = false end
 
 -- A temporary enchant went on a weapon or came off: your own buffs are read
 -- again on the next tick, which writes the one on the weapon down for
@@ -7269,6 +7276,7 @@ end
 -- A loading screen or a logout (Clicks.lua, click macro); the next
 -- PLAYER_ENTERING_WORLD (Favours.lua) lets it go.
 function addon:PLAYER_LEAVING_WORLD()
+	ns.craftWindowOpen = false
 	ns.NoteMoving(GetTime(), false)
 	if ns.ParkMacroBody then ns.Guard("bar macro", ns.ParkMacroBody) end
 end

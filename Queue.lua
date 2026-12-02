@@ -2030,6 +2030,33 @@ function ns.HiddenWhileFishing()
 	return type(ns.HandWeapon) == "function" and ns.HandWeapon(16) == 20
 end
 
+local craftUntil = 0
+
+-- Whether "Hide the prompt while I'm crafting" holds the prompt back now: a
+-- profession window open (TRADE_SKILL_SHOW until TRADE_SKILL_CLOSE, or the
+-- classic CraftFrame shown), or a tradeskill cast going (UnitCastingInfo's
+-- sixth return) and two seconds past its end, so Create All's gaps do not
+-- flash the prompt. Never in a fight: the pull's queue must stay whole.
+function ns.HiddenWhileCrafting()
+	local db = addon.db and addon.db.profile
+	if not (db and db.filters and db.filters.hideCrafting == true) then return false end
+	if InCombatLockdown() or (type(_G.UnitAffectingCombat) == "function" and plain(_G.UnitAffectingCombat("player")) == true) then return false end
+	if ns.craftWindowOpen == true then return true end
+	local craft = _G.CraftFrame
+	if type(craft) == "table" and type(craft.IsShown) == "function" and craft:IsShown() == true then return true end
+	local now = GetTime()
+	local casting = _G.UnitCastingInfo
+	if type(casting) == "function" then
+		local _, _, _, _, endMS, trade = casting("player")
+		if plain(trade) == true then
+			endMS = plain(endMS)
+			craftUntil = (type(endMS) == "number" and endMS / 1000 or now) + 2
+			return true
+		end
+	end
+	return craftUntil > now
+end
+
 -- Whether you are up in the air, where a cast fails ("You are mounted") rather
 -- than taking you off the mount: warcraft.wiki.gg, Mount macros, "If you are
 -- flying, you can no longer cast spells". Not with the client's Auto Dismount
@@ -3144,6 +3171,8 @@ function ns.BuildQueue(watch)
 	-- A mount is different: the cast works and takes you off it. So it is
 	-- the player's call, and only asked when they have made it.
 	if ns.HiddenWhileMounted() then return {}, true end
+	-- A profession window open or a craft going, with "Hide the prompt while I'm crafting" on.
+	if ns.HiddenWhileCrafting() then return {}, true end
 
 	local now = GetTime()
 	local seen, queue = {}, {}

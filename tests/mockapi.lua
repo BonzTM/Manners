@@ -585,6 +585,9 @@ for _, e in ipairs({
 	-- Registered on this client by an addon's class-buff reminder, which
 	-- watches the bags and the weapon for its weapon buffs.
 	"BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED",
+	-- A profession window opening and closing: in the event list of all five
+	-- clients (Ketho's BlizzardInterfaceResources).
+	"TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE",
 	-- A temporary enchant going on a weapon or coming off, and the game asking
 	-- whether to replace one (the event Blizzard's own popup of that name is
 	-- shown on): each in the event list of all five clients (Ketho's
@@ -1540,7 +1543,7 @@ function UnitCastingInfo(unit)
 	if unit ~= "player" or not c then return nil end
 	if Mock.now >= c.endsAt then return nil end
 	return "Conjure Water", "", 132793, c.startsAt * 1000, c.endsAt * 1000,
-		false, "Cast-mock", false, c.spellId
+		c.tradeSkill == true, "Cast-mock", false, c.spellId
 end
 
 ---------------------------------------------------------------------------

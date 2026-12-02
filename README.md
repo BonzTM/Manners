@@ -198,6 +198,9 @@ Favours, top-ups, timing and targeting.
 Cities and inns, dungeons, battlegrounds, the mana floor, snooze. *Hide the prompt
 while I'm fishing* (off) keeps every offer away while a fishing pole is in your main
 hand, so a press never ends a cast; a lure for the pole still comes up.
+*Hide the prompt while I'm crafting* (off) does the same while a profession window is
+open or something is being made, so a press never gets in the way of the next make;
+it never holds anything back in a fight.
 
 ### What I say
 A quick choice that sets the rest, thanks, the line said when you buff, In

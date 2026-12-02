@@ -2360,6 +2360,9 @@ function addon:HandleSlash(rawInput)
 		if ns.HiddenWhileFishing() then
 			self:Print(L["|cffffd100fishing|r -- \"Hide the prompt while I'm fishing\" keeps it away, but for a lure, until the pole is put away"])
 		end
+		if ns.HiddenWhileCrafting() then
+			self:Print(L["|cffffd100crafting|r -- \"Hide the prompt while I'm crafting\" keeps it away until the profession window closes"])
+		end
 		-- The queue below leaves out everybody nobody asked for while this
 		-- holds, which looks like a broken queue unless it is said.
 		local _, resume = ns.SavingMana()

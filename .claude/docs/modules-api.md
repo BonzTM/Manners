@@ -24,9 +24,9 @@ raw `ns` table.
   session and not pending-disable; enabling an unloaded addon remains inactive
   until Reload UI. `IsModuleEnabled` is the saved addon state.
 
-Pets reads `ns.HiddenWhileMounted()` and `ns.HiddenWhileFishing()` (both in its
+Pets reads `ns.HiddenWhileMounted()`, `ns.HiddenWhileFishing()` and `ns.HiddenWhileCrafting()` (all in its
 allow-list, `PET_KEYS` in `Modules.lua`): pet care and companion moments wait while the
-prompt is held back for a mount or a fishing pole in the main hand.
+prompt is held back for a mount, a fishing pole in the main hand or a profession window.
 
 `ns.Mover` and `ns.PromptMove` (`Prompt/Move.lua`) are read-only to Combat and My Buffs:
 one move mode for the buff prompt, the cards, the fight buttons and the consumables
