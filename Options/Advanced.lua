@@ -78,7 +78,7 @@ Page.RESET = {
 		"sources.res", "sources.resStrangers",
 		"sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightPromptKey",
-		"filters.proximity", "filters.restingOnly", "groupBuffs.use", "groupBuffs.atLeast", "filters.skipRaidGroups",
+		"filters.proximity", "filters.restingOnly", "groupBuffs.use", "groupBuffs.atLeast", "groupBuffs.lowStock", "groupBuffs.restNote", "filters.skipRaidGroups",
 		"buff.leaveBlessed",
 		"buff.detectPassers",
 		"buff.skipCasters",

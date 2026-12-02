@@ -1619,6 +1619,134 @@ do
 	end
 end
 
+-- ------------------------------------------------------------ groupbuffs-30b
+-- The heads-up number is the player's (groupBuffs.lowStock), and a reminder
+-- on arriving in a town or an inn (groupBuffs.restNote, off) says how many
+-- reagents are left, once a visit, never in a fight, never on a read the
+-- client withholds.
+do
+	local scenario = "groupbuffs: the heads-up waits for the number I set"
+	local env = mage()
+	local ns, restore = session(scenario, env)
+	if ns then
+		ns.db.profile.groupBuffs.lowStock = 3
+		ns.db.profile.verbose = true
+		env.bags[ARCANE_POWDER] = 7
+		ns.addon:Tick()
+		Mock.printed = {}
+		for _, n in ipairs({ 5, 4 }) do
+			env.bags[ARCANE_POWDER] = n
+			ns.addon:Tick()
+		end
+		if #Mock.printed > 0 then
+			fail(scenario, "the heads-up came above my number: " .. table.concat(Mock.printed, "\n"))
+		end
+		env.bags[ARCANE_POWDER] = 3
+		ns.addon:Tick()
+		local said = table.concat(Mock.printed, "\n")
+		local _, notes = said:gsub("Arcane Powder left", "")
+		if notes ~= 1 or not said:find("3 Arcane Powder left", 1, true) then
+			fail(scenario, ("the heads-up at my number was said %d times: %s"):format(notes, said))
+		end
+		guarded(scenario, ns)
+		restore()
+	end
+end
+
+do
+	local realResting, realLock = rawget(_G, "IsResting"), rawget(_G, "InCombatLockdown")
+	local function undo()
+		rawset(_G, "IsResting", realResting)
+		rawset(_G, "InCombatLockdown", realLock)
+	end
+	local function arrive(ns, resting, lockdown)
+		rawset(_G, "IsResting", function() return resting end)
+		rawset(_G, "InCombatLockdown", function() return lockdown == true end)
+		ns.addon:PLAYER_UPDATE_RESTING()
+	end
+	local function said() return table.concat(Mock.printed, "\n") end
+
+	local scenario = "groupbuffs: no town reminder unless I ask for it"
+	local env = mage({ bags = { [ARCANE_POWDER] = 2 } })
+	local ns, restore = session(scenario, env)
+	if ns then
+		local gb = ns.defaults.profile.groupBuffs
+		if gb.lowStock ~= 5 or gb.restNote ~= false then
+			fail(scenario, "the defaults are lowStock " .. tostring(gb.lowStock) .. ", restNote " .. tostring(gb.restNote))
+		end
+		Mock.printed = {}
+		arrive(ns, true)
+		if #Mock.printed > 0 then
+			fail(scenario, "the town reminder came with the switch off: " .. said())
+		end
+		guarded(scenario, ns)
+		undo()
+		restore()
+	end
+
+	scenario = "groupbuffs: entering a town says how many reagents are left"
+	env = mage({ bags = { [ARCANE_POWDER] = 4 } })
+	ns, restore = session(scenario, env)
+	if ns then
+		ns.db.profile.groupBuffs.restNote = true
+		ns.db.profile.verbose = false
+		Mock.printed = {}
+		arrive(ns, true)
+		local text = said()
+		local _, n = text:gsub("4 Arcane Powder left %-%- a good moment to buy more%.", "")
+		if n ~= 1 then fail(scenario, "arriving with 4 said: " .. text) end
+		arrive(ns, true)
+		local _, again = said():gsub("Arcane Powder", "")
+		if again ~= 1 then fail(scenario, "a second event while resting said more: " .. said()) end
+		arrive(ns, false)
+		arrive(ns, true)
+		local _, third = said():gsub("4 Arcane Powder left", "")
+		if third ~= 2 then fail(scenario, "arriving again did not say it again: " .. said()) end
+		arrive(ns, false)
+		Mock.printed = {}
+		env.bags[ARCANE_POWDER] = 9
+		arrive(ns, true)
+		if #Mock.printed > 0 then fail(scenario, "plenty left, yet: " .. said()) end
+		arrive(ns, false)
+		env.bags[ARCANE_POWDER] = 0
+		arrive(ns, true)
+		if not said():find("No Arcane Powder left", 1, true) then
+			fail(scenario, "none left said nothing: " .. said())
+		end
+		guarded(scenario, ns)
+		undo()
+		restore()
+	end
+
+	scenario = "groupbuffs: the town reminder says nothing in a fight"
+	env = mage({ bags = { [ARCANE_POWDER] = 2 } })
+	-- Core keeps the function it finds at load, so the fight is in place first.
+	rawset(_G, "InCombatLockdown", function() return true end)
+	ns, restore = session(scenario, env)
+	if ns then
+		ns.db.profile.groupBuffs.restNote = true
+		Mock.printed = {}
+		arrive(ns, true, true)
+		if #Mock.printed > 0 then fail(scenario, "said in a fight: " .. said()) end
+		guarded(scenario, ns)
+		undo()
+		restore()
+	end
+
+	scenario = "groupbuffs: the town reminder keeps quiet on a secret read"
+	env = mage({ bags = { [ARCANE_POWDER] = 2 } })
+	ns, restore = session(scenario, env)
+	if ns then
+		ns.db.profile.groupBuffs.restNote = true
+		Mock.printed = {}
+		arrive(ns, Mock.SECRET)
+		if #Mock.printed > 0 then fail(scenario, "said on a secret read: " .. said()) end
+		guarded(scenario, ns)
+		undo()
+		restore()
+	end
+end
+
 -- ------------------------------------------------------------ groupbuffs-31
 -- A group cast aimed at somebody who asked for it in chat. An asker outranks
 -- the party, so the cast is aimed at them whenever one of the party asked --

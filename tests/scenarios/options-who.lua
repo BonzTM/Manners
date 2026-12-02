@@ -97,7 +97,7 @@ do
 			local sections = {
 				buffsHeader = { "choice", "autoNote", "offer_spirit", "relevantOnly", "pinNote" },
 				sourcesHeader = { "emptyWarning", "owed", "group", "strangers", "proximity", "restingOnly", "asked" },
-				groupHeader = { "groupBuffsUse", "groupBuffsAtLeast", "reagentNote", "skipRaidGroups" },
+				groupHeader = { "groupBuffsUse", "groupBuffsAtLeast", "groupBuffsLowStock", "groupBuffsRestNote", "reagentNote", "skipRaidGroups" },
 				firstHeader = { "target", "friends", "readyCheck", "revived" },
 				skipHeader = { "minLevel", "requireInRange" },
 				neverHeader = { "neverNote", "neverAdd", "neverPick", "neverRemove", "neverClear" },

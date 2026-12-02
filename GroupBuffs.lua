@@ -91,7 +91,12 @@ local stocked, told, lastSeen, warnedLow = {}, {}, {}, {}
 
 -- Running low: said once the count drops to this many, while a vendor can
 -- still be reached before the next pull.
-local LOW_STOCK = 5
+-- The number is the player's (groupBuffs.lowStock, five by default).
+local function LowStock(db)
+	local s = db.groupBuffs
+	local n = s and tonumber(s.lowStock)
+	return n or 5
+end
 
 -- A heads-up when a cast takes the count down to a handful, and the gentle
 -- note the moment the last reagent goes: without the second the prompt
@@ -104,7 +109,7 @@ local function NoteStock(info, count, db)
 		stocked[item] = true
 		-- Only on a drop, so logging in with a few in the bags says nothing:
 		-- it is the cast that just spent one that makes it news.
-		if count <= LOW_STOCK and before and count < before and not warnedLow[item] then
+		if count <= LowStock(db) and before and count < before and not warnedLow[item] then
 			local what = ReagentName(item)
 			if db.verbose and what then
 				warnedLow[item] = true
@@ -125,6 +130,36 @@ local function NoteStock(info, count, db)
 	else
 		addon:Print(L["you are out of the reagent %s needs, so the prompt offers %s one person at a time again until you buy more."]
 			:format(info.groupName or single, single))
+	end
+end
+
+-- Arriving somewhere you rest (a town or an inn), with "Also remind me in a
+-- town or an inn" ticked: one line a reagent at or below the heads-up number,
+-- so there is a vendor to hand. Its own opt-in, so it does not need the chat
+-- line switch, and it leaves the drop note's state alone.
+function ns.NoteRestingStock(db)
+	local s = db.groupBuffs
+	if not (s and s.restNote == true and s.use == true and db.sources and db.sources.group) then return end
+	if db.silentChat then return end
+	local limit = LowStock(db)
+	local seen = {}
+	for _, buff in ipairs(ns.CastableBuffs()) do
+		local info = ns.BuffInfo(buff)
+		local item = info and info.groupRank and info.groupReagent
+		if item and not seen[item] then
+			seen[item] = true
+			local have = ReagentCount(item)
+			if type(have) == "number" and not ReagentWaived(info, have) and have <= limit then
+				local what = ReagentName(item)
+				if what then
+					if have > 0 then
+						addon:Print(L["%d %s left -- a good moment to buy more."]:format(have, what))
+					else
+						addon:Print(L["No %s left -- a good moment to buy more."]:format(what))
+					end
+				end
+			end
+		end
 	end
 end
 

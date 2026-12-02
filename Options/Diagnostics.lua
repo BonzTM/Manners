@@ -144,8 +144,9 @@ local function BugReport()
 	-- A favour returned by refreshing what its giver already wears, when that
 	-- is switched on (off, the default, lets such a favour go).
 	if db.filters.repayCovered == true then lines[#lines + 1] = "repayCovered=on" end
-	lines[#lines + 1] = ("groupBuffs=%s atLeast=%s"):format(
-		tostring(db.groupBuffs.use), tostring(db.groupBuffs.atLeast))
+	lines[#lines + 1] = ("groupBuffs=%s atLeast=%s lowStock=%s restNote=%s"):format(
+		tostring(db.groupBuffs.use), tostring(db.groupBuffs.atLeast),
+		tostring(db.groupBuffs.lowStock), tostring(db.groupBuffs.restNote))
 	-- The group shared with other Manners users (Share.lua): the switch, how
 	-- many have said hello, and what became of the hellos heard and said.
 	if ns.ShareSummary then lines[#lines + 1] = ns.ShareSummary() end

@@ -27,8 +27,9 @@ of Pandaria Classic** and **retail**, in nine languages.
   included, comes up on the prompt with the buff you owe them, remembered
   through a reload.
 - **Your group and passers-by.** Group members missing your buff first, then
-  players near you; one group cast when you carry the reagent, and top-ups
-  timed to each buff.
+  players near you; one group cast when you carry the reagent (*Warn when this
+  many reagents are left* sets the heads-up, and *Also remind me in a town or an
+  inn* repeats it when you arrive), and top-ups timed to each buff.
 - **Resurrection and cures** on the same button, and **courtesies** on request
   (water, portals, summons) with **Manners: Services**.
 - **Asking.** A press whispers one polite line to somebody who could give you

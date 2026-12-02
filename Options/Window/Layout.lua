@@ -451,6 +451,8 @@ ns.WindowLayout = {
 				{ key = "who.group", header = "who.groupHeader", items = {
 					"who.groupBuffsUse",
 					{ "who.groupBuffsAtLeast", indent = true },
+					{ "who.groupBuffsLowStock", indent = true },
+					{ "who.groupBuffsRestNote", indent = true },
 					"who.reagentNote",
 					{ "who.skipRaidGroups", columns = 4 },
 					-- A shout cannot be aimed at a group: what the ticks do for it.
@@ -1096,6 +1098,8 @@ ns.WindowLayout = {
 		["general.verbose"] = function() return L["Off while %s is on."]:format(NameOf("general.silentChat")) end,
 		["who.groupBuffsUse"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
 		["who.skipRaidGroups"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
+		["who.groupBuffsLowStock"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
+		["who.groupBuffsRestNote"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
 		["who.proximity"] = function() return L["Needs %s ticked."]:format(NameOf("who.strangers")) end,
 		["who.restingOnly"] = function()
 			local db = ns.db and ns.db.profile
@@ -1164,6 +1168,8 @@ ns.WindowLayout = {
 	keywords = {
 		["general.silentChat"] = L["quiet mute spam"],
 		["who.skipMuted"] = L["mute muted ignore olympus"],
+		["who.groupBuffsLowStock"] = L["reagent candle powder stock low restock vendor"],
+		["who.groupBuffsRestNote"] = L["reagent candle powder stock low restock vendor"],
 		["advanced.ownSkipMinutes"] = L["skip longer food well fed ignore right click not now"],
 		["advanced.skipSeconds"] = L["skip longer right click not now ignore"],
 		["general.verbose"] = L["quiet mute spam"],

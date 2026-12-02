@@ -708,6 +708,10 @@ local defaults = {
 			-- must be missing the buff. Three: fewer is as quick one by one,
 			-- and not worth a reagent.
 			atLeast = 3,
+			-- The count a group cast's heads-up is said at (five).
+			lowStock = 5,
+			-- Also say it on arriving somewhere you rest (a town or an inn). Off.
+			restNote = false,
 		},
 
 		-- People never to offer anything to, as a set of filed names. Somebody
@@ -6181,6 +6185,7 @@ local LIMITS = {
 	{ "supplies", "size", 24, 80 },
 	-- Two is the least a group cast can beat, five a whole party.
 	{ "groupBuffs", "atLeast", 2, 5 },
+	{ "groupBuffs", "lowStock", 1, 20 },
 }
 
 -- The largest icon a prompt of this size can hold: eight pixels shorter than
@@ -6515,6 +6520,7 @@ function ns.ClampSettings()
 	-- A count of people, so a whole one: a hand-edited 2.5 is a number the
 	-- slider cannot show, and the page would say something the scan does not do.
 	profile.groupBuffs.atLeast = math.floor(profile.groupBuffs.atLeast)
+	profile.groupBuffs.lowStock = math.floor(profile.groupBuffs.lowStock)
 	-- Rows, so whole ones too: a 2.5 listed two in the preview, three on the
 	-- prompt, and hung a list above it half a row off.
 	profile.prompt.queueRows = math.floor(profile.prompt.queueRows)
@@ -6946,6 +6952,8 @@ function addon:OnEnable()
 		"PLAYER_UNGHOST",
 		"PLAYER_ALIVE",
 		"PLAYER_DEAD",
+		-- Entering a town or an inn: the reagent reminder (GroupBuffs.lua, groupBuffs.restNote).
+		"PLAYER_UPDATE_RESTING",
 		-- People asking for a buff. Registered whether that source is on or
 		-- not: the handler asks the switch first.
 		"CHAT_MSG_SAY",
@@ -7384,6 +7392,17 @@ function addon:UI_SCALE_CHANGED()
 	if ns.Prompt then ns.Guard("restyle for the display", ns.Prompt.ApplyStyle, ns.Prompt) end
 end
 addon.DISPLAY_SIZE_CHANGED = addon.UI_SCALE_CHANGED
+
+-- Said once on each arrival somewhere you rest; a secret or unanswered read
+-- (ns.Resting gives nil) counts as not resting.
+local restSaid
+function addon:PLAYER_UPDATE_RESTING()
+	if ns.Resting() ~= true then restSaid = false return end
+	if restSaid then return end
+	if plain(InCombatLockdown()) == true then return end
+	restSaid = true
+	ns.Guard("resting reagents", ns.NoteRestingStock, ns.db.profile)
+end
 
 function addon:PLAYER_DEAD()
 	-- A death takes your buffs: see ns.GoneWithDeath.

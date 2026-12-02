@@ -11,6 +11,11 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `fixes-data1202` (issue 99), fifth piece:** *Reagent heads-up* (`groupBuffs.lowStock` 5,
+  range 1-20, replaces GroupBuffs.lua's `LOW_STOCK`; `groupBuffs.restNote` off): `ns.NoteRestingStock` says the
+  count of each group reagent at or below the number, once per arrival (Core.lua `PLAYER_UPDATE_RESTING`,
+  `ns.Resting() == true`, never in a fight, needs `groupBuffs.use`, `sources.group`, not `silentChat`; no
+  `verbose`). Test and mutations in `groupbuffs.lua`/`groupbuffs.py`.
 - **Unreleased, branch `fixes-data1202` (issue 99), fourth piece:** *Fear Ward* (`fearward`, Buffs.lua after
   Shadow Protection on Classic Era, Forever and TBC, after Fortitude on Mists; `optIn`, `oneTarget`, `neverSelf`,
   `cooldown`, `gift`): off until ticked, one tank at a time, never while it cools down (`ns.CoolingDown` in Core.lua,

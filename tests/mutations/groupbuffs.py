@@ -374,20 +374,45 @@ mutate("Prompt/Button.lua",
 
 # ------------------------------------------------ review round: running low
 mutate("GroupBuffs.lua",
-       "\t\tif count <= LOW_STOCK and before and count < before and not warnedLow[item] then\n",
-       "\t\tif count <= LOW_STOCK and not warnedLow[item] then\n",
+       "\t\tif count <= LowStock(db) and before and count < before and not warnedLow[item] then\n",
+       "\t\tif count <= LowStock(db) and not warnedLow[item] then\n",
        "groupbuffs: the heads-up comes at login",
        expect="the heads-up came at login", script=S)
 mutate("GroupBuffs.lua",
-       "\t\tif count <= LOW_STOCK and before and count < before and not warnedLow[item] then\n",
-       "\t\tif count <= LOW_STOCK and before and count < before then\n",
+       "\t\tif count <= LowStock(db) and before and count < before and not warnedLow[item] then\n",
+       "\t\tif count <= LowStock(db) and before and count < before then\n",
        "groupbuffs: the heads-up nags",
        expect="the heads-up was said", script=S)
 mutate("GroupBuffs.lua",
-       "local LOW_STOCK = 5\n",
-       "local LOW_STOCK = 0\n",
+       "\treturn n or 5\n",
+       "\treturn 0\n",
        "groupbuffs: the heads-up never comes",
        expect="the heads-up was said", script=S)
+mutate("GroupBuffs.lua",
+       "\treturn n or 5\n",
+       "\treturn 5\n",
+       "groupbuffs: the heads-up ignores my number",
+       expect="the heads-up came above my number", script=S)
+mutate("GroupBuffs.lua",
+       "s.restNote == true and",
+       "true and",
+       "groupbuffs: the town reminder is on for everyone",
+       expect="the town reminder came with the switch off", script=S)
+mutate("Core.lua",
+       "\tif restSaid then return end\n",
+       "",
+       "groupbuffs: the town reminder nags",
+       expect="a second event while resting said more", script=S)
+mutate("Core.lua",
+       "\tif plain(InCombatLockdown()) == true then return end\n\trestSaid = true\n",
+       "\tif false then return end\n\trestSaid = true\n",
+       "groupbuffs: the town reminder speaks in a fight",
+       expect="said in a fight", script=S)
+mutate("GroupBuffs.lua",
+       "have <= limit then\n",
+       "true then\n",
+       "groupbuffs: the town reminder is said with plenty left",
+       expect="plenty left, yet", script=S)
 
 # ------------------------------------------------ review round: the settings
 mutate("Options/Who.lua",
