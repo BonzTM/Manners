@@ -5,6 +5,24 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.14", date = "2 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Passers-by's pets:|r |cffffffffPassers-by's pets too|r (Who to buff, off) offers your buffs to a hunter's beast or a warlock's demon outside your group, when you target or focus it or its nameplate shows (issue 98).",
+			"|cffffd100Thorns and pets:|r |cffffffffNot to hunters and warlocks with their pet out|r (Who to buff, under Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes the hits (issue 98).",
+		} },
+		{ title = "New reminders, all off until ticked", accent = "7cc4ff", entries = {
+			"|cff7cc4ffMake a mana gem|r (My own buffs): a mage is reminded to conjure the best gem known when none is in the bags.",
+			"|cff7cc4ffMake a Soulstone|r (My own buffs): a warlock is reminded to make one when none is in the bags and a Soul Shard is.",
+			"|cff7cc4ffFear Ward|r (Who to buff): offered to one tank of your group at a time, never while it cools down.",
+			"|cff7cc4ffReagents|r (Who to buff): |cffffffffWarn when this many reagents are left|r sets the count (five, as before), and |cffffffffAlso remind me in a town or an inn|r says it where you can restock.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Well Fed:|r foods whose buff has its own name now count and are offered (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops; on Classic Era the fish and the Runn Tum Tuber too).",
+		} },
+		{ title = "WoW Forever", accent = "7cc4ff", entries = {
+			"|cff7cc4ffWell-Rested:|r the sleeping bag's reminder stays quiet while you lie in the bag.",
+		} },
+	} },
 	{ version = "1.15.13", date = "2 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Quiet while you craft:|r |cffffffffHide the prompt while I'm crafting|r (Quiet times, off) keeps every offer away while a profession window is open or something is being made.",
@@ -39,16 +57,6 @@ ns.WhatsNew = {
 			"In the move mode, break free and the cure button no longer vanish when clicked or dragged, and they show their spell's icon in your combat card look, with the name under it.",
 			"A passer-by the game refuses for line of sight stays off the prompt for half a minute, then two and five minutes; your group and anyone you owe come back quickly as before (issue 90).",
 			"The full check-up says why the bar macro dropped back to its first line.",
-		} },
-	} },
-	{ version = "1.15.10", date = "30 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Your own buff, back in a fight:|r |cffffffffMy own buffs|r on the Combat page (under |cffffffffActions to offer|r) lights a card when Inner Fire, Lightning or Water Shield, your armor, Demon Skin or Armor or Shadowguard falls off mid fight.",
-			"|cffffd100No more errors in a fight on WoW Forever:|r the combat cards that look at your target's buffs or debuffs (Dispel Magic, Purge, Spellsteal, Blessing of Freedom and the like) no longer throw an error on every fight.",
-			"|cffffd100Buffs given, at a glance:|r |cffffffffShow a small box with my buffs given|r (General, under Favour ledger) puts today's count and the count in all on screen.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Combat cards:|r where the game refuses to show an addon your target's auras in a fight, the card stays dark instead of logging \"Auras cannot be accessed when secret\".",
 		} },
 	} },
 }
