@@ -4551,6 +4551,12 @@ do
 			local ok, aura = pcall(byId, "player", family.resting)
 			if ok and type(aura) == "table" then return true end
 			if ok and aura == nil and HiddenAura(family.resting) then return true end
+			-- Forever marks it with an aura of its own, Resting (Buffs.lua,
+			-- REST's `lying`), and leaves the tracking aura off you.
+			if family.lying then
+				local fine, lying = pcall(byId, "player", family.lying)
+				if fine and type(lying) == "table" then return true end
+			end
 		end
 		return false
 	end

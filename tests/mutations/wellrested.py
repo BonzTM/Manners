@@ -164,3 +164,9 @@ mutate("Modules/MyBuffs/Layout.lua",
        "",
        "wellrested: early: the switch not placed",
        expect="ownRestedEarly", script=S)
+
+mutate("Core.lua",
+       "\t\t\t\tif fine and type(lying) == \"table\" then return true end\n",
+       "",
+       "wellrested: offered while Forever's Resting is on you",
+       expect="wellrested: not at the level cap", script=S)

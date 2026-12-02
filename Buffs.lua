@@ -962,6 +962,9 @@ for _, client in ipairs({ "camelot", "vanilla" }) do
 		spells = { { key = "rested211527", item = 211527, level = 1, ranks = { 429961 },
 			nameFromItem = L["Cozy Sleeping Bag"] } } }
 end
+-- Forever's own mark of lying in the bag (SpellName, 1.60.1.71139: Resting, no
+-- duration), which a player's read found on them where 429960 was not.
+REST.camelot.lying = 1331671
 
 -- A companion pet (1.11.16), asked for by the author: keep one out. Pets.lua,
 -- written by tools/make_pets.py from each client's own data, lists the pets

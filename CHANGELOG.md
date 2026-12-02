@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### WoW Forever
+- **Well-Rested:** the sleeping bag's reminder now stays quiet while you lie in the bag (it reads Forever's own Resting mark).
+
 ## 1.15.13
 
 *2 December 2026*

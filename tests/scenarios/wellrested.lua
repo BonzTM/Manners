@@ -258,6 +258,13 @@ do
 		world.auras[IN_BAG] = nil
 		Mock.advance(1)
 		if not mine(ns) then fail(scenario, "out of the bag, and nothing offered") end
+		-- Forever's own mark, Resting (1331671), with no tracking aura on you.
+		world.auras[1331671] = GetTime() + 600
+		Mock.advance(1)
+		if mine(ns) then fail(scenario, "lying in the bag under Forever's Resting, and offered " .. key(mine(ns))) end
+		world.auras[1331671] = nil
+		Mock.advance(1)
+		if not mine(ns) then fail(scenario, "out of the bag (Resting gone), and nothing offered") end
 		-- The bag laid down and walked away from: its use cools down an hour.
 		world.cooldownUntil = GetTime() + 3000
 		Mock.advance(1)
