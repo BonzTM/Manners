@@ -14,7 +14,7 @@ mutate("Core.lua",
 
 # A rank learned does not make the bags be read again.
 mutate("Core.lua",
-       "\t\tif ns.ForgetScrolls then ns.ForgetScrolls() end\n",
+       "\t\t\t\t\tif ns.ForgetScrolls then ns.ForgetScrolls() end\n",
        "",
        "conjuregem: a new rank waits for a bag change",
        expect="conjuregem: a new rank learned, the gem it makes is asked for", script=S)

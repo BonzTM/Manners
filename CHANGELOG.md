@@ -12,15 +12,17 @@
   Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes
   the hits (issue 98).
 
+### New reminders, all off until ticked
+- **Make a mana gem** (My own buffs): a mage is reminded to conjure the best gem known when none is in the bags.
+- **Make a Soulstone** (My own buffs): a warlock is reminded to make one when none is in the bags and a Soul Shard is.
+- **Fear Ward** (Who to buff): offered to one tank of your group at a time, never while it cools down.
+- **Reagents** (Who to buff): *Warn when this many reagents are left* sets the count (five, as before), and *Also remind me in a town or an inn* says it where you can restock.
+
 ### Fixes
-- **Reagent heads-up:** *Warn when this many reagents are left* (Who to buff, five by default) sets the count a group cast's chat line is said at, and *Also remind me in a town or an inn* (off) says how many are left when you arrive somewhere you rest (issue 99).
-- **Fear Ward:** *Fear Ward* (Who to buff, off until ticked) is offered to one tank of your group at a time, only while none of yours is on anybody in it and never while it cools down; a member who asks for it by name gets it too (issue 99).
-- **Make a Soulstone:** *Make a Soulstone* (My own buffs, off until ticked) reminds a warlock to make a Soulstone when none is in the bags and a Soul Shard is (issue 99).
-- **Make a mana gem:** *Make a mana gem* (My own buffs, off) reminds a mage outside a fight to conjure the best gem known when it is not in the bags (issue 99).
-- **Well Fed:** the reminder now counts foods whose buff has its own name (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops, and on Classic Era the fish and the Runn Tum Tuber), and offers them too (issue 99).
+- **Well Fed:** foods whose buff has its own name now count and are offered (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops; on Classic Era the fish and the Runn Tum Tuber too).
 
 ### WoW Forever
-- **Well-Rested:** the sleeping bag's reminder now stays quiet while you lie in the bag (it reads Forever's own Resting mark).
+- **Well-Rested:** the sleeping bag's reminder stays quiet while you lie in the bag.
 
 ## 1.15.13
 

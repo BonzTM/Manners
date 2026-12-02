@@ -155,7 +155,7 @@ do
 		else
 			local order = type(choice.sorting) == "function" and choice.sorting() or choice.sorting
 			local got = type(order) == "table" and table.concat(order, ",") or tostring(order)
-			if got ~= "auto,fortitude,spirit,shadow" then
+			if got ~= "auto,fortitude,spirit,shadow,fearward" then
 				fail(scenario, "the dropdown's order is " .. got .. ", not Automatic then the switches' order")
 			end
 			local values = choice.values()

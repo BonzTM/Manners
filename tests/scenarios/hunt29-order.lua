@@ -706,7 +706,7 @@ do
 		-- Spirit first: only a mana user has any use for it, so the mage is offered
 		-- it and the warrior and the rogue go on to Fortitude.
 		if not ns.MoveBuff("spirit", -1) then fail(scenario, "Spirit would not move up") end
-		if keys(ns.BuffOrder()) ~= "spirit, fortitude, shadow" then
+		if keys(ns.BuffOrder()) ~= "spirit, fortitude, shadow, fearward" then
 			fail(scenario, "the priest's order is " .. keys(ns.BuffOrder()))
 		end
 		local out = offers(ns, env)
@@ -782,7 +782,7 @@ do
 		ns.ClampSettings()
 		if profile.buff.order.HUNTER ~= nil then fail(scenario, "a hunter's order was kept") end
 		if profile.buff.order.WARLOCK ~= nil then fail(scenario, "a warlock's order of nothing known was kept") end
-		if keys(profile.buff.order.PRIEST) ~= "spirit, fortitude, shadow" then
+		if keys(profile.buff.order.PRIEST) ~= "spirit, fortitude, shadow, fearward" then
 			fail(scenario, "the priest's order was repaired to " .. keys(profile.buff.order.PRIEST))
 		end
 		if keys(profile.buff.order.PALADIN) ~= "might, kings, wisdom, salvation, light, sanctuary, beacon" then

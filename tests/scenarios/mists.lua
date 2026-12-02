@@ -78,6 +78,7 @@ local NAMES = {
 	[108503] = "Grimoire of Sacrifice",
 	-- GitHub issue 32: a warlock's healthstone to make (tests/scenarios/healthstone.lua).
 	[6201] = "Create Healthstone",
+	[759] = "Conjure Mana Gem",
 	[8232] = "Windfury Weapon",
 	[51730] = "Earthliving Weapon",
 	[8024] = "Flametongue Weapon",

@@ -1538,10 +1538,14 @@ do
 				end
 				caps.own[spell.key] = info
 				if info.known then caps.anyOwnKnown = true end
+				-- A rank learned changes which mana gem counts (Buffs.lua, bestItem): the
+				-- bags are read again, then only, never at every rebuild.
+				if family.bestItem and ns.bestTop ~= info.topRank then
+					ns.bestTop = info.topRank
+					if ns.ForgetScrolls then ns.ForgetScrolls() end
+				end
 			end
 		end
-		-- A rank learned changes which mana gem counts (Buffs.lua, bestItem): the bags are read again.
-		if ns.ForgetScrolls then ns.ForgetScrolls() end
 
 		return caps
 	end
