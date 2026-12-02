@@ -3460,6 +3460,25 @@ do
 	Place(TBC_OWN.WARLOCK, MakeHealthstone(TBC_RANKS, TBC_ITEMS, 6265))
 	Place(MISTS_OWN.WARLOCK, MakeHealthstone({ 6201 }, { 5512 }))
 	Place(MAINLINE_OWN.WARLOCK, MakeHealthstone({ 6201 }, { 5512, 224464 }))
+
+	-- Make a mana gem (GitHub issue 99): a mage with no gem of the best rank known
+	-- in the bags is offered Conjure Mana <gem>, outside a fight and standing
+	-- still. The same shape as the healthstone: `holds`, a 3 second cast (`still`),
+	-- off until ticked (`optIn`). `bestItem`: only the gem the best known rank
+	-- makes counts (Core.lua, ScrollCount), so a lesser gem in the bags still has
+	-- the best one made, and the cast goes highest rank first. Spells 10054, 10053,
+	-- 3552, 759 make items 8008, 8007, 5513, 5514 (Forever, Classic Era); Burning
+	-- Crusade adds 27101 (Mana Emerald, 22044); Mists keeps 759, which makes 36799;
+	-- retail has no gem. The moment rows list no reagent, so none is asked for.
+	local function MakeManaGem(ranks, items)
+		return { key = "makemanagem", label = L["Make a mana gem"], toggle = true, holds = true, bestItem = true,
+			optIn = true, still = true, spells = { { key = "conjuremanagem", ranks = ranks, items = items } } }
+	end
+	local GEM_RANKS, GEM_ITEMS = { 10054, 10053, 3552, 759 }, { 8008, 8007, 5513, 5514 }
+	Place(VANILLA_OWN.MAGE, MakeManaGem(GEM_RANKS, GEM_ITEMS))
+	Place(CAMELOT_OWN.MAGE, MakeManaGem(GEM_RANKS, GEM_ITEMS))
+	Place(TBC_OWN.MAGE, MakeManaGem({ 27101, 10054, 10053, 3552, 759 }, { 22044, 8008, 8007, 5513, 5514 }))
+	Place(MISTS_OWN.MAGE, MakeManaGem({ 759 }, { 36799 }))
 end
 
 -- Retail's flasks (1.11.11), every class's: Midnight's four (Thalassian

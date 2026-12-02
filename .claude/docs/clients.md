@@ -206,7 +206,9 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
     (`ReadOwnFamily` through `ns.OwnHeldFirst`; never `anyHeld`, a stone is no
     buff to use), with `reagent` for a Soul Shard: `makehealthstone`, Create
     Healthstone on every client (a shard on Classic Era, Forever and TBC only),
-    on by default (no `optIn`), `still`.
+    off by default since 1.12, `still`. `bestItem` (issue 99, `makemanagem`, a mage's Conjure Mana
+    gem, `optIn`): only the item of the best known rank counts (`caps.own[key].topRank`), so a lesser
+    gem in the bags still has the best one made; no `reagent`; not on retail.
   - weapon enhancements (poisons, sharpening stones and weightstones, wizard
     and mana oils, fishing lures), vanilla, tbc, camelot and mists: items from
     the bags, one family per kind and hand (`slot` 16 or 17), the rows in

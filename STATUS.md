@@ -11,6 +11,11 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `fixes-data1202` (issue 99), second piece:** *Make a mana gem* (`makemanagem`,
+  Buffs.lua inside the healthstone `do` block; `holds`, `bestItem`, `optIn`, `still`): a mage with the best
+  known rank's gem not in the bags is offered Conjure Mana <gem>. `bestItem` makes ScrollCount count only
+  that rank's item; `ProbeCapabilities` calls `ns.ForgetScrolls` so a learned rank is read at once. Not on
+  retail. Test `conjuregem.lua`, mutations `conjuregem.py`.
 - **Unreleased, branch `fixes-data1202` (issue 99):** Well Fed counts foods whose buff has its own name
   (`make_foods.py` `OTHER_FED`, Foods.lua's optional fourth field, `family.fedAuras`, `ReadWellFed` reads
   them by id). Test `wellfed.lua`, mutations `wellfed.py`.

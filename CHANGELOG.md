@@ -13,6 +13,7 @@
   the hits (issue 98).
 
 ### Fixes
+- **Make a mana gem:** *Make a mana gem* (My own buffs, off) reminds a mage outside a fight to conjure the best gem known when it is not in the bags (issue 99).
 - **Well Fed:** the reminder now counts foods whose buff has its own name (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops, and on Classic Era the fish and the Runn Tum Tuber), and offers them too (issue 99).
 
 ### WoW Forever

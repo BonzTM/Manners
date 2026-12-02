@@ -266,6 +266,9 @@ local function AddOwnControls(args)
 					-- Mana Shield (Buffs.lua, brief): outside a fight only.
 					or family.brief
 					and L["Reminds you when it is not on you, outside a fight only: from the pull until the fight ends Manners does not offer it, so in a fight you recast it yourself. Off until you turn it on."]
+					-- A mana gem to conjure (Buffs.lua, bestItem): off until ticked.
+					or family.holds and family.bestItem
+					and L["Reminds you to conjure a mana gem when the best one you know is not in your bags. Outside a fight only. Off until you turn it on."]
 					-- A healthstone to make (Buffs.lua, holds): on until it is unticked.
 					or family.holds and (family.reagent
 						and L["Reminds you to make a healthstone when none is in your bags and a Soul Shard is. Outside a fight only. Uncheck it if you would rather not be reminded."]

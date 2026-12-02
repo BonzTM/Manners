@@ -1536,6 +1536,8 @@ do
 				if info.known then caps.anyOwnKnown = true end
 			end
 		end
+		-- A rank learned changes which mana gem counts (Buffs.lua, bestItem): the bags are read again.
+		if ns.ForgetScrolls then ns.ForgetScrolls() end
 
 		return caps
 	end
@@ -3003,7 +3005,17 @@ do
 					-- healthstone is no buff to use (CanCastAnything).
 					if family.holds and ns.OwnPick(family) ~= "off" then
 						for _, spell in ipairs(family.spells) do
-							for _, item in ipairs(spell.items or {}) do
+							-- A mana gem (Buffs.lua, bestItem): only the gem of the best rank
+							-- known counts, so a lesser gem in the bags still has the best one made.
+							local items = spell.items or {}
+							if family.bestItem then
+								local info = caps.own and caps.own[spell.key]
+								local top = info and info.topRank
+								local index
+								for i, id in ipairs(spell.ranks) do if id == top then index = i break end end
+								items = { index and spell.items[index] or nil }
+							end
+							for _, item in ipairs(items) do
 								local n = scrollCounts[item] or plain(count(item))
 								scrollCounts[item] = type(n) == "number" and n or 0
 								if scrollCounts[item] > 0 then heldFirst[family] = heldFirst[family] or spell end
