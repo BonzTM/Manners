@@ -4566,6 +4566,7 @@ L["|cff8ce88cbuffed|r |cffffffff%s|r"] = "|cff8ce88c已加增益：|r|cffffffff%
 L["|cff8ce88cbuffed|r |cffffffffthem|r"] = "|cff8ce88c已加增益：|r|cffffffff對方|r"
 L["still armed by the fight"] = "戰鬥中仍就緒"
 L["nothing to buff"] = "沒有增益對象"
+L["already up -- a press still casts it"] = "已生效——按下仍會施放"
 L["PREVIEW"] = "預覽"
 L["preview off."] = "預覽已關閉。"
 L["|cffff8080not during a fight|r -- the preview can be shown once it ends."] = "|cffff8080戰鬥中無法預覽|r——戰鬥結束後即可顯示。"

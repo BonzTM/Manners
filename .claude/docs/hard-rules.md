@@ -145,7 +145,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   withholds (or calls every rank NeverSecret), else a record kept out of a fight
   (instance, end time, a plain removed list, your own recast) and blind, so dark,
   with none; a secret removed list is never read as a removal and `/manners debug`
-  names each row's route and rank secrecy, and the Pack warning lights only on a plain read or kept record of your own Pack.
+  names each row's route and rank secrecy, and the Pack warning lights only on a plain read or kept record of your own Pack. A selfCast, partyOnly group buff (Battle Shout) gets the same card (`AddShouts`, OwnBuffs.lua). The held prompt of a shout paints greyed and "already up" on a plain read of the aura (`Prompt:PaintShoutDone`, regions only), and back to held when it is gone or secret.
   Gone in 1.12, when Manners went back to its essentials: the fight key (*In a
   fight, my key casts*, `Prompt/FightKey.lua`), *No flashes in a fight* and
   *Dim the prompt in combat*; ClampSettings lets their saved fields go (it

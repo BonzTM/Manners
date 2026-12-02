@@ -4566,6 +4566,7 @@ L["|cff8ce88cbuffed|r |cffffffff%s|r"] = "|cff8ce88cbeneficio dato a|r |cfffffff
 L["|cff8ce88cbuffed|r |cffffffffthem|r"] = "|cff8ce88cbeneficio dato al|r |cffffffffgiocatore|r"
 L["still armed by the fight"] = "ancora armato dal combattimento"
 L["nothing to buff"] = "nessun beneficio da dare"
+L["already up -- a press still casts it"] = "già attivo -- una pressione lo lancia comunque"
 L["PREVIEW"] = "ANTEPRIMA"
 L["preview off."] = "anteprima terminata."
 L["|cffff8080not during a fight|r -- the preview can be shown once it ends."] = "|cffff8080non in combattimento|r -- potrai vedere l'anteprima quando il combattimento finisce."

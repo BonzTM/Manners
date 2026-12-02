@@ -314,6 +314,9 @@ function Prompt:RefreshPanel()
 				-- blanked.
 				ShowChip(false)
 				R.countText:SetText("")
+				-- A shout the fight held, found on you by a plain read: said
+				-- as done, art and alpha only (Paint.lua).
+				self:PaintShoutDone(S.current)
 			else
 				-- The commonest way in: a click emptied the queue and a fight
 				-- started with nobody on the panel, so the click's green

@@ -9,6 +9,12 @@
   every offer away while a profession window is open or something is being made, so a
   press never gets in the way of the next make. It never holds anything back in a fight.
 
+### Battle Shout in a fight
+- A shout the fight held (Battle Shout) now greys and reads "already up" once it is on you, and
+  goes back to ready if it drops (GitHub issue 97). Where the game hides your auras the panel is
+  as it was.
+- *My own buffs* (In a fight, off) now has a card for your class's shout, lit when it drops.
+
 ### Quiet times
 - A new switch, off, next to the fishing one: with it on, nobody is offered a buff while
   your profession window is open or a craft is going (a CurseForge request). A debt held back that way says so in the owed row's tooltip.

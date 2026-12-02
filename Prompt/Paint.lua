@@ -380,6 +380,41 @@ function Prompt:PaintHeldInert(whyFrozen, whyInert)
 	self:SetCombatHold(true)
 end
 
+-- Whether the shout is on you by a plain read: true when a rank of it is found,
+-- false when the read is plain and finds none, nil when the client withholds the
+-- read (secret) or has none. Asked straight, no pcall, on the held repaint.
+local function ShoutOnMe(buff)
+	local auras = _G.C_UnitAuras
+	local read = type(auras) == "table" and auras.GetUnitAuraBySpellID or nil
+	if type(read) ~= "function" then return nil end
+	local isSecret = _G.issecretvalue
+	for _, id in ipairs(buff.ranks or {}) do
+		local aura = read("player", id)
+		if isSecret and isSecret(aura) then return nil end
+		if type(aura) == "table" then return true end
+	end
+	return false
+end
+
+-- The held prompt of a shout (a selfCast buff, Battle Shout) in a fight: the
+-- fight froze the macro, so the face follows what is on you. Found on you by a
+-- plain read, the icon greys and the line says it is up; the macro is the
+-- fight's and still casts it when pressed. Gone again, or unreadable, the face
+-- is the held one. Regions only: nothing is written on the button.
+function Prompt:PaintShoutDone(entry)
+	local buff = entry and entry.buff
+	if not (buff and buff.selfCast) then return end
+	if ShoutOnMe(buff) == true then
+		R.icon:SetDesaturated(true)
+		S.iconGreyed = true
+		if R.subText:IsShown() then
+			SetLine(R.subText, ("|cffb0b0b0%s|r"):format(L["already up -- a press still casts it"]))
+		end
+	else
+		self:UngreyIcon()
+	end
+end
+
 function Prompt:Paint(entry, extra)
 	local p = ns.db.profile.prompt
 

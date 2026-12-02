@@ -154,6 +154,8 @@ local COMBAT_KEYS = {
 	ModuleActive = true, PromptKeys = true,
 	-- Your own self-buff families, for the cards that light when one is gone (read only).
 	OWN_BUFFS = true, OWN_BY_ID = true, OwnPick = true,
+	-- Your class's group buffs, for the shout cards (read only).
+	BUFFS = true,
 }
 local COMBAT_WRITES = {
 	BreakFree = true, MendPet = true, CureFight = true, CureNeed = true,

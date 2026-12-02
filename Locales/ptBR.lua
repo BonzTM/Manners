@@ -4566,6 +4566,7 @@ L["|cff8ce88cbuffed|r |cffffffff%s|r"] = "|cff8ce88cbônus dado a|r |cffffffff%s
 L["|cff8ce88cbuffed|r |cffffffffthem|r"] = "|cff8ce88cbônus dado a|r |cffffffffessa pessoa|r"
 L["still armed by the fight"] = "ainda armado pelo combate"
 L["nothing to buff"] = "ninguém para receber bônus"
+L["already up -- a press still casts it"] = "já ativo -- um toque ainda o lança"
 L["PREVIEW"] = "PRÉVIA"
 L["preview off."] = "prévia desativada."
 L["|cffff8080not during a fight|r -- the preview can be shown once it ends."] = "|cffff8080não durante o combate|r -- a prévia pode ser mostrada quando o combate terminar."

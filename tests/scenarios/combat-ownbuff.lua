@@ -97,7 +97,10 @@ do
 		if not ns.Moments.Has(KEY) then fail(scenario, "the card is not learned") end
 		if ns.Moments:Button(ns.caps.moments.byKey[KEY].row.slot) then fail(scenario, "a button was made while it is off") end
 		for _, row in ipairs(ns.MOMENTS.WARRIOR or {}) do
-			if row.category == "self_buff" then fail(scenario, "a warrior has a self-buff card") end
+			-- Only the shout's own card (Battle Shout, a group buff), no family's.
+			if row.category == "self_buff" and not row.key:find("shout$") then
+				fail(scenario, "a warrior has a self-buff card")
+			end
 		end
 	end
 	Mock.reset()

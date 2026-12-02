@@ -4566,6 +4566,7 @@ L["|cff8ce88cbuffed|r |cffffffff%s|r"] = "|cffffffff%s|r님에게 |cff8ce88c버�
 L["|cff8ce88cbuffed|r |cffffffffthem|r"] = "|cffffffff상대|r에게 |cff8ce88c버프 줌|r"
 L["still armed by the fight"] = "전투로 고정되어 아직 장전됨"
 L["nothing to buff"] = "버프 줄 대상 없음"
+L["already up -- a press still casts it"] = "이미 적용됨 -- 누르면 그래도 시전됨"
 L["PREVIEW"] = "미리보기"
 L["preview off."] = "미리보기를 껐습니다."
 L["|cffff8080not during a fight|r -- the preview can be shown once it ends."] = "|cffff8080전투 중에는 안 됩니다|r -- 전투가 끝나면 미리보기를 볼 수 있습니다."

@@ -66,6 +66,37 @@ end
 
 AddOwnBuffs()
 
+-- A shout is the class's own group buff (Battle Shout, cast on yourself, reaches
+-- the party): not an own-buff family, so a row of its own from Buffs.lua's
+-- selfCast, partyOnly buffs. Same card, same rules as the families above
+-- (Sense.owngone: a plain read, else a kept record, else dark), off by default.
+local function AddShouts()
+	local buffs = ns.BUFFS
+	if type(buffs) ~= "table" or type(ns.MOMENTS) ~= "table" then return end
+	for class, list in pairs(buffs) do
+		local seen = {}
+		for _, buff in ipairs(list) do
+			if buff.selfCast and buff.partyOnly and type(buff.ranks) == "table" and #buff.ranks > 0
+				and not seen[buff.key] then
+				seen[buff.key] = true
+				local moments = ns.MOMENTS[class] or {}
+				ns.MOMENTS[class] = moments
+				local last = 0
+				for _, row in ipairs(moments) do last = math.max(last, row.slot or 0) end
+				if last < LAST_SLOT then
+					local row = { key = "own_" .. buff.key, slot = last + 1, category = "self_buff",
+						own = buff.key, ranks = buff.ranks, needs = NEEDS }
+					moments[#moments + 1] = row
+					ns.MOMENT_DEFAULTS[row.key] = false
+					ns.MOMENT_KEYS[#ns.MOMENT_KEYS + 1] = row.key
+				end
+			end
+		end
+	end
+end
+
+AddShouts()
+
 -- The aspects the click may cast, in this order. Never the Pack.
 local SWITCH = { "aspectfalcon", "aspectironhawk", "aspecthawk", "aspectmonkey" }
 
