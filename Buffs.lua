@@ -2621,6 +2621,13 @@ end
 -- of Wisdom), and the Fish Bowl's Boosted Stats (1230098, against Kings: Core.lua,
 -- SparesFishBowl, behind its own switch). STATUS.md has the question.
 local CAMP_BLOCKER = { fortitude = 1230124, intellect = 1229513, spirit = 1229718 }
+-- Those three auras are hidden on the client (SpellMisc Attributes_0 0x80, as
+-- Boosted Stats, GitHub issue 20): a read by id finds nothing. What a player
+-- has is Camp Benefits, whose tooltip names the feature that gives each: the
+-- First Aid Kit, the Incense Candle and the Faction Banner (the Alliance
+-- banner, 1307239, and the Horde's, 1307240, share the name). Spell ids,
+-- build 1.60.1.71139.
+local CAMP_FEATURE = { [1230124] = 1307244, [1229513] = 1307251, [1229718] = 1307239 }
 -- And three more auras Forever's data calls Arcane Intellect, outside the
 -- mage's rank chain (no SkillLineAbility row, no item; cast by something else):
 -- 364161 +7 for an hour, 13326 +10 and 16876 +31 for half an hour, each the
@@ -2740,6 +2747,7 @@ local CAMELOT_SET = setmetatable({ buffs = CAMELOT, own = CAMELOT_OWN, groupIsRa
 	partyIsSubgroup = false }, { __index = VANILLA_SET })
 CAMELOT_SET.statValue = CAMELOT_STAT
 CAMELOT_SET.statTiers = CAMELOT_TIERS
+CAMELOT_SET.campFeature = CAMP_FEATURE
 -- Classic Era's, with the shaman: Forever gives him no Earth Shield to learn
 -- (above), so he has nothing to put on anybody else.
 CAMELOT_SET.without = { HUNTER = true, ROGUE = true, SHAMAN = true }
@@ -3931,6 +3939,8 @@ ns.STAT_VALUE = chosen and chosen.statValue or {}
 -- camping buffs, CAMELOT_TIERS): [id] = { { below this level, worth }, ... },
 -- with ns.STAT_VALUE's row for the top. None on any other set.
 ns.STAT_TIERS = chosen and chosen.statTiers or {}
+-- And, for those camping blockers, the feature Camp Benefits names for each.
+ns.CAMP_FEATURE = chosen and chosen.campFeature or {}
 
 -- How long each id lasts on this client (see "how long each lasts"): seconds,
 -- 0 for no timer, nothing for unknown. A client with no set has none.

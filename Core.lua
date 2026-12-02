@@ -2372,6 +2372,18 @@ do
 		local fine, holds = pcall(CampBenefitsName, unit, aura, FISH_BOWL_FEATURE)
 		return fine and holds == true
 	end
+	-- Camp Benefits (the aura table) when its tooltip names the feature, else
+	-- nil: how a hidden camping aura is found (UnitHasBuff, Buffs.lua's
+	-- CAMP_FEATURE). A secret read, or one the client will not give, is nil.
+	function ns.CampBenefitsAura(unit, feature)
+		local read = C_UnitAuras and C_UnitAuras.GetUnitAuraBySpellID
+		if type(read) ~= "function" or type(unit) ~= "string" then return nil end
+		local ok, aura = pcall(read, unit, CAMP_BENEFITS)
+		if not (ok and Plain(aura) and type(aura) == "table") then return nil end
+		local fine, holds = pcall(CampBenefitsName, unit, aura, feature)
+		if fine and holds == true then return aura end
+		return nil
+	end
 	-- GroupBuffs.lua asks it of everybody a Greater Blessing of Kings would
 	-- land on (ClassSafe; GitHub issue 17).
 	ns.SparesFishBowl = SparesFishBowl
@@ -5526,6 +5538,16 @@ local function UnitHasBuff(unit, buff, guid)
 			-- listed after it is still weighed, where a scroll worth less ends
 			-- the weighing (the scrolls are listed strongest first; this is
 			-- first of all by what it gives a level 60).
+			-- Boosted Stamina, Intellect and Spirit are hidden like Boosted
+			-- Stats (issue 20, SpellMisc Attributes_0 0x80), so Camp Benefits'
+			-- tooltip line for the feature is read instead: the same rule for
+			-- you and for others.
+			local camp = nil
+			local feature = not seen and info.secrecy[id] ~= true and ns.CAMP_FEATURE[id]
+			if feature then
+				camp = ns.CampBenefitsAura(unit, feature)
+				if camp then seen = true end
+			end
 			local tiers = seen and ns.STAT_TIERS[id]
 			if tiers then
 				local level = plain(UnitLevel(unit))
@@ -5534,12 +5556,14 @@ local function UnitHasBuff(unit, buff, guid)
 					local landed = level and LandingRank(buff, info, level)
 					landing = landed and ns.STAT_VALUE[landed] or nil
 				end
-				local worth = ns.CampWorth(tiers, ns.STAT_VALUE[id], aura, level)
+				-- (Camp Benefits' own points are not the feature's: by level.)
+				local worth = ns.CampWorth(tiers, ns.STAT_VALUE[id], not camp and aura or nil, level)
 				-- "Don't cast over a campsite's Boosted buffs" (buff.spareCamp):
 				-- worn at all, it holds yours off, whatever it is worth.
 				local spare = addon.db and addon.db.profile.buff.spareCamp == true
 				if spare or (landing and worth and worth >= landing) then
-					if not (issecretvalue and issecretvalue(aura)) and type(aura) == "table" then
+					local wearing = camp or aura
+					if not (issecretvalue and issecretvalue(wearing)) and type(wearing) == "table" then
 						has, over, mine = true, true, false
 						break
 					end

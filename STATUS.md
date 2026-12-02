@@ -15,8 +15,11 @@ game's modules are `AddOns/Manners_<Module>`).*
   (`filters.hideCrafting`, off; CurseForge, SecksPotato): `ns.HiddenWhileCrafting` in Queue.lua
   (TRADE_SKILL_SHOW/CLOSE flag, the classic CraftFrame, a tradeskill `UnitCastingInfo` cast plus 2 s;
   never in a fight), one early return in BuildQueue. Test `craftquiet.lua`, mutations `craftquiet.py`.
-  Same report batch, not built here: Demon Skin/Armor never prompting for a warlock, and
-  Arcane Intellect nagging for yourself while the camp buff is up.
+  Also on this branch: a campsite's Boosted Stamina/Intellect/Spirit are hidden auras (Attributes_0
+  0x80), so `UnitHasBuff` reads Camp Benefits' tooltip line for the feature (`ns.CAMP_FEATURE` from
+  Buffs.lua, `ns.CampBenefitsAura` in Core.lua), for you and for others, under `buff.spareCamp`.
+  Test `campbenefits.lua`, mutations `campbenefits.py`. Not built here: Demon Skin/Armor never
+  prompting for a warlock.
 - **In 1.15.12:** Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
   (`ownBuffs.foeOnly`, on, `Buffs.lua` `foe`, `ns.EnemyNear` in Favours.lua: target
   attackable or a hostile nameplate); Forever's Magical Awareness (#92) from an Elemental
