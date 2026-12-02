@@ -11,6 +11,10 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `fixes-data1202` (issue 99), third piece:** *Make a Soulstone* (`makesoulstone`, Buffs.lua
+  inside the healthstone `do` block, after the mana gem; `holds`, `soulstone`, `optIn`, `reagent` 6265, `still`):
+  Create Soulstone offered to a warlock with no Soulstone of any rank in the bags and a Soul Shard; Classic Era,
+  Forever, TBC only. Makes the stone only. Test `makesoulstone.lua`, mutations `makesoulstone.py`.
 - **Unreleased, branch `fixes-data1202` (issue 99), second piece:** *Make a mana gem* (`makemanagem`,
   Buffs.lua inside the healthstone `do` block; `holds`, `bestItem`, `optIn`, `still`): a mage with the best
   known rank's gem not in the bags is offered Conjure Mana <gem>. `bestItem` makes ScrollCount count only

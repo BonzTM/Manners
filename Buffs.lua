@@ -3479,6 +3479,26 @@ do
 	Place(CAMELOT_OWN.MAGE, MakeManaGem(GEM_RANKS, GEM_ITEMS))
 	Place(TBC_OWN.MAGE, MakeManaGem({ 27101, 10054, 10053, 3552, 759 }, { 22044, 8008, 8007, 5513, 5514 }))
 	Place(MISTS_OWN.MAGE, MakeManaGem({ 759 }, { 36799 }))
+
+	-- Make a Soulstone (GitHub issue 99): a warlock with no Soulstone in the bags
+	-- and a Soul Shard is offered Create Soulstone, outside a fight and standing
+	-- still, off until ticked. It only makes the stone; nothing offers it to anyone
+	-- (Courtesy.lua keeps the courtesy for one who asks). Forever 1.60.1.71139,
+	-- Classic Era 1.15.9.70576 and TBC 2.5.6.70577, SpellEffect 24: 693 makes 5232,
+	-- 20752 makes 16892, 20755 makes 16893, 20756 makes 16895, 20757 makes 16896;
+	-- TBC adds 27238, which makes 22116. Every rank: SpellReagents one Soul Shard
+	-- (6265), CastingTimeIndex 14 (a 3 second cast, `still`), SkillLineAbility 354.
+	-- Mists and retail have no create spell, only 20707 Soulstone, a direct cast.
+	local function MakeSoulstone(ranks, items)
+		return { key = "makesoulstone", label = L["Make a Soulstone"], toggle = true, holds = true, still = true,
+			optIn = true, soulstone = true, reagent = 6265,
+			spells = { { key = "createsoulstone", ranks = ranks, items = items } } }
+	end
+	local STONE_RANKS = { 20757, 20756, 20755, 20752, 693 }
+	local STONE_ITEMS = { 16896, 16895, 16893, 16892, 5232 }
+	Place(VANILLA_OWN.WARLOCK, MakeSoulstone(STONE_RANKS, STONE_ITEMS))
+	Place(CAMELOT_OWN.WARLOCK, MakeSoulstone(STONE_RANKS, STONE_ITEMS))
+	Place(TBC_OWN.WARLOCK, MakeSoulstone({ 27238, 20757, 20756, 20755, 20752, 693 }, { 22116, 16896, 16895, 16893, 16892, 5232 }))
 end
 
 -- Retail's flasks (1.11.11), every class's: Midnight's four (Thalassian

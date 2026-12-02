@@ -57,6 +57,9 @@ do
 			return L["%s: a stone is in your bags or on your weapon already."]:format(label)
 		elseif why == "up" and family.holds and family.bestItem then
 			return L["%s: your best mana gem is in your bags already."]:format(label)
+		elseif why == "up" and family.soulstone then
+			-- A Soulstone to make (Buffs.lua, soulstone): one is in the bags.
+			return L["%s: a Soulstone is in your bags already."]:format(label)
 		elseif why == "up" and family.holds then
 			-- A healthstone to make (Buffs.lua, holds): one is in the bags.
 			return L["%s: a healthstone is in your bags already."]:format(label)

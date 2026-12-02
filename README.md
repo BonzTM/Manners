@@ -145,8 +145,9 @@ the key of that button counts as the prompt's key for both.
 
 With **Manners: My Buffs**: your armor, aura, aspect, shield or form, weapon
 enhancements, food, flasks, elixirs, scrolls, tracking, the sleeping bag, a
-companion pet and a mage's mana gem to conjure (*Make a mana gem*, off until you tick it; it
-reminds you outside a fight when the best gem you know is not in your bags), each with its own switch. Add any other buff spell, or an item
+companion pet, a mage's mana gem to conjure (*Make a mana gem*, off until you tick it; it
+reminds you outside a fight when the best gem you know is not in your bags) and a warlock's
+Soulstone to make (*Make a Soulstone*, off until you tick it; it only makes the stone), each with its own switch. Add any other buff spell, or an item
 whose use gives a buff, under *Add a spell or an item*.
 
 <img src=".github/media/manners-yourself.png" alt="Your own buffs on the prompt: a mage's armor, a rogue's poison for the main hand, your own Arcane Intellect" width="640">

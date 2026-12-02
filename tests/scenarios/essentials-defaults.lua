@@ -29,6 +29,7 @@ local function extra(family)
 	if family.isScroll then return "a mage's scroll" end
 	if family.tracking then return "tracking" end
 	if family.key == "makehealthstone" then return "Make a healthstone" end
+	if family.key == "makesoulstone" then return "Make a Soulstone" end
 	if family.key == "makemanagem" then return "Make a mana gem" end
 	if family.food then return "food" end
 	if family.rest then return "Well-Rested" end

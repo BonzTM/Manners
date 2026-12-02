@@ -208,7 +208,10 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
     Healthstone on every client (a shard on Classic Era, Forever and TBC only),
     off by default since 1.12, `still`. `bestItem` (issue 99, `makemanagem`, a mage's Conjure Mana
     gem, `optIn`): only the item of the best known rank counts (`caps.own[key].topRank`), so a lesser
-    gem in the bags still has the best one made; no `reagent`; not on retail.
+    gem in the bags still has the best one made; no `reagent`; not on retail. `soulstone` (issue 99,
+    `makesoulstone`, Create Soulstone beside `makehealthstone`, `holds`, `optIn`, `reagent` 6265, `still`):
+    any rank's stone in the bags counts; Classic Era, Forever and TBC only (Mists and retail have only
+    the direct Soulstone cast, 20707); it makes the stone, nothing offers it to anyone.
   - weapon enhancements (poisons, sharpening stones and weightstones, wizard
     and mana oils, fishing lures), vanilla, tbc, camelot and mists: items from
     the bags, one family per kind and hand (`slot` 16 or 17), the rows in
