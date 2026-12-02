@@ -432,6 +432,10 @@ local defaults = {
 			-- dungeon or a raid, whatever Offer to says (asked for on CurseForge
 			-- by a druid who heals there): the same sparse set, absent is as ever.
 			notMeInside = {},
+			-- Of the tankChoice buffs, the ones not offered to a hunter or warlock of
+			-- your group whose pet is out (asked for on CurseForge, issue 98):
+			-- absent is as ever.
+			notPetOut = {},
 			-- Of those, the ones offered to your target whatever Offer to says
 			-- (Also offer to my target; asked for on CurseForge): the same
 			-- sparse set, absent is as Offer to says.
@@ -510,6 +514,8 @@ local defaults = {
 			-- and walked only with `group` on (Queue.lua, IterateUnits): a pet
 			-- is reached by its name alone, which a player has to want.
 			pets = false,
+			-- A passer-by's pet: a hunter's beast or a warlock's demon outside the group (issue 98). Off, and walked only with `strangers` on; reached by its name, as a group pet is.
+			strangerPets = false,
 			-- Your resurrection for the group's dead, out of a fight (Resurrect.lua).
 			-- On, the one offer here nobody ticked: it is for a member of your
 			-- group, and only ever adds an offer. For a dead passer-by too: off.
@@ -2469,6 +2475,10 @@ do
 		-- Held to yourself (Offer to: Only me): nobody else is offered it. Your own
 		-- is asked with no such field, so it is still reminded of.
 		if opts.meOnly and buff.tankChoice and opts.meOnly[buff.key] and not freed then return false end
+		-- A hunter or a warlock of your group with the pet out (buff.notPetOut): the
+		-- pet takes the hits. Your target, under Also offer to my target, is still
+		-- offered; Queue.lua sets this for nobody who asked by name.
+		if opts.notPetOut and buff.tankChoice and opts.notPetOut[buff.key] and not freed then return false end
 		-- A service carried by a pet: the imp's Fire Shield is deliberately for
 		-- a tank, without a widening choice. A named request remains explicit.
 		if buff.forTank and not opts.asked and not opts.isTank then return false end
@@ -5729,10 +5739,12 @@ ns.UnitHasMana = UnitHasMana
 --
 -- `pet` asks it of a group member's pet (Queue.lua, IterateUnits, with "My
 -- group's pets too" on): no player then, and never your own pet, which a raid
--- lists among its pets as it lists you among its members. Every other test
+-- lists among its pets as it lists you among its members. `stray` asks it of
+-- a passer-by's pet, whose owner is not known (no vehicle test then; Queue.lua,
+-- visit, issue 98). Every other test
 -- stands for a pet as for a person: dead, not yours to help, too low.
-local function IsBuffableUnit(unit, f, pet)
-	local eligible, reason, person = ns.ContextTarget("buff", unit, false, pet ~= nil, pet,
+local function IsBuffableUnit(unit, f, pet, stray)
+	local eligible, reason, person = ns.ContextTarget("buff", unit, false, pet ~= nil or stray == true, pet,
 		f and f.minLevel)
 	if not eligible then
 		if reason ~= "dead" then
@@ -6568,6 +6580,7 @@ function ns.ClampSettings()
 	if type(profile.buff.meOnly) ~= "table" then profile.buff.meOnly = {} end
 	if type(profile.buff.tanksMe) ~= "table" then profile.buff.tanksMe = {} end
 	if type(profile.buff.notMeInside) ~= "table" then profile.buff.notMeInside = {} end
+	if type(profile.buff.notPetOut) ~= "table" then profile.buff.notPetOut = {} end
 	if type(profile.buff.toTarget) ~= "table" then profile.buff.toTarget = {} end
 	if type(profile.buff.keptBack) ~= "table" then profile.buff.keptBack = {} end
 	-- A class token to a buff key, and nothing else (PickBuffFor reads it per

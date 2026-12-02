@@ -98,10 +98,14 @@ mutate("Options/Window/Layout.lua",
        "\t\t\t\t\t{ \"who.strangersNote\", standIn = true },\n"
        "\t\t\t\t\t{ \"who.proximity\", indent = true },\n"
        "\t\t\t\t\t{ \"who.restingOnly\", indent = true },\n"
+       "\t\t\t\t\t-- Their pets, under the switch it widens (issue 98)\n"
+       "\t\t\t\t\t{ \"who.strangerPets\", indent = true },\n"
        "\t\t\t\t\t\"who.asked\",\n",
        "\t\t\t\t\t{ \"who.strangersNote\", standIn = true },\n"
        "\t\t\t\t\t{ \"who.proximity\", indent = true },\n"
        "\t\t\t\t\t{ \"who.restingOnly\", indent = true },\n"
+       "\t\t\t\t\t-- Their pets, under the switch it widens (issue 98)\n"
+       "\t\t\t\t\t{ \"who.strangerPets\", indent = true },\n"
        "\t\t\t\t\t\"who.asked\",\n"
        "\t\t\t\t\t{ \"who.strangersPlatesNote\", indent = true },\n"
        "\t\t\t\t\t{ \"who.strangersShowPlates\", indent = true },\n",

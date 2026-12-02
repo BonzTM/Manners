@@ -26,8 +26,8 @@ mutate("Queue.lua",
 
 # The pets walked with My party and raid off.
 mutate("Queue.lua",
-       "db.sources.pets == true and db.sources.group == true)\n",
-       "db.sources.pets == true)\n",
+       "db.sources.pets == true and db.sources.group == true, opts.strays)\n",
+       "db.sources.pets == true, opts.strays)\n",
        "grouppets: the pets are walked with the group switch off",
        expect="grouppets: with the group switch off no pet is walked", script=S)
 
@@ -90,7 +90,7 @@ mutate("Queue.lua",
 
 # The entry says neither that it is a pet nor whose.
 mutate("Queue.lua",
-       "\t\t\tmade.pet, made.owner = true, ns.UnitFullName(owner)\n",
+       "\t\t\tmade.pet, made.owner = true, owner and ns.UnitFullName(owner) or nil\n",
        "",
        "grouppets: the entry is not marked as a pet",
        expect="grouppets: a party pet missing your buff is offered, targeted by its name", script=S)

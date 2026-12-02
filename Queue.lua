@@ -1644,8 +1644,11 @@ ns.OfferRank = OfferRank
 -- The group's unit tokens, spelled out once rather than joined on every scan.
 -- Their pets' too (raidpetN is raidN's, partypetN partyN's), walked only with
 -- "My group's pets too" on, and `names`, the group's names for that walk
--- (ns.GroupNames), on this table to spare the main chunk a local.
-local GROUP_TOKENS = { raid = {}, party = {}, raidpet = {}, partypet = {}, names = {}, petNames = {} }
+-- (ns.GroupNames), on this table to spare the main chunk a local. `strays` is
+-- the scan's passers-by's pets (issue 98), tokens a visit found and sent
+-- round again; `plateNames` and `plateFirst`, what ns.StrayNameShared counts.
+local GROUP_TOKENS = { raid = {}, party = {}, raidpet = {}, partypet = {}, names = {}, petNames = {},
+	strays = {}, plateNames = {}, plateFirst = {} }
 for i = 1, 40 do
 	GROUP_TOKENS.raid[i] = "raid" .. i
 	GROUP_TOKENS.party[i] = "party" .. i
@@ -1663,7 +1666,11 @@ end
 -- sources.pets; BuildQueue alone asks): fn(unit, nil, nil, owner), `owner`
 -- being the token of the member the pet belongs to. Without it not one of
 -- their tokens is touched, so the switch off costs a scan nothing.
-local function IterateUnits(fn, pets)
+--
+-- `strays` is a list of tokens (BuildQueue's, the passers-by's pets of issue 98
+-- that visit found and sent round again): fn(token, nil, nil, nil, true), last
+-- of all, for the same reason as the group's pets.
+local function IterateUnits(fn, pets, strays)
 	fn("target", true)
 	fn("focus", true)
 	fn("mouseover")
@@ -1714,9 +1721,38 @@ local function IterateUnits(fn, pets)
 			if token and owners[i] then fn(token, nil, nil, owners[i]) end
 		end
 	end
+	if strays then
+		for i = 1, #strays do fn(strays[i], nil, nil, nil, true) end
+	end
 end
 -- For Courtesy.lua, which finds whoever asked by the same walk and files its entries in the request's tier.
 ns.IterateUnits, ns.PRIORITY = IterateUnits, PRIORITY
+
+-- The names of the hunters and warlocks of the group with a pet out, for
+-- buff.notPetOut (BuildQueue asks once a scan; visit reads it per person). A
+-- pet token exists only for group members, so nobody outside is ever read.
+-- No pcall (busy path); every read goes through plain(), and a class or a pet
+-- that cannot be read counts as no pet.
+GROUP_TOKENS.petOut = {}
+GROUP_TOKENS.petClasses = { HUNTER = true, WARLOCK = true }
+function ns.PetOwnersOut()
+	local out = GROUP_TOKENS.petOut
+	wipe(out)
+	local n = plain(GetNumGroupMembers and GetNumGroupMembers()) or 0
+	if n <= 0 then return out end
+	local inRaid = plain(IsInRaid and IsInRaid()) == true
+	local tokens = inRaid and GROUP_TOKENS.raid or GROUP_TOKENS.party
+	local pets = inRaid and GROUP_TOKENS.raidpet or GROUP_TOKENS.partypet
+	for i = 1, inRaid and n or (n - 1) do
+		local who, pet = tokens[i], pets[i]
+		local class = who and plain(select(2, UnitClass(who)))
+		if class and GROUP_TOKENS.petClasses[class] and plain(UnitExists(pet)) == true then
+			local name = ns.UnitFullName(who)
+			if name then out[name] = true end
+		end
+	end
+	return out
+end
 
 -- The names of everybody in the group, you among them, as they are filed
 -- (ns.UnitFullName) and by their first word, for the walk of the group's pets
@@ -1728,6 +1764,17 @@ ns.IterateUnits, ns.PRIORITY = IterateUnits, PRIORITY
 function ns.GroupNames()
 	local names = GROUP_TOKENS.names
 	wipe(names)
+	-- The pets' names are asked of a passer-by's pet too (issue 98), grouped
+	-- or not, so they are emptied and your own pet's kept every time. And the
+	-- scan's count of names near (ns.StrayNameShared) starts over here, this
+	-- being asked once a scan, before any of its questions.
+	local once = GROUP_TOKENS.petNames
+	wipe(once)
+	GROUP_TOKENS.platesRead = nil
+	do
+		local own = plain(UnitExists("pet")) and ns.UnitFullName("pet")
+		if own then once[own] = true end
+	end
 	local function add(name)
 		if not name then return end
 		names[name] = true
@@ -1745,10 +1792,6 @@ function ns.GroupNames()
 		-- And a name two pets of the group go by (two hunters' "Wolf"), or one
 		-- that is your own pet's: /target could not say which is meant, and one
 		-- verdict a name would stand for both.
-		local once = GROUP_TOKENS.petNames
-		wipe(once)
-		local own = plain(UnitExists("pet")) and ns.UnitFullName("pet")
-		if own then once[own] = true end
 		local pets = inRaid and GROUP_TOKENS.raidpet or GROUP_TOKENS.partypet
 		for i = 1, inRaid and n or (n - 1) do
 			local token = pets[i]
@@ -1760,7 +1803,49 @@ function ns.GroupNames()
 			end
 		end
 	end
-	return names
+	return names, once
+end
+
+-- Whether a passer-by's pet goes by a name anything else near you goes by
+-- (issue 98): /target takes the first of the name, and could as well land on a
+-- player, an NPC or a wild beast. Counted once a scan, on first asking, over
+-- target, focus, mouseover and every nameplate, a unit met by two tokens (the
+-- target with its nameplate) counted once. A name met on a unit other than
+-- `unit` is shared, and so is one whose sameness the client withholds.
+do
+	local SAME_SPOTS = { "target", "focus", "mouseover" }
+	local function Add(names, first, name, token)
+		local n = names[name]
+		if not n then
+			names[name], first[name] = 1, token
+		elseif plain(UnitIsUnit(token, first[name])) ~= true then
+			names[name] = n + 1
+		end
+	end
+	-- Under the whole name and under its first word: /target takes a prefix, so
+	-- a pet called Biter is also what "Biter Quill" is found by.
+	local function Count(names, first, token)
+		if not plain(UnitExists(token)) then return end
+		local name = ns.UnitFullName(token)
+		if not name then return end
+		Add(names, first, name, token)
+		local word = ns.FirstName(name)
+		if word and word ~= name then Add(names, first, word, token) end
+	end
+	function ns.StrayNameShared(full, unit)
+		local names, first = GROUP_TOKENS.plateNames, GROUP_TOKENS.plateFirst
+		if not GROUP_TOKENS.platesRead then
+			GROUP_TOKENS.platesRead = true
+			wipe(names)
+			wipe(first)
+			for i = 1, #SAME_SPOTS do Count(names, first, SAME_SPOTS[i]) end
+			for token in pairs(ns.nameplateUnits) do Count(names, first, token) end
+		end
+		local n = names[full]
+		if not n then return false end
+		if n >= 2 then return true end
+		return plain(UnitIsUnit(unit, first[full])) ~= true
+	end
 end
 
 -- The token that names this person at this moment, or nil. Asked by the
@@ -3393,6 +3478,18 @@ function ns.BuildQueue(watch)
 	-- toTargetHeld rides on it too (visit is out of upvalues), copied to
 	-- opts.toTarget for the target alone.
 	opts.toTargetHeld = toTargetHeld
+	-- Not to a hunter or a warlock with the pet out (buff.notPetOut): the held
+	-- set and the names it holds this scan, nil with nothing chosen.
+	opts.petOutHeld = db.buff.notPetOut
+	if opts.petOutHeld and next(opts.petOutHeld) == nil then opts.petOutHeld = nil end
+	opts.petOwners = opts.petOutHeld and ns.PetOwnersOut() or nil
+	-- A passer-by's pet (issue 98, "Passers-by's pets too"): the list visit
+	-- fills with the tokens of pets it met and IterateUnits walks again last,
+	-- only with that switch and Passers-by on and more than the group
+	-- reachable. nil asks for none, and costs the walk nothing.
+	if db.sources.strangerPets == true and db.sources.strangers == true and not groupOnly then
+		opts.strays = wipe(GROUP_TOKENS.strays)
+	end
 	-- Cures (Cures.lua): the two switches as this scan has them, or nil with
 	-- none to offer (both off, nothing learned, a fight). The scan's too.
 	opts.cures = curesScanned
@@ -3407,9 +3504,34 @@ function ns.BuildQueue(watch)
 	-- `unasked` walks somebody as if they had made no request (see below).
 	-- `owner` is given for a pet of the group ("My group's pets too",
 	-- IterateUnits): the token of the member it belongs to, nil for a person.
-	local function visit(unit, pointed, unasked, owner)
-		local ok, person = IsBuffableUnit(unit, f, owner)
+	-- `stray` marks a passer-by's pet (issue 98): the second visit of a token
+	-- the first found to be a pet nobody in the group owns (opts.strays).
+	local function visit(unit, pointed, unasked, owner, stray)
+		-- A stray comes round with no pointing: target and focus are the
+		-- player's own picking, the nameplate's token is not.
+		if stray then pointed = (unit == "target" or unit == "focus") or nil end
+		local ok, person = IsBuffableUnit(unit, f, owner, stray)
 		if not ok then
+			-- A player's pet outside the group arrives as an NPC the first
+			-- time: kept for the second round when it is controlled by a
+			-- player and has a creature family (a hunter's beast, a warlock's
+			-- demon; no totem), and not for the cursor, which is no hold on
+			-- the prompt for it. The client's own reads, each only plain and
+			-- of a kind: a withheld one leaves the pet out. The globals, as
+			-- `visit` has no upvalue to spare.
+			if not person and not owner and not stray and opts.strays and unit ~= "mouseover"
+				and type(_G.UnitIsPlayer) == "function" and type(_G.UnitPlayerControlled) == "function"
+				and type(_G.UnitCreatureFamily) == "function"
+				and plain(_G.UnitIsPlayer(unit)) == false
+				and plain(_G.UnitPlayerControlled(unit)) == true
+				and type(plain(_G.UnitCreatureFamily(unit))) == "string" then
+				local strays = opts.strays
+				strays[#strays + 1] = unit
+				return
+			end
+			-- A stray turned down writes no verdict: its name is a player's
+			-- too, as far as anything here can tell.
+			if stray then return end
 			-- Somebody turned down here must not walk back in through the
 			-- fallbacks, which cannot check any of this, nor be held on the
 			-- panel by the cursor. The name costs a call, so only when a debt
@@ -3430,9 +3552,13 @@ function ns.BuildQueue(watch)
 		-- one named as somebody of the group, you included, is left out: the
 		-- /target line could not tell the two apart (ns.GroupNames, read at
 		-- the scan's first pet).
-		if owner then
-			if not opts.groupNames then opts.groupNames = ns.GroupNames() end
+		if owner or stray then
+			if not opts.groupNames then opts.groupNames, opts.petNames = ns.GroupNames() end
 			if opts.groupNames[full] then return end
+			-- A passer-by's pet is left out too under the name of a pet of the
+			-- group (that is for "My group's pets too" to reach), of your own,
+			-- or of anything else near you (ns.StrayNameShared).
+			if stray and (opts.petNames[full] or ns.StrayNameShared(full, unit)) then return end
 		end
 		-- One verdict per person per scan, whichever way it went: somebody in
 		-- front of you is commonly both your target and a nameplate.
@@ -3452,7 +3578,7 @@ function ns.BuildQueue(watch)
 		-- turned down under it would keep the fallback below off them. And no
 		-- request is looked up for a pet: a name it happens to share with
 		-- somebody who asked is theirs.
-		if owner then
+		if owner or stray then
 			if isOwed then return end
 			unasked = true
 		end
@@ -3476,7 +3602,7 @@ function ns.BuildQueue(watch)
 		-- switches, not your target or focus. A pet is nobody's there. A verdict,
 		-- so a passer-by remembered is not offered from memory.
 		if opts.mute and not isOwed and not pointed and not owner
-			and opts.muteListed(opts.mute, full, unit, now) then
+			and not stray and opts.muteListed(opts.mute, full, unit, now) then
 			rejected[full] = true
 			return
 		end
@@ -3504,6 +3630,7 @@ function ns.BuildQueue(watch)
 		-- cure switch reaches until they have been read for one. Never somebody
 		-- owed a favour, whose buff back comes first, nor a pet.
 		local curing = opts.cures and not isOwed and not owner
+			and not stray
 			and (inGroup and opts.cures.group or not inGroup and opts.cures.strangers) or nil
 		-- The group switch off turns a member away for good, so it is a verdict:
 		-- a stranger remembered as a passer-by who has joined the party since
@@ -3527,7 +3654,7 @@ function ns.BuildQueue(watch)
 		if skipGuilds and (reason == "group" or reason == "nearby") and not pointed then
 			-- A pet has none: the answer is kept by name, and a player's
 			-- must not leave out a pet that shares it.
-			local guild = not owner and GuildOf(unit, full, now)
+			local guild = not owner and not stray and GuildOf(unit, full, now)
 			if guild and skipGuilds[guild:lower()] then
 				rejected[full] = true
 				return
@@ -3537,6 +3664,7 @@ function ns.BuildQueue(watch)
 		-- group, a favour, a request and your target or focus are not. A
 		-- verdict, so a passer-by remembered is not offered from memory either.
 		if skipClasses and reason == "nearby" and not pointed
+			and not stray
 			and skipClasses[plain(select(2, UnitClass(unit))) or ""] then
 			rejected[full] = true
 			return
@@ -3733,7 +3861,7 @@ function ns.BuildQueue(watch)
 			opts.class = nil
 		end
 		-- Their class, for a blessing chosen for it (Core.lua, PickBuffFor).
-		opts.theirClass = next(db.buff.forClass) ~= nil and not owner and plain(select(2, UnitClass(unit))) or nil
+		opts.theirClass = next(db.buff.forClass) ~= nil and not owner and not stray and plain(select(2, UnitClass(unit))) or nil
 		-- Held to you alone, for everybody who is not you, and not for somebody
 		-- who asked for it by name.
 		opts.meOnly = not asked and meHeld or nil
@@ -3752,6 +3880,9 @@ function ns.BuildQueue(watch)
 		-- Your target, for a buff ticked "Also offer it to my target"
 		-- (buff.toTarget): Offer to does not hold it back from them.
 		opts.toTarget = unit == "target" and opts.toTargetHeld or nil
+		-- A pet's owner in the group (buff.notPetOut): a request by name lifts
+		-- it, a plain "buff pls" does not, as with Offer to.
+		opts.notPetOut = not opts.asked and not owner and opts.petOwners and opts.petOwners[full] and opts.petOutHeld or nil
 		opts.whenBuffed = whenBuffed
 		opts.refreshUnder = f.refreshUnder
 		opts.name = full
@@ -3788,8 +3919,8 @@ function ns.BuildQueue(watch)
 		-- tank, whatever role the client gives it, so a buff held to your
 		-- tanks is not for it. What does nothing for it still goes by its
 		-- mana (hasMana).
-		opts.pet = owner and true or nil
-		if owner then
+		opts.pet = (owner or stray) and true or nil
+		if owner or stray then
 			opts.casterOnly, opts.sameClass, opts.level = nil, false, nil
 			opts.isTank, opts.class = nil, nil
 		end
@@ -3927,7 +4058,7 @@ function ns.BuildQueue(watch)
 		-- Asked last, since the answer only orders the queue, and not for a
 		-- favour owed or your target, who outrank everybody it could pass.
 		local close
-		if friendsFirst and not owner and (reason == "group" or reason == "nearby") then
+		if friendsFirst and not owner and not stray and (reason == "group" or reason == "nearby") then
 			close = Closeness(unit, full, now)
 		end
 
@@ -3987,16 +4118,18 @@ function ns.BuildQueue(watch)
 		-- a pet being nothing to colour a name by or to count among a class
 		-- for a Greater Blessing, and no guild, which is kept by name. Written
 		-- after the table is built, as above.
-		if owner then
+		-- A passer-by's pet has no owner known (issue 98): the reason line says so.
+		if owner or stray then
 			local made = queue[#queue]
-			made.pet, made.owner = true, ns.UnitFullName(owner)
+			made.pet, made.owner = true, owner and ns.UnitFullName(owner) or nil
 			made.class, made.guild = nil, nil
 		end
 		-- Remembered for when the token goes, which for the cursor is the
 		-- moment the player moves it to the prompt. Not somebody pointed at:
 		-- a target or focus stands until the player changes it. A favour is
-		-- remembered on the debt itself, which the owed fallback reads.
-		if not pointed then
+		-- remembered on the debt itself, which the owed fallback reads. Never
+		-- a passer-by's pet, which only a token can vouch for (issue 98).
+		if not pointed and not stray then
 			if reason == "nearby" or reason == "asked" then
 				RememberPasserBy(queue[#queue], now, f.proximity, hasMana, guid)
 			elseif isOwed then
@@ -4009,7 +4142,7 @@ function ns.BuildQueue(watch)
 	-- the list may be edited between two scans. So the walk is protected, the
 	-- answers withdrawn whichever way it ends, and a failure goes on as before.
 	neverSeen.scan = neverVerdict
-	local walked, walkError = pcall(IterateUnits, visit, db.sources.pets == true and db.sources.group == true)
+	local walked, walkError = pcall(IterateUnits, visit, db.sources.pets == true and db.sources.group == true, opts.strays)
 	neverSeen.scan = nil
 	if not walked then error(walkError, 0) end
 	-- The walk ran, so every dead unit it met has been handed over (Resurrect.lua).

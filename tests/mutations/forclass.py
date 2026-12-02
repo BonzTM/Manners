@@ -20,7 +20,7 @@ mutate("Core.lua",
        expect="the chosen blessing worn from another paladin is passed over for the order's", script=S)
 
 mutate("Queue.lua",
-       "\t\topts.theirClass = next(db.buff.forClass) ~= nil and not owner and plain(select(2, UnitClass(unit))) or nil\n",
+       "\t\topts.theirClass = next(db.buff.forClass) ~= nil and not owner and not stray and plain(select(2, UnitClass(unit))) or nil\n",
        "\t\topts.theirClass = nil\n",
        "forclass: the walk is not told anybody's class",
        expect="a mage is offered the blessing chosen for mages, a rogue the order's", script=S)

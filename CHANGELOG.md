@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+*2 December 2026*
+
+### Highlights
+- **Passers-by's pets:** *Passers-by's pets too* (Who to buff, off) offers your buffs to a
+  hunter's beast or a warlock's demon outside your group, when you target or focus it or
+  its nameplate shows (issue 98).
+- **Thorns and pets:** *Not to hunters and warlocks with their pet out* (Who to buff, under
+  Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes
+  the hits (issue 98).
+
 ### WoW Forever
 - **Well-Rested:** the sleeping bag's reminder now stays quiet while you lie in the bag (it reads Forever's own Resting mark).
 

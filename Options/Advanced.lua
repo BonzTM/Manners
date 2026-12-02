@@ -74,7 +74,7 @@ Page.RESET = {
 	who = {
 		"buff.choice", "buff.skip", "buff.tanksOnly", "buff.meOnly", "buff.kingsFirst", "buff.order", "filters.relevantOnly",
 		"buff.tanksOutside", "buff.keptBack", "buff.forClass",
-		"sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.asked",
+		"sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked",
 		"sources.res", "sources.resStrangers",
 		"sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightPromptKey",
@@ -82,7 +82,7 @@ Page.RESET = {
 		"buff.leaveBlessed",
 		"buff.detectPassers",
 		"buff.skipCasters",
-		"buff.spareFishBowl", "buff.neverFishBowl", "buff.spareCamp", "buff.tanksMe", "buff.notMeInside", "buff.toTarget",
+		"buff.spareFishBowl", "buff.neverFishBowl", "buff.spareCamp", "buff.tanksMe", "buff.notMeInside", "buff.notPetOut", "buff.toTarget",
 		"buff.optIn",
 		"priority.target", "priority.friends", "priority.readyCheck", "priority.revived",
 		keep = ModuleKeeps,
