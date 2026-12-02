@@ -71,6 +71,15 @@ local function install(ns)
 			if expires == nil then return nil end
 			return { name = name, expirationTime = expires, sourceUnit = "player" }
 		end,
+		GetUnitAuraBySpellID = function(unit, id)
+			if unit == "player" and world.refuseIds then return world.secret end
+			if unit == "player" and world.throwIds then error("food aura read refused") end
+			if unit == "player" and world.ids[id] then
+				return { spellId = id, expirationTime = world.ids[id], sourceUnit = "player" }
+			end
+			local f = base and base.GetUnitAuraBySpellID
+			if f then return f(unit, id) end
+		end,
 	}, { __index = base }))
 end
 
@@ -82,7 +91,7 @@ local function with(scenario, opts, body)
 	Mock.class = opts.class or "WARRIOR"
 	world = { bags = opts.bags or {}, level = opts.level or 60, auras = opts.auras or {}, counted = {},
 		mounted = false, meals = {}, fed = nil, refuse = false, refuseMeal = false, throwMeal = false,
-		secret = "secret meal aura" }
+		ids = {}, refuseIds = false, throwIds = false, secret = "secret meal aura" }
 	local saved = {}
 	for _, name in ipairs(TOUCHED) do saved[name] = rawget(_G, name) end
 	local realSecret = issecretvalue
@@ -144,6 +153,10 @@ do
 					local item, level, use = row[1], row[2], row[3]
 					if type(item) ~= "number" or type(level) ~= "number" or type(use) ~= "number" then
 						fail(scenario, ("%s row %d is not { item, level, spell }"):format(client, i))
+						break
+					end
+					if row[4] ~= nil and type(row[4]) ~= "number" then
+						fail(scenario, ("%s row %d has a fourth field that is not an aura id"):format(client, i))
 						break
 					end
 					if seen[item] then fail(scenario, ("%s lists item %d twice"):format(client, item)) end
@@ -284,6 +297,77 @@ do
 		local name = ns.BuffName(entry.buff)
 		if name ~= "Food " .. best[1] then fail(scenario, "the food is named " .. tostring(name)) end
 	end)
+end
+
+-- Foods whose buff has a name of its own (issue 99): Dragonbreath Chili, Blessed
+-- Sunfruit and the like carry the aura's id as a fourth field, read by id.
+do
+	local scenario = "wellfed: Dragonbreath Chili, Blessed Sunfruit and the like carry their own buff"
+	local want = { [12217] = 15852, [13810] = 18125, [13813] = 18141, [11950] = 18191, [21023] = 25661 }
+	local more = { [13931] = 18194 }
+	for _, client in ipairs({ "camelot", "vanilla" }) do
+		with(scenario, { flavour = client }, function(ns, data)
+			local by = {}
+			for _, row in ipairs(data) do by[row[1]] = row end
+			local function check(item, aura)
+				local row = by[item]
+				if not row then fail(scenario, ("%s: item %d is not in the table"):format(client, item))
+				elseif row[4] ~= aura then
+					fail(scenario, ("%s: item %d leaves aura %s, not %d"):format(client, item, tostring(row[4]), aura))
+				end
+			end
+			for item, aura in pairs(want) do check(item, aura) end
+			if client == "vanilla" then
+				for item, aura in pairs(more) do check(item, aura) end
+				if not by[21217] then fail(scenario, "Sagefish Delight (21217) is not in the table")
+				elseif by[21217][4] ~= nil then fail(scenario, "Sagefish Delight carries a fourth field") end
+			else
+				local food
+				for _, family in ipairs(ns.GetOwnFamilies("WARRIOR") or {}) do
+					if family.food then food = family end
+				end
+				local has = false
+				for _, id in ipairs(food and food.fedAuras or {}) do if id == 25661 then has = true end end
+				if not has then fail(scenario, "the food family's fedAuras lack 25661") end
+			end
+		end)
+	end
+end
+
+do
+	local scenario = "wellfed: a food whose buff has its own name counts as fed"
+	for _, client in ipairs({ "camelot", "vanilla" }) do
+		with(scenario, { on = true, flavour = client }, function(ns, data)
+			stock(ns, { [data[1][1]] = 1 })
+			if not mine(ns) then
+				fail(scenario, client .. ": food in the bags was not offered to begin with")
+				return
+			end
+			world.ids[25661] = GetTime() + 900
+			ns.ForgetUnitAuras(ns.plain(UnitGUID("player")))
+			Mock.advance(1)
+			if mine(ns) then fail(scenario, client .. ": Increased Stamina up, and offered " .. key(mine(ns))) end
+			world.ids[25661] = nil
+			Mock.advance(1)
+			if not mine(ns) then fail(scenario, client .. ": the buff gone, and the food is not offered again") end
+			world.refuseIds = true
+			Mock.advance(1)
+			if mine(ns) then fail(scenario, client .. ": the buff read refused, and offered " .. key(mine(ns))) end
+			local lines = table.concat(ns.MyselfLines(GetTime()), " / ")
+			if not lines:find("will not say whether it is up", 1, true) then
+				fail(scenario, client .. ": a refused read is not said to be unread: " .. lines)
+			end
+			world.refuseIds = false
+			world.throwIds = true
+			Mock.advance(1)
+			if mine(ns) then fail(scenario, client .. ": the buff read threw, and offered " .. key(mine(ns))) end
+			lines = table.concat(ns.MyselfLines(GetTime()), " / ")
+			if not lines:find("will not say whether it is up", 1, true) then
+				fail(scenario, client .. ": a thrown read is not said to be unread: " .. lines)
+			end
+			world.throwIds = false
+		end)
+	end
 end
 
 do

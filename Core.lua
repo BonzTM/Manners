@@ -4515,7 +4515,8 @@ do
 	end
 
 	-- Well Fed (Buffs.lua, FOOD) is an aura read by name: any of the many on a
-	-- client answers to the client's own word for it, from one spell id of it.
+	-- client answers to the client's own word for it, from one spell id of it,
+	-- and the foods whose buff has another name by its id.
 	-- true with its time left, false for none, nil for the client will not say.
 	local wellFedName
 	local function ReadWellFed(family, now)
@@ -4527,6 +4528,14 @@ do
 		local ok, aura = pcall(byName, "player", wellFedName)
 		if not ok or Withheld(aura) then return nil end
 		if type(aura) == "table" then return true, nil, Left(aura, now) end
+		-- A food whose buff has a name of its own (Foods.lua's fourth field): by
+		-- its id, the walk guarded once, as for a flask.
+		local byId = api.GetUnitAuraBySpellID
+		if family.fedAuras and type(byId) == "function" then
+			local fine, up, left = pcall(ScanConsumable, byId, family.fedAuras, now)
+			if not fine then return nil end
+			if up ~= false then return up, nil, left end
+		end
 		if HiddenAura(family.fed) then return nil end
 		return false
 	end

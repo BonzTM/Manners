@@ -12,6 +12,9 @@
   Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes
   the hits (issue 98).
 
+### Fixes
+- **Well Fed:** the reminder now counts foods whose buff has its own name (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops, and on Classic Era the fish and the Runn Tum Tuber), and offers them too (issue 99).
+
 ### WoW Forever
 - **Well-Rested:** the sleeping bag's reminder now stays quiet while you lie in the bag (it reads Forever's own Resting mark).
 

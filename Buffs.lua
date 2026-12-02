@@ -928,19 +928,23 @@ end
 -- on you and a food that gives it is in your bags, and offers the best one
 -- (the highest level, then the lowest item id, which is the table's order). No
 -- timer to top up (toggle): eating again over a Well Fed only replaces it.
--- `food` reads the aura by its localised name, `fed` a spell id of it; the
+-- `food` reads the aura by its localised name, `fed` a spell id of it;
+-- `fedAuras`: the buffs some foods give under another name (Dragonbreath Chili,
+-- Increased Stamina), read by id; the
 -- family's spells are items, named by the item (Core.lua, ProbeScroll), and
 -- used with /use item:<id> (Prompt/Macro.lua) like a scroll.
 local FOOD = {}
 do
 	for client, data in pairs(ns.FOODS or {}) do
-		local spells = {}
+		local spells, fedAuras, seen = {}, {}, {}
 		for i, row in ipairs(data) do
 			spells[i] = { key = "food" .. row[1], item = row[1], level = row[2], ranks = { row[3] },
 				nameFromItem = L["Well Fed"] }
+			local aura = row[4]
+			if aura and not seen[aura] then seen[aura] = true fedAuras[#fedAuras + 1] = aura end
 		end
 		FOOD[client] = { key = "food", label = L["Well Fed"], food = true, bagged = true, toggle = true, still = true,
-			fed = data.fed, spells = spells }
+			fed = data.fed, fedAuras = fedAuras[1] and fedAuras or nil, spells = spells }
 	end
 end
 

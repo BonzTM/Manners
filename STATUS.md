@@ -11,6 +11,9 @@ stands now. Keep it short: what ships goes to the history file or away.
 *1 December 2026. Last release: 1.15.12. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
+- **Unreleased, branch `fixes-data1202` (issue 99):** Well Fed counts foods whose buff has its own name
+  (`make_foods.py` `OTHER_FED`, Foods.lua's optional fourth field, `family.fedAuras`, `ReadWellFed` reads
+  them by id). Test `wellfed.lua`, mutations `wellfed.py`.
 - **Unreleased, branch `feedback-pets98` (issue 98), second piece:** *Not to hunters and warlocks
   with their pet out* (`buff.notPetOut`, sparse set of tankChoice keys, off; `who.notPetOut_<key>`
   under `who.notMeInside_<key>`). `ns.PetOwnersOut` (Queue.lua) names the group's hunters and

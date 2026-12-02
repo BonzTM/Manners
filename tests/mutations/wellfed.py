@@ -221,3 +221,35 @@ mutate("Foods.lua",
        "",
        "wellfed: Forever's Undermine Clam Chowder is not food (#73)",
        expect="wellfed: every client's table of food is whole and in order", script="runscenarios.py")
+
+# --- foods whose buff has a name of its own (issue 99) ---
+
+mutate("Core.lua",
+       "\t\t\tif up ~= false then return up, nil, left end\n",
+       "",
+       "wellfed: a food's own buff never read",
+       expect="wellfed: a food whose buff has its own name counts as fed", script=S)
+
+mutate("Core.lua",
+       "\t\t\tif up ~= false then return up, nil, left end\n",
+       "\t\t\tif up then return up, nil, left end\n",
+       "wellfed: a refused read of a food's own buff taken as none",
+       expect="wellfed: a food whose buff has its own name counts as fed", script=S)
+
+mutate("Core.lua",
+       "\t\t\tif not fine then return nil end\n",
+       "",
+       "wellfed: a thrown read of a food's own buff taken as none",
+       expect="wellfed: a food whose buff has its own name counts as fed", script=S)
+
+mutate("Buffs.lua",
+       "fedAuras = fedAuras[1] and fedAuras or nil",
+       "fedAuras = nil",
+       "wellfed: the foods' own buffs not gathered",
+       expect="wellfed: Dragonbreath Chili, Blessed Sunfruit", script=S)
+
+mutate("Foods.lua",
+       "\t\t{ 21023, 45, 25660, 25661 },\n",
+       "\t\t{ 21023, 45, 25660 },\n",
+       "wellfed: Chimaerok Chops lose their buff",
+       expect="wellfed: Dragonbreath Chili, Blessed Sunfruit", script=S)
