@@ -995,9 +995,15 @@ def under_text(canvas, lay, alpha, to_px):
         x0, y0 = to_px(box[0], box[3])
         x1, y1 = to_px(box[2], box[1])
         x0, y0, x1, y1 = int(math.floor(x0)), int(math.floor(y0)), int(math.ceil(x1)), int(math.ceil(y1))
+        full = y1 - y0
         if canvas.clip is not None:
             x0, y0 = max(x0, canvas.clip[0]), max(y0, canvas.clip[1])
             x1, y1 = min(x1, canvas.clip[2]), min(y1, canvas.clip[3])
+        # A line the scroll's edge cuts is passing under that edge's own border
+        # and glow, at a place it holds only until the next turn of the wheel:
+        # it is judged where it stands whole.
+        if y1 - y0 < full:
+            continue
         x0, y0, x1, y1 = max(0, x0), max(0, y0), min(canvas.w, x1), min(canvas.h, y1)
         if x0 < x1 and y0 < y1:
             patches.append(canvas.rgb[y0:y1, x0:x1].reshape(-1, 3).copy())

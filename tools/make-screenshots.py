@@ -2516,13 +2516,17 @@ def build_options(addon_dir, snaps):
     if scene:
         # Two columns: a section's heading stands beside the first, not under it
         # (since the menu pass, Buff order heads the second column).
-        first, second = find_text(scene, "Offer my buff to"), find_text(scene, "Buff order")
-        if first is None or second is None:
+        # Which section heads the second column follows the sections' heights:
+        # What to cast or Buff order.
+        first = find_text(scene, "Offer my buff to")
+        heads = [find_text(scene, name) for name in ("What to cast", "Buff order")]
+        if first is None or None in heads:
             problem("%s: the page's sections are not all there" % key)
             return
-        a, b = scene.geo.rect(first), scene.geo.rect(second)
-        if not (b[0] > a[0] + 300 and abs(b[3] - a[3]) < 4):
-            problem("%s: the page is not in two columns: Buff order is not beside Offer my buff to" % key)
+        a = scene.geo.rect(first)
+        beside = [h for h in heads if scene.geo.rect(h)[0] > a[0] + 300 and abs(scene.geo.rect(h)[3] - a[3]) < 4]
+        if not beside:
+            problem("%s: the page is not in two columns: neither What to cast nor Buff order is beside Offer my buff to" % key)
         snaps[key] = {"scene": scene}
 
 
