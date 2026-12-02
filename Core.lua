@@ -432,6 +432,10 @@ local defaults = {
 			-- dungeon or a raid, whatever Offer to says (asked for on CurseForge
 			-- by a druid who heals there): the same sparse set, absent is as ever.
 			notMeInside = {},
+			-- Of the tankChoice buffs, the ones not offered to a hunter or warlock of
+			-- your group whose pet is out (asked for on CurseForge, issue 98):
+			-- absent is as ever.
+			notPetOut = {},
 			-- Of those, the ones offered to your target whatever Offer to says
 			-- (Also offer to my target; asked for on CurseForge): the same
 			-- sparse set, absent is as Offer to says.
@@ -2471,6 +2475,10 @@ do
 		-- Held to yourself (Offer to: Only me): nobody else is offered it. Your own
 		-- is asked with no such field, so it is still reminded of.
 		if opts.meOnly and buff.tankChoice and opts.meOnly[buff.key] and not freed then return false end
+		-- A hunter or a warlock of your group with the pet out (buff.notPetOut): the
+		-- pet takes the hits. Your target, under Also offer to my target, is still
+		-- offered; Queue.lua sets this for nobody who asked by name.
+		if opts.notPetOut and buff.tankChoice and opts.notPetOut[buff.key] and not freed then return false end
 		-- A service carried by a pet: the imp's Fire Shield is deliberately for
 		-- a tank, without a widening choice. A named request remains explicit.
 		if buff.forTank and not opts.asked and not opts.isTank then return false end
@@ -6566,6 +6574,7 @@ function ns.ClampSettings()
 	if type(profile.buff.meOnly) ~= "table" then profile.buff.meOnly = {} end
 	if type(profile.buff.tanksMe) ~= "table" then profile.buff.tanksMe = {} end
 	if type(profile.buff.notMeInside) ~= "table" then profile.buff.notMeInside = {} end
+	if type(profile.buff.notPetOut) ~= "table" then profile.buff.notPetOut = {} end
 	if type(profile.buff.toTarget) ~= "table" then profile.buff.toTarget = {} end
 	if type(profile.buff.keptBack) ~= "table" then profile.buff.keptBack = {} end
 	-- A class token to a buff key, and nothing else (PickBuffFor reads it per

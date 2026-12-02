@@ -354,6 +354,22 @@ local function AddBuffToggles(args)
 					restyleAndMacro()
 				end,
 			}
+			-- And a switch for the group's hunters and warlocks with their pet out
+			-- (buff.notPetOut, issue 98).
+			args["notPetOut_" .. buff.key] = {
+				type = "toggle",
+				name = L["Not to hunters and warlocks with their pet out"],
+				desc = L["On: a hunter or a warlock in your group whose pet is out is not offered it, since the pet takes the hits. Somebody outside your group is offered it as Offer to says, and so is anybody who asks you for it by name."],
+				order = 4 + index / 10 + 0.062,
+				width = "full",
+				hidden = function() return ns.PinnedBuff() ~= nil and ns.PinnedBuff().key ~= buff.key end,
+				disabled = function() return not ns.IsBuffKnown(buff) or B().skip[buff.key] == true end,
+				get = function() return B().notPetOut[buff.key] == true end,
+				set = function(_, value)
+					B().notPetOut[buff.key] = value and true or nil
+					restyleAndMacro()
+				end,
+			}
 			-- And a third: your target is offered it whatever Offer to says
 			-- (buff.toTarget, asked for on CurseForge: Thorns on whoever you
 			-- pick out, the tank rule kept for the rest).

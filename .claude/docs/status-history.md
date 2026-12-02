@@ -235,6 +235,15 @@ string (Commands.lua), and is cleared by Advanced's reset of Who to buff.
 dungeon-only consumables rule already asks (`IsInInstance`); no in-game check
 is added.
 
+A second switch beside it (issue 98): `buff.notPetOut`, a sparse set of
+`tankChoice` keys, off; Who to buff's `who.notPetOut_<key>` right after
+`who.notMeInside_<key>`. Queue.lua's `ns.PetOwnersOut` names the group's
+hunters and warlocks whose pet token exists (no pcall, every read through
+`plain`); `visit` sets `opts.notPetOut` for them (never for a request by name
+or a pet), `Castable` turns the buff away unless the person is the target under
+`buff.toTarget`. Outside the group no pet can be read, so a passer-by is
+offered as ever. `tests/scenarios/thornspets.lua`, `tests/mutations/thornspets.py`.
+
 **Daily feedback, 18 November (unreleased, for the next release).** Three
 pieces from CurseForge comments, each held to lint, its own scenario file and
 `tools/prove.py` (no whole suite ran): *Skip players in a fight*

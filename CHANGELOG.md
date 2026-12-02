@@ -7,6 +7,9 @@
 ### Highlights
 - **Passers-by's pets:** *Passers-by's pets too* (Who to buff, off) offers your buffs to a
   hunter's beast or a warlock's demon outside your group.
+- **Thorns and pets:** *Not to hunters and warlocks with their pet out* (Who to buff, under
+  Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes
+  the hits (issue 98).
 
 ### Who to buff
 - Passers-by's pets too (Who to buff, off): a hunter's beast or a warlock's demon outside your group,

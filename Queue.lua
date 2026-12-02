@@ -1728,6 +1728,32 @@ end
 -- For Courtesy.lua, which finds whoever asked by the same walk and files its entries in the request's tier.
 ns.IterateUnits, ns.PRIORITY = IterateUnits, PRIORITY
 
+-- The names of the hunters and warlocks of the group with a pet out, for
+-- buff.notPetOut (BuildQueue asks once a scan; visit reads it per person). A
+-- pet token exists only for group members, so nobody outside is ever read.
+-- No pcall (busy path); every read goes through plain(), and a class or a pet
+-- that cannot be read counts as no pet.
+GROUP_TOKENS.petOut = {}
+GROUP_TOKENS.petClasses = { HUNTER = true, WARLOCK = true }
+function ns.PetOwnersOut()
+	local out = GROUP_TOKENS.petOut
+	wipe(out)
+	local n = plain(GetNumGroupMembers and GetNumGroupMembers()) or 0
+	if n <= 0 then return out end
+	local inRaid = plain(IsInRaid and IsInRaid()) == true
+	local tokens = inRaid and GROUP_TOKENS.raid or GROUP_TOKENS.party
+	local pets = inRaid and GROUP_TOKENS.raidpet or GROUP_TOKENS.partypet
+	for i = 1, inRaid and n or (n - 1) do
+		local who, pet = tokens[i], pets[i]
+		local class = who and plain(select(2, UnitClass(who)))
+		if class and GROUP_TOKENS.petClasses[class] and plain(UnitExists(pet)) == true then
+			local name = ns.UnitFullName(who)
+			if name then out[name] = true end
+		end
+	end
+	return out
+end
+
 -- The names of everybody in the group, you among them, as they are filed
 -- (ns.UnitFullName) and by their first word, for the walk of the group's pets
 -- (BuildQueue, visit): a pet is targeted by its name, and one named as a
@@ -3452,6 +3478,11 @@ function ns.BuildQueue(watch)
 	-- toTargetHeld rides on it too (visit is out of upvalues), copied to
 	-- opts.toTarget for the target alone.
 	opts.toTargetHeld = toTargetHeld
+	-- Not to a hunter or a warlock with the pet out (buff.notPetOut): the held
+	-- set and the names it holds this scan, nil with nothing chosen.
+	opts.petOutHeld = db.buff.notPetOut
+	if opts.petOutHeld and next(opts.petOutHeld) == nil then opts.petOutHeld = nil end
+	opts.petOwners = opts.petOutHeld and ns.PetOwnersOut() or nil
 	-- A passer-by's pet (issue 98, "Passers-by's pets too"): the list visit
 	-- fills with the tokens of pets it met and IterateUnits walks again last,
 	-- only with that switch and Passers-by on and more than the group
@@ -3849,6 +3880,9 @@ function ns.BuildQueue(watch)
 		-- Your target, for a buff ticked "Also offer it to my target"
 		-- (buff.toTarget): Offer to does not hold it back from them.
 		opts.toTarget = unit == "target" and opts.toTargetHeld or nil
+		-- A pet's owner in the group (buff.notPetOut): a request by name lifts
+		-- it, a plain "buff pls" does not, as with Offer to.
+		opts.notPetOut = not opts.asked and not owner and opts.petOwners and opts.petOwners[full] and opts.petOutHeld or nil
 		opts.whenBuffed = whenBuffed
 		opts.refreshUnder = f.refreshUnder
 		opts.name = full
