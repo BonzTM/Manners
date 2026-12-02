@@ -2,26 +2,23 @@
 
 ## Unreleased
 
-*1 December 2026*
+*2 December 2026*
 
 ### Highlights
 - **Quiet while you craft:** *Hide the prompt while I'm crafting* (Quiet times, off) keeps
-  every offer away while a profession window is open or something is being made, so a
-  press never gets in the way of the next make. It never holds anything back in a fight.
+  every offer away while a profession window is open or something is being made. It never
+  holds anything back in a fight.
 
 ### Battle Shout in a fight
-- A shout the fight held (Battle Shout) now greys and reads "already up" once it is on you, and
-  goes back to ready if it drops (GitHub issue 97). Where the game hides your auras the panel is
-  as it was.
+- A shout held on the prompt in a fight now greys and reads "already up" once it is on you,
+  and goes back to ready if it drops (issue 97).
 - *My own buffs* (In a fight, off) now has a card for your class's shout, lit when it drops.
 
-### Quiet times
-- A new switch, off, next to the fishing one: with it on, nobody is offered a buff while
-  your profession window is open or a craft is going (a CurseForge request). A debt held back that way says so in the owed row's tooltip.
-
 ### WoW Forever
-- **Campsite buffs seen through Camp Benefits.** *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* now finds the camp's buff on you and on others, so your own Arcane Intellect, Fortitude or Divine Spirit reminder stays quiet while it is on you.
-  Even with the switch off, Manners now sees a campsite's buff and does not offer Fortitude, Arcane Intellect or Divine Spirit to anybody it already covers as well; the switch holds them off whatever the campsite gives.
+- **Campsite buffs seen through Camp Benefits:** a campsite's Boosted Stamina, Intellect or
+  Spirit is now found on you and on others, so your own Arcane Intellect, Fortitude or
+  Divine Spirit isn't asked for while the camp covers it as well (issue 96). *Leave a
+  campsite's Boosted Stamina, Intellect or Spirit alone* still holds them off whatever it gives.
 
 ## 1.15.12
 
