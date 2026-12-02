@@ -5,6 +5,18 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.13", date = "2 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Quiet while you craft:|r |cffffffffHide the prompt while I'm crafting|r (Quiet times, off) keeps every offer away while a profession window is open or something is being made.",
+		} },
+		{ title = "Battle Shout in a fight", accent = "7cc4ff", entries = {
+			"A shout held on the prompt in a fight now greys and reads \"already up\" once it is on you, and goes back to ready if it drops (issue 97).",
+			"|cffffffffMy own buffs|r (In a fight, off) now has a card for your class's shout, lit when it drops.",
+		} },
+		{ title = "WoW Forever", accent = "7cc4ff", entries = {
+			"|cff7cc4ffCampsite buffs seen through Camp Benefits:|r a campsite's Boosted Stamina, Intellect or Spirit is now found on you and on others, so your own Arcane Intellect, Fortitude or Divine Spirit isn't asked for while the camp covers it as well (issue 96).",
+		} },
+	} },
 	{ version = "1.15.12", date = "1 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Only when an enemy is near:|r Dampen Magic, Amplify Magic and Ice Barrier are offered once your target is an enemy you can attack, or an enemy's nameplate is on screen (Who to buff, Myself; on, a switch turns it off).",
@@ -37,14 +49,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Combat cards:|r where the game refuses to show an addon your target's auras in a fight, the card stays dark instead of logging \"Auras cannot be accessed when secret\".",
-		} },
-	} },
-	{ version = "1.15.9", date = "30 November 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Mother's Milk is left alone:|r the cure never offers to cleanse somebody carrying Mother's Milk to Ragged John for its quest, nor any poison beside it.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Quest debuffs:|r |cffffffffCure my party and raid|r and |cffffffffCure passers-by|r skip Mother's Milk (Blackrock Spire's poison, wanted for the quest in Burning Steppes), on WoW Forever, Classic Era and Burning Crusade.",
 		} },
 	} },
 }
