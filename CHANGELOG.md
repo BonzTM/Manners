@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+*2 December 2026*
+
+### Highlights
+- **Passers-by's pets:** *Passers-by's pets too* (Who to buff, off) offers your buffs to a
+  hunter's beast or a warlock's demon outside your group.
+
+### Who to buff
+- Passers-by's pets too (Who to buff, off): a hunter's beast or a warlock's demon outside your group,
+  when you target or focus it or its nameplate shows (issue 98).
+
 ## 1.15.13
 
 *2 December 2026*

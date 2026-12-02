@@ -186,7 +186,11 @@ Turn the optional modules on and off.
 
 ### Who to buff
 What to cast, on whom: favours, your group, passers-by, yourself, a blessing
-for each class, Battle Shout for melee and tanks only.
+for each class, Battle Shout for melee and tanks only. *My group's pets too* (off)
+adds the pets of your party and raid; *Passers-by's pets too* (off, under
+*Passers-by*) adds a hunter's beast or a warlock's demon outside your group, when you
+target or focus it or its nameplate shows. A pet is reached by its name, so one that
+shares its name with anything near you is left out.
 
 ### Who to skip
 People left alone, the never-offer list, and how long a right-click skips.

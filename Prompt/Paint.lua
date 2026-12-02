@@ -96,6 +96,8 @@ function Prompt:ReasonText(entry)
 	if entry.pet and entry.owner then
 		return L["%s's pet"]:format(ns.ShortName(entry.owner) or entry.owner)
 	end
+	-- A passer-by's pet (issue 98) has no owner to name.
+	if entry.pet and not entry.owner then return L["A passer-by's pet"] end
 	-- A courtesy says what they asked for (Courtesy.lua): no reason line the player wrote names water or a portal.
 	if entry.courtesy then return ns.Courtesy.Reason(entry) end
 	-- Somebody dead, offered your resurrection (Resurrect.lua), says that.

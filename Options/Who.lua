@@ -1374,6 +1374,19 @@ function Page.BuildWhoTab()
 					if ns.ShowFriendlyPlates() then ns.RefreshOptionsDisplay() end
 				end,
 			},
+			-- Their pets, under the switch it widens (issue 98). Off until
+			-- ticked, and not shown with Passers-by off or when nothing
+			-- reaches them (the layout's `parents`).
+			strangerPets = {
+				type = "toggle",
+				name = L["Passers-by's pets too"],
+				desc = L["Also offer your buffs to a hunter's beast or a warlock's demon outside your group, when you target or focus it or its nameplate shows. A pet is targeted by its name, so one that shares its name with anything near you is left out."],
+				order = 13.31,
+				width = "full",
+				hidden = function() return OnlyReachesGroup() or not S().strangers end,
+				get = sGet,
+				set = sSet,
+			},
 			strangersNote = {
 				type = "description",
 				order = 13.1,

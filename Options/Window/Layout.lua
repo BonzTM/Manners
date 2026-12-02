@@ -420,6 +420,8 @@ ns.WindowLayout = {
 					{ "who.strangersNote", standIn = true },
 					{ "who.proximity", indent = true },
 					{ "who.restingOnly", indent = true },
+					-- Their pets, under the switch it widens (issue 98)
+					{ "who.strangerPets", indent = true },
 					"who.asked",
 					-- What a class hands out to whoever asks (Courtesy.lua: a mage's
 					-- water and portals, a warlock's healthstones and summons), under
@@ -1237,6 +1239,8 @@ ns.WindowLayout = {
 		["click.roll"] = "click.enabled",
 		-- My group's pets too, shown only while My party and raid is on.
 		["who.pets"] = "who.group",
+		-- Passers-by's pets too, shown only while Passers-by is on.
+		["who.strangerPets"] = "who.strangers",
 		-- A class's courtesies, shown only while People who ask me in chat is on.
 		-- Dead passers-by too, shown only while My group's dead is on.
 		["who.resStrangers"] = "who.res",

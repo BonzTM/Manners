@@ -392,7 +392,7 @@ end
 local EXPECTED = {
 	who = {
 		"buff.choice", "buff.skip", "buff.tanksOnly", "buff.meOnly", "buff.kingsFirst", "buff.order", "filters.relevantOnly", "sources.owed", "sources.group",
-		"sources.pets", "sources.share", "sources.strangers", "sources.asked", "filters.proximity",
+		"sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked", "filters.proximity",
 		-- Resurrection and cures stay on Who; request services have their own page.
 		"sources.res", "sources.resStrangers", "sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightPromptKey",

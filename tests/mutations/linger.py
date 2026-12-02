@@ -20,7 +20,7 @@ mutate("Queue.lua",
 
 # A target or focus remembered as well, so clearing one keeps them on offer.
 mutate("Queue.lua",
-       "\t\tif not pointed then\n\t\t\tif reason == \"nearby\" or reason == \"asked\" then\n",
+       "\t\tif not pointed and not stray then\n\t\t\tif reason == \"nearby\" or reason == \"asked\" then\n",
        "\t\tif true then\n\t\t\tif reason == \"nearby\" or reason == \"asked\" then\n",
        "linger: somebody pointed at remembered too",
        expect="your focus, cleared, was kept on offer like a passer-by", script=S)

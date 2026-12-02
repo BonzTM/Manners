@@ -118,7 +118,7 @@ function ns.ContextTarget(kind, unit, allowSelf, pet, owner, minLevel)
 			return RejectTarget(kind, unit, player == false and "npc" or "read")
 		end
 	end
-	if pet then
+	if pet and owner then
 		local ownerVehicle = _G.UnitHasVehicleUI
 		local selfVehicle = _G.UnitInVehicle
 		if (type(ownerVehicle) == "function" and plain(ownerVehicle(owner)) == true)

@@ -510,6 +510,8 @@ local defaults = {
 			-- and walked only with `group` on (Queue.lua, IterateUnits): a pet
 			-- is reached by its name alone, which a player has to want.
 			pets = false,
+			-- A passer-by's pet: a hunter's beast or a warlock's demon outside the group (issue 98). Off, and walked only with `strangers` on; reached by its name, as a group pet is.
+			strangerPets = false,
 			-- Your resurrection for the group's dead, out of a fight (Resurrect.lua).
 			-- On, the one offer here nobody ticked: it is for a member of your
 			-- group, and only ever adds an offer. For a dead passer-by too: off.
@@ -5723,10 +5725,12 @@ ns.UnitHasMana = UnitHasMana
 --
 -- `pet` asks it of a group member's pet (Queue.lua, IterateUnits, with "My
 -- group's pets too" on): no player then, and never your own pet, which a raid
--- lists among its pets as it lists you among its members. Every other test
+-- lists among its pets as it lists you among its members. `stray` asks it of
+-- a passer-by's pet, whose owner is not known (no vehicle test then; Queue.lua,
+-- visit, issue 98). Every other test
 -- stands for a pet as for a person: dead, not yours to help, too low.
-local function IsBuffableUnit(unit, f, pet)
-	local eligible, reason, person = ns.ContextTarget("buff", unit, false, pet ~= nil, pet,
+local function IsBuffableUnit(unit, f, pet, stray)
+	local eligible, reason, person = ns.ContextTarget("buff", unit, false, pet ~= nil or stray == true, pet,
 		f and f.minLevel)
 	if not eligible then
 		if reason ~= "dead" then
