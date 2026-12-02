@@ -11,10 +11,11 @@
 
 ### Quiet times
 - A new switch, off, next to the fishing one: with it on, nobody is offered a buff while
-  your profession window is open or a craft is going (a CurseForge request).
+  your profession window is open or a craft is going (a CurseForge request). A debt held back that way says so in the owed row's tooltip.
 
 ### WoW Forever
 - **Campsite buffs seen through Camp Benefits.** *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* now finds the camp's buff on you and on others, so your own Arcane Intellect, Fortitude or Divine Spirit reminder stays quiet while it is on you.
+  Even with the switch off, Manners now sees a campsite's buff and does not offer Fortitude, Arcane Intellect or Divine Spirit to anybody it already covers as well; the switch holds them off whatever the campsite gives.
 
 ## 1.15.12
 

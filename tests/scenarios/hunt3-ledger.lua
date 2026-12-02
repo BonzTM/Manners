@@ -593,6 +593,12 @@ do
 				ns.PARTY_IS_SUBGROUP and T.TIP_OWED_FISHING_SUBGROUP or T.TIP_OWED_FISHING_PARTY)
 			ns.HiddenWhileFishing = realFishing
 
+			local realCrafting = ns.HiddenWhileCrafting
+			ns.HiddenWhileCrafting = function() return true end
+			expect("crafting with Hide the prompt while I'm crafting on", "profession window", T.TIP_OWED_CRAFTING,
+				ns.PARTY_IS_SUBGROUP and T.TIP_OWED_CRAFTING_SUBGROUP or T.TIP_OWED_CRAFTING_PARTY)
+			ns.HiddenWhileCrafting = realCrafting
+
 			local tip = hover(r)
 			local want = ns.PARTY_IS_SUBGROUP and T.TIP_OWED_SUBGROUP or T.TIP_OWED_PARTY
 			if not tip:find(want, 1, true) then

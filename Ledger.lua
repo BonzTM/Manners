@@ -182,6 +182,10 @@ local TEXT = {
 	TIP_OWED_FISHING_PARTY = L["Still owed. What you cast reaches only your own party, so the prompt offers them only while they are in it, once you put your fishing pole away, until the time runs out."],
 	TIP_OWED_FISHING_SUBGROUP = L["Still owed. What you cast reaches only your own party -- in a raid, your own subgroup -- so the prompt offers them only while they are in it, once you put your fishing pole away, until the time runs out."],
 	TIP_OWED_FISHING_GROUP = L["Still owed. What you cast reaches only your own party or raid, so the prompt offers them only while they are in it, once you put your fishing pole away, until the time runs out."],
+	TIP_OWED_CRAFTING = L["Still owed. The prompt stays away while you are crafting, and offers them once you close your profession window, until the time to return it runs out."],
+	TIP_OWED_CRAFTING_PARTY = L["Still owed. What you cast reaches only your own party, so the prompt offers them only while they are in it, once you close your profession window, until the time runs out."],
+	TIP_OWED_CRAFTING_SUBGROUP = L["Still owed. What you cast reaches only your own party -- in a raid, your own subgroup -- so the prompt offers them only while they are in it, once you close your profession window, until the time runs out."],
+	TIP_OWED_CRAFTING_GROUP = L["Still owed. What you cast reaches only your own party or raid, so the prompt offers them only while they are in it, once you close your profession window, until the time runs out."],
 	-- Under TIP_BUFFED on a "Buffed back" row.
 	TIP_BACK = L["You had buffed them first, and this was their buff back, so nothing is owed."],
 	TIP_GAVE = L["You buffed them with %s, %s."],
@@ -1382,10 +1386,12 @@ local function OwedHeldBack(e)
 	end)
 	if okPvP and flagged == true then return TEXT.TIP_OWED_PVP end
 	local snoozeLine, mountLine, fishLine = TEXT.TIP_OWED_SNOOZED, TEXT.TIP_OWED_MOUNTED, TEXT.TIP_OWED_FISHING
+	local craftLine = TEXT.TIP_OWED_CRAFTING
 	if e.partyOnly then
 		local reach = OnlyGroup()
 		snoozeLine, mountLine = TEXT["TIP_OWED_SNOOZED_" .. reach], TEXT["TIP_OWED_MOUNTED_" .. reach]
 		fishLine = TEXT["TIP_OWED_FISHING_" .. reach]
+		craftLine = TEXT["TIP_OWED_CRAFTING_" .. reach]
 	end
 	local snoozed, ends = pcall(function()
 		return ns.SnoozeLeft and ns.SnoozeLeft() and ns.SnoozeEndsAt()
@@ -1399,6 +1405,10 @@ local function OwedHeldBack(e)
 		return ns.HiddenWhileFishing and ns.HiddenWhileFishing()
 	end)
 	if okFishing and fishing == true then return fishLine end
+	local okCrafting, crafting = pcall(function()
+		return ns.HiddenWhileCrafting and ns.HiddenWhileCrafting()
+	end)
+	if okCrafting and crafting == true then return craftLine end
 	return nil
 end
 

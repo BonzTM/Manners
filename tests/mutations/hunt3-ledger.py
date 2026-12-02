@@ -72,3 +72,10 @@ mutate("Ledger.lua",
        "\tif false then\n\t\tlocal reach = OnlyGroup()\n",
        "hunt3 ledger: party-only row held back drops the party",
        expect="hunt3 ledger: a party-only favour held back still says it waits on the party", script=S)
+
+# The crafting hold is explained on the owed row like the mounted and fishing ones.
+mutate("Ledger.lua",
+       "\tif okCrafting and crafting == true then return craftLine end\n",
+       "",
+       "hunt3 ledger: owed row silent while crafting",
+       expect="hunt3 ledger: a party-only favour held back still says it waits on the party", script=S)

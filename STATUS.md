@@ -17,7 +17,8 @@ game's modules are `AddOns/Manners_<Module>`).*
   never in a fight), one early return in BuildQueue. Test `craftquiet.lua`, mutations `craftquiet.py`.
   Also on this branch: a campsite's Boosted Stamina/Intellect/Spirit are hidden auras (Attributes_0
   0x80), so `UnitHasBuff` reads Camp Benefits' tooltip line for the feature (`ns.CAMP_FEATURE` from
-  Buffs.lua, `ns.CampBenefitsAura` in Core.lua), for you and for others, under `buff.spareCamp`.
+  Buffs.lua, `ns.CampBenefitsAura` in Core.lua), for you and for others. The read runs with `buff.spareCamp` off too: the camp's worth against what lands (`ns.CampWorth`) holds a buff off by default; the switch holds it off whatever it is worth.
+  Ledger owed-row tooltip explains the crafting hold (`TIP_OWED_CRAFTING*`).
   Test `campbenefits.lua`, mutations `campbenefits.py`. Not built here: Demon Skin/Armor never
   prompting for a warlock.
 - **In 1.15.12:** Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
